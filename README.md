@@ -13,7 +13,7 @@ An online U-Fund system built in Java **21** and ___ _replace with other platfor
 
 ## Prerequisites
 
-- Java **21** (Make sure to have correct JAVA_HOME setup in your environment)
+- Java **25** (Make sure to have correct JAVA_HOME setup in your environment)
 - Maven
 -  _add any other tech stack requirements_
 
