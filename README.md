@@ -8,7 +8,7 @@ An online U-Fund system built in Java **21** and **\_ _replace with other platfo
 
 - Maksim Straus
 - Dylan Masters
-- MEMBER3
+- Adnan Heganovic
 - MEMBER4
 
 ## Prerequisites
