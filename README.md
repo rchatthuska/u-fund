@@ -10,6 +10,7 @@ An online U-Fund system built in Java **21** and **\_ _replace with other platfo
 - Dylan Masters
 - Adnan Heganovic
 - Ethan Wilson
+- Rumesh Gus
 
 ## Prerequisites
 
