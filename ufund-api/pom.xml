@@ -40,7 +40,7 @@
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>exec-maven-plugin</artifactId>
-				<version>${exec.maven.version}</version>
+				<version>${maven.exec.version}</version>
 				<executions>
 					<execution>
 						<goals>
