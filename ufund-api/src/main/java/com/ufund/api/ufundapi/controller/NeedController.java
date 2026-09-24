@@ -1,0 +1,164 @@
+package com.ufund.api.ufundapi.controller;
+
+import com.ufund.api.ufundapi.entity.Need;
+import com.ufund.api.ufundapi.service.NeedService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Optional;
+
+import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
+
+/**
+ * Handles REST API requests for the Need resource
+ * <p>
+ * {@literal @}RestController Spring annotation identifies this class as a REST API
+ * request handler to the Spring framework
+ *
+ * @author Dylan Masters
+ */
+@RestController
+@RequestMapping("/needs")
+public class NeedController {
+
+    private final NeedService needService;
+
+    /**
+     * Creates a REST API controller to respond to requests
+     *
+     * @param needService {@link NeedService service class} to interact with the business
+     *                    logic for needs.<br/>
+     *                    This dependency is found and injected by Spring Framework
+     */
+    public NeedController(NeedService needService) {
+        this.needService = needService;
+    }
+
+    /**
+     * Creates a {@linkplain Need Need} with the provided need object
+     *
+     * @param need {@link Need Need} to create
+     * @return ResponseEntity with created {@link Need Need} object and HTTP status of CREATED<br/>
+     * ResponseEntity with HTTP status of BAD_REQUEST if the name is missing or empty<br/>
+     * ResponseEntity with HTTP status of CONFLICT if a {@link Need Need} with that name already exists<br/>
+     * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
+     */
+    @PostMapping(consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+    public ResponseEntity<Need> create(@RequestBody Need need) {
+        try {
+            if (need.getName() == null || need.getName().isBlank()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+            }
+
+            Optional<Need> created = needService.create(need);
+
+            if (created.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.CONFLICT).build();
+            }
+
+            return ResponseEntity.status(HttpStatus.CREATED).body(created.get());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    /**
+     * Responds to the GET request for a {@linkplain Need Need} with the given id
+     *
+     * @param id The id used to locate the {@link Need Need}
+     * @return ResponseEntity with a {@link Need Need} object and HTTP status of OK if found<br/>
+     * ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
+     * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
+     */
+    @GetMapping(value = "/{id}", produces = APPLICATION_JSON_VALUE)
+    public ResponseEntity<Need> get(@PathVariable long id) {
+        try {
+            Optional<Need> need = needService.get(id);
+            if (need.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.ok(need.get());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    /**
+     * Responds to the GET request for all {@linkplain Need Needs}. Will return
+     * all entities if the parameter is empty or not present or will filter
+     * them based on the passed query parameter.<br/><br/>
+     * <p>
+     * Example: Find all needs that contain the text "ma"
+     * {@snippet :
+     * GET http://localhost:8080/needs?name=ma
+     *}
+     *
+     * @param name text parameter which contains the text used to find the {@link Need Needs}
+     * @return ResponseEntity with a list of {@link Need need} objects (may be empty) and
+     * HTTP status of OK<br/>
+     * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
+     */
+    @GetMapping(produces = APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Need>> list(@RequestParam(required = false) String name) {
+        try {
+            List<Need> needs = needService.list(name);
+            return ResponseEntity.ok(needs);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    /**
+     * Updates the {@linkplain Need Need} with the given id using the provided
+     * {@linkplain Need Need} object, if it exists
+     *
+     * @param id   id of the {@link Need Need} to update
+     * @param need {@link Need Need} containing the new values
+     * @return ResponseEntity with updated {@link Need Need} object and HTTP status of OK if updated<br/>
+     * ResponseEntity with HTTP status of BAD_REQUEST if the name is missing or empty<br/>
+     * ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
+     * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
+     */
+    @PutMapping(value = "/{id}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
+    public ResponseEntity<Need> update(@PathVariable long id, @RequestBody Need need) {
+        try {
+            if (need.getName() == null || need.getName().isBlank()) {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+            }
+
+            Optional<Need> updated = needService.update(id, need);
+            if (updated.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            }
+
+            return ResponseEntity.ok(updated.get());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+
+    /**
+     * Deletes a {@linkplain Need Need} with the given id
+     *
+     * @param id id of the {@link Need Need} to be deleted
+     * @return ResponseEntity HTTP status of OK if deleted<br/>
+     * ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
+     * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
+     */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable long id) {
+        try {
+            boolean deleted = needService.delete(id);
+
+            if (!deleted) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            }
+
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
+}
