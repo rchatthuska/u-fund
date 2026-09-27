@@ -8,7 +8,7 @@ import java.util.Objects;
  * Represents a need that is met with volunteer time, tracked as hours
  * required and hours already pledged
  *
- * @author TDylan Masters
+ * @author Dylan Masters
  */
 public class VolunteerNeed extends Need {
  
