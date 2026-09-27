@@ -62,4 +62,24 @@ public class NeedService {
             return Optional.of(created);
         }
     }
+
+    /**
+     * Find a {@linkplain Need Need} by a given id.
+     *
+     * @param id identifier of a {@linkplain Need Need}
+     * @return an Optional of a {@linkplain Need Need} if a hero with such id
+     *         exists<br/>
+     *         an empty Optional if a Need with such id doesn't exist
+     */
+    public Optional<Need> get(long id) {
+        synchronized (lock) {
+            Optional<Need> need = needRepository.findById(id);
+            if (need.isEmpty()) {
+                logger.warn("Need not found: {}", id);
+                return Optional.empty();
+            }
+            logger.info("Need found: {}", need.get());
+            return need;
+        }
+    }
 }

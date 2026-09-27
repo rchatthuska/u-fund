@@ -68,4 +68,12 @@ public class NeedFileRepository implements NeedRepository {
                 .filter(n -> n.getName().equalsIgnoreCase(name))
                 .findFirst();
     }
+
+    /**
+     * * {@inheritDoc}
+     */
+    @Override
+    public Optional<Need> findById(long id) {
+        return Optional.ofNullable(needs.get(id));
+    }
 }

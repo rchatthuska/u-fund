@@ -62,4 +62,23 @@ public class NeedController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
     }
+
+    /**
+     * Responds to the GET request for a {@linkplain Need Need} with the given id
+     *
+     * @param id The id used to locate the {@link Need Need}
+     * @return ResponseEntity with a {@link Need Need} object and HTTP status of OK
+     *         if found<br/>
+     *         ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
+     *         ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of
+     *         internal issues
+     */
+    @GetMapping(value = "/{id}", produces = APPLICATION_JSON_VALUE)
+    public ResponseEntity<Need> get(@PathVariable long id) {
+        Optional<Need> need = needService.get(id);
+        if (need.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(need.get());
+    }
 }

@@ -29,4 +29,17 @@ public interface NeedRepository {
      *         is found
      */
     Optional<Need> findByName(String name);
+
+
+    /**
+     * Retrieves a {@linkplain Need Need} with the given id
+     *
+     * @param id The id of the {@link Need Need} to get
+     *
+     * @return an {@link Optional} of a {@link Need Need} object with the matching
+     *         id<br/>
+     *         {@link Optional#empty} if no {@link Need Need} with a matching id is
+     *         found
+     */
+    Optional<Need> findById(long id);
 }
