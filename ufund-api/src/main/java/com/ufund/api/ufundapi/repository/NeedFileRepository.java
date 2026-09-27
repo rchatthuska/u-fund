@@ -125,8 +125,14 @@ public class NeedFileRepository implements NeedRepository {
      */
     @Override
     public List<Need> findAll() {
-        throw new UnsupportedOperationException("TODO: implement findAll");
-    }
+        List<Need> allNeeds = new ArrayList<>();
+
+        for (Need need : needs.values()) {
+        allNeeds.add(need);
+        }
+
+        return allNeeds;
+}
 
     /**
      * {@inheritDoc}

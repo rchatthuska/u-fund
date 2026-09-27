@@ -83,8 +83,16 @@ public class NeedService {
      * into separate list() and search() methods to match the two separate stories/owners.
      */
     public List<Need> list(String text) {
-        throw new UnsupportedOperationException("TODO: implement list");
+    synchronized (lock) {
+        if (!StringUtils.hasText(text)) {
+            List<Need> needs = needRepository.findAll();
+            logger.info("Needs found: {}", needs);
+            return needs;
+        }
+
+        return needRepository.findByNameContaining(text);
     }
+}
 
     /**
      * Replace an existing {@linkplain Need need} with a new version.
