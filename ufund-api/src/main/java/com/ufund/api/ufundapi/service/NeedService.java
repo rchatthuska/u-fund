@@ -96,7 +96,7 @@ public class NeedService {
             // Uses the search method when text is provided
             return needRepository.findByNameContaining(text);
         }
-}
+    }
 
     /**
      * Replace an existing {@linkplain Need need} with a new version.

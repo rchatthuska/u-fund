@@ -135,7 +135,7 @@ public class NeedFileRepository implements NeedRepository {
 
         // Returns all needs, or an empty list if there are none
         return allNeeds;
-}
+    }
 
     /**
      * {@inheritDoc}
