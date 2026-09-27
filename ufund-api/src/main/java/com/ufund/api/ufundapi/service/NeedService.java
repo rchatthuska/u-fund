@@ -135,16 +135,24 @@ public class NeedService {
     }
 
     /**
-     * Delete a need with a given id.
+     * Delete a Need with a given id.
      *
-     * @param id need's id
-     * @return true if a {@linkplain Need need} with such id existed and was deleted<br/>
-     * false if a {@linkplain Need need} with such id didn't exist
-     * <p>
-     * TODO: implement (Delete/Remove Need — F)
+     * @param id Need's id
+     * @return true if a {@linkplain Need Need} with such id existed and was deleted
+     *         false of a {@linkplain Need Need} with such id didn't exist
      */
     public boolean delete(Long id) {
-        throw new UnsupportedOperationException("TODO: implement delete");
-    }
+        synchronized (lock) {
+            if (needRepository.findById(id).isEmpty()) {
+                return false;
+            }
 
+            try {
+                needRepository.delete(id);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+    }
 }

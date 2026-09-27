@@ -194,6 +194,10 @@ public class CupboardController {
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable long id) {
-        throw new UnsupportedOperationException("TODO: implement delete");
+        if (needService.delete(id)) {
+            return ResponseEntity.ok().build();
+        }
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
 }
