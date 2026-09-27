@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 
 import com.ufund.api.ufundapi.entity.Need;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.StringUtils;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -71,8 +72,7 @@ public class NeedFileRepository implements NeedRepository {
      */
     private Map<Long, Need> load() {
         List<Need> list = objectMapper.readerForListOf(Need.class).readValue(path);
-        return list.stream()
-                .collect(Collectors.toMap(n -> n.getId(), n -> n));
+        return list.stream().collect(Collectors.toMap(n -> n.getId(), n -> n));
     }
 
     /**
@@ -82,8 +82,7 @@ public class NeedFileRepository implements NeedRepository {
      * Part of "Persist Cupboard" (Rumesh) — see note on load().
      */
     private void save() {
-        tools.jackson.databind.type.CollectionType listType =
-                objectMapper.getTypeFactory().constructCollectionType(List.class, Need.class);
+        tools.jackson.databind.type.CollectionType listType = objectMapper.getTypeFactory().constructCollectionType(List.class, Need.class);
         List<Need> list = new ArrayList<>(needs.values());
         objectMapper.writerFor(listType).writeValue(path, list);
     }
@@ -145,9 +144,7 @@ public class NeedFileRepository implements NeedRepository {
      */
     @Override
     public Optional<Need> findByName(String name) {
-        return needs.values().stream()
-                .filter(n -> n.getName().equalsIgnoreCase(name))
-                .findFirst();
+        return needs.values().stream().filter(n -> n.getName().equalsIgnoreCase(name)).findFirst();
     }
 
     /**
@@ -155,7 +152,7 @@ public class NeedFileRepository implements NeedRepository {
      */
     @Override
     public List<Need> findByNameContaining(String text) {
-        return needs.values().stream().filter(str -> str.getName().contains(text)).toList();
+        return needs.values().stream().filter(str -> str.getName().toLowerCase().contains(text.toLowerCase())).toList();
     }
 
     /**
