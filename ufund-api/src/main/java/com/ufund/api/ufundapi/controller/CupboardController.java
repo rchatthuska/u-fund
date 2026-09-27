@@ -19,8 +19,8 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  * @author Dylan Masters
  */
 @RestController
-@RequestMapping("/needs")
-public class NeedController {
+@RequestMapping("/cupboard")
+public class CupboardController {
 
     private final NeedService needService;
 
@@ -31,7 +31,7 @@ public class NeedController {
      *                    logic for needs.<br/>
      *                    This dependency is found and injected by Spring Framework
      */
-    public NeedController(NeedService needService) {
+    public CupboardController(NeedService needService) {
         this.needService = needService;
     }
 
@@ -73,12 +73,16 @@ public class NeedController {
      *         ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of
      *         internal issues
      */
-    @GetMapping(value = "/{id}", produces = APPLICATION_JSON_VALUE)
-    public ResponseEntity<Need> get(@PathVariable long id) {
-        Optional<Need> need = needService.get(id);
-        if (need.isEmpty()) {
-            return ResponseEntity.notFound().build();
+    @GetMapping(produces = APPLICATION_JSON_VALUE)
+    public ResponseEntity<Need> get(@RequestParam long id) {
+        try {
+            Optional<Need> need = needService.get(id);
+            if (need.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.ok(need.get());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
-        return ResponseEntity.ok(need.get());
     }
 }
