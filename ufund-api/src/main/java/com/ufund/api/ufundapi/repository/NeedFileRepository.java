@@ -64,7 +64,7 @@ public class NeedFileRepository implements NeedRepository {
      * Need is abstract, so the file must include a "type" field on each object
      * (e.g. "physical") for Jackson to know which subclass to build; see the
      * {@code @JsonSubTypes} annotation on {@link Need}.
-     *
+     * <p>
      * NOTE: kept functional (not stubbed) because create() depends on it running
      * at startup. Part of "Persist Cupboard" (Rumesh) — hardening error handling
      * here (missing file, malformed JSON, etc.) is still open scope for that story.
@@ -118,7 +118,7 @@ public class NeedFileRepository implements NeedRepository {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * TODO: implement (Get Entire Cupboard — C)
      */
     @Override
@@ -152,17 +152,15 @@ public class NeedFileRepository implements NeedRepository {
 
     /**
      * {@inheritDoc}
-     *
-     * TODO: implement (Search Cupboard — D)
      */
     @Override
     public List<Need> findByNameContaining(String text) {
-        throw new UnsupportedOperationException("TODO: implement findByNameContaining");
+        return needs.values().stream().filter(str -> str.getName().contains(text)).toList();
     }
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * TODO: implement (Update Physical Need — E)
      */
     @Override
@@ -172,7 +170,7 @@ public class NeedFileRepository implements NeedRepository {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * TODO: implement (Delete/Remove Need — F)
      */
     @Override
