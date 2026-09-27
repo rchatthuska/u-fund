@@ -67,36 +67,64 @@ class CupboardControllerTest {
 
     @Test
     void testEmptySearchReturnsAll() {
-        when(needService.search(null)).thenReturn(List.of());
-        when(needService.search("")).thenReturn(List.of());
+        Need need1 = mock(Need.class);
+        Need need2 = mock(Need.class);
 
-        var response = cupboardController.search(null);
+        List<Need> needs = List.of(need1, need2);
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertNotNull(response.getBody());
-        assertTrue(response.getBody().isEmpty());
+        when(needService.search("")).thenReturn(needs);
+        when(needService.search(null)).thenReturn(needs);
 
-        var responseTwo = cupboardController.search("");
+        ResponseEntity<List<Need>> responseEmpty = cupboardController.search("");
+        ResponseEntity<List<Need>> responseNull = cupboardController.search(null);
 
-        assertEquals(HttpStatus.OK, responseTwo.getStatusCode());
-        assertNotNull(responseTwo.getBody());
-        assertTrue(responseTwo.getBody().isEmpty());
+        assertEquals(HttpStatus.OK, responseEmpty.getStatusCode());
+        assertEquals(needs, responseEmpty.getBody());
+        assertEquals(HttpStatus.OK, responseNull.getStatusCode());
+        assertEquals(needs, responseNull.getBody());
 
+        verify(needService).search("");
         verify(needService).search(null);
     }
 
     @Test
     void testSearch() {
+        Need need1 = mock(Need.class);
+        Need need2 = mock(Need.class);
 
+        List<Need> needs = List.of(need1, need2);
+
+        when(needService.search("a")).thenReturn(needs);
+
+        ResponseEntity<List<Need>> response = cupboardController.search("a");
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(needs, response.getBody());
+
+        verify(needService).search("a");
     }
 
     @Test
     void testSearchReturnsEmptyList() {
+        when(needService.search("asdf")).thenReturn(List.of());
 
+        ResponseEntity<List<Need>> response = cupboardController.search("asdf");
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertTrue(response.getBody().isEmpty());
+
+        verify(needService).search("asdf");
     }
 
     @Test
     void testSearchReturnsInternalServerError() {
+        when(needService.search(null)).thenThrow(new RuntimeException());
 
+        ResponseEntity<List<Need>> response = cupboardController.search(null);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+
+        verify(needService).search(null);
     }
 }
