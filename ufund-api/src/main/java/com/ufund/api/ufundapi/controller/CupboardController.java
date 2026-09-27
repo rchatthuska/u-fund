@@ -158,7 +158,27 @@ public class CupboardController {
      */
     @PutMapping(value = "/{id}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
     public ResponseEntity<Need> update(@PathVariable long id, @RequestBody Need need) {
-        throw new UnsupportedOperationException("TODO: implement update");
+        try{
+            // empty name, will yield 404 error code
+            if (need.getName() == null || need.getName().isBlank())
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+
+            Optional<Need> updateNeed = needService.update(id, need);
+
+            // update success, will yield 200 error code
+            if (updateNeed.isPresent())
+                return ResponseEntity.ok(updateNeed.get());
+            // id not exist, will yield 404 error code
+            else
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+
+        } catch (IllegalArgumentException e) {
+            // mismatch with type of needs, will yield 400 error code
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        } catch (Exception e) {
+            // other weird errors, handles 500 error code
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
     /**

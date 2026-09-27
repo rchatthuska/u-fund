@@ -59,6 +59,7 @@ public interface NeedRepository {
      * @param id   identifier of the need to be updated
      * @param need the {@link Need need} containing the new values (its id will be set to id)
      * @return the updated {@link Need need}
+     * @throws IllegalArgumentException if a need exists at id but types do not match
      */
     Need update(long id, Need need);
 
