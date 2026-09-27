@@ -174,12 +174,13 @@ public class NeedFileRepository implements NeedRepository {
             return null;
         }
 
-        // wrong type of need, 400
-        Need existingNeed = found.get()
+        // need mismatch, 400
+        Need existingNeed = found.get();
         if (!existingNeed.getClass().equals(need.getClass())){ // 
             throw new IllegalArgumentException("Cannot mix different needs");
         }
 
+        // need exists and correct type, update
         need.setId(id);
         needs.put(id, need);
         save();
