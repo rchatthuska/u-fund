@@ -14,7 +14,8 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 /**
  * Handles REST API requests for the Need resource
  * <p>
- * {@literal @}RestController Spring annotation identifies this class as a REST API
+ * {@literal @}RestController Spring annotation identifies this class as a REST
+ * API
  * request handler to the Spring framework
  *
  * @author Team 1A
@@ -28,7 +29,8 @@ public class CupboardController {
     /**
      * Creates a REST API controller to respond to requests
      *
-     * @param needService {@link NeedService service class} to interact with the business
+     * @param needService {@link NeedService service class} to interact with the
+     *                    business
      *                    logic for needs.<br/>
      *                    This dependency is found and injected by Spring Framework
      */
@@ -40,10 +42,14 @@ public class CupboardController {
      * Creates a {@linkplain Need Need} with the provided need object
      *
      * @param need {@link Need Need} to create
-     * @return ResponseEntity with created {@link Need Need} object and HTTP status of CREATED<br/>
-     * ResponseEntity with HTTP status of BAD_REQUEST if the name is missing or empty<br/>
-     * ResponseEntity with HTTP status of CONFLICT if a {@link Need Need} with that name already exists<br/>
-     * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
+     * @return ResponseEntity with created {@link Need Need} object and HTTP status
+     *         of CREATED<br/>
+     *         ResponseEntity with HTTP status of BAD_REQUEST if the name is missing
+     *         or empty<br/>
+     *         ResponseEntity with HTTP status of CONFLICT if a {@link Need Need}
+     *         with that name already exists<br/>
+     *         ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of
+     *         internal issues
      */
     @PostMapping(consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
     public ResponseEntity<Need> create(@RequestBody Need need) {
@@ -68,39 +74,62 @@ public class CupboardController {
      * Responds to the GET request for a {@linkplain Need Need} with the given id
      *
      * @param id The id used to locate the {@link Need Need}
-     * @return ResponseEntity with a {@link Need Need} object and HTTP status of OK if found<br/>
-     * ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
-     * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
-     *
-     * TODO: implement (Get Need from Cupboard — Rumesh)
+     * @return ResponseEntity with a {@link Need Need} object and HTTP status of OK
+     *         if found<br/>
+     *         ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
+     *         ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of
+     *         internal issues
      */
     @GetMapping(value = "/{id}", produces = APPLICATION_JSON_VALUE)
     public ResponseEntity<Need> get(@PathVariable long id) {
-        throw new UnsupportedOperationException("TODO: implement get");
+        try {
+            Optional<Need> need = needService.get(id);
+            if (need.isEmpty()) {
+                return ResponseEntity.notFound().build();
+            }
+            return ResponseEntity.ok(need.get());
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 
     /**
      * Responds to the GET request for all {@linkplain Need Needs}. Will return
      * all entities if the parameter is empty or not present or will filter
-     * them based on the passed query parameter.<br/><br/>
+     * them based on the passed query parameter.<br/>
+     * <br/>
      * <p>
      * Example: Find all needs that contain the text "ma"
-     * {@snippet :
-     * GET http://localhost:8080/cupboard?name=ma
-     *}
+     * {@snippet : * GET http://localhost:8080/cupboard?name=ma
+     * }
      *
-     * @param name text parameter which contains the text used to find the {@link Need Needs}
-     * @return ResponseEntity with a list of {@link Need need} objects (may be empty) and
-     * HTTP status of OK<br/>
-     * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
+     * @param name text parameter which contains the text used to find the
+     *             {@link Need Needs}
+     * @return ResponseEntity with a list of {@link Need need} objects (may be
+     *         empty) and
+     *         HTTP status of OK<br/>
+     *         ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of
+     *         internal issues
      *
-     * TODO: implement (Get Entire Cupboard / Search Cupboard — C / D).
-     * Confirm with the team whether this stays one combined endpoint or gets split
-     * into separate list() and search() methods to match the two separate stories/owners.
+     *         TODO: implement (Get Entire Cupboard / Search Cupboard — C / D).
+     *         Confirm with the team whether this stays one combined endpoint or
+     *         gets split
+     *         into separate list() and search() methods to match the two separate
+     *         stories/owners.
      */
+    
     @GetMapping(produces = APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Need>> list(@RequestParam(required = false) String name) {
-        throw new UnsupportedOperationException("TODO: implement list");
+        try {
+            // Gets the list of needs from the service
+            List<Need> needs = needService.list(name);
+
+            // Returns the needs with an OK status
+            return new ResponseEntity<>(needs, HttpStatus.OK);
+        } catch (Exception e) {
+            // Returns an error if the needs could not be retrieved
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
     }
 
     /**
@@ -109,12 +138,15 @@ public class CupboardController {
      *
      * @param id   id of the {@link Need Need} to update
      * @param need {@link Need Need} containing the new values
-     * @return ResponseEntity with updated {@link Need Need} object and HTTP status of OK if updated<br/>
-     * ResponseEntity with HTTP status of BAD_REQUEST if the name is missing or empty<br/>
-     * ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
-     * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
+     * @return ResponseEntity with updated {@link Need Need} object and HTTP status
+     *         of OK if updated<br/>
+     *         ResponseEntity with HTTP status of BAD_REQUEST if the name is missing
+     *         or empty<br/>
+     *         ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
+     *         ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of
+     *         internal issues
      *
-     * TODO: implement (Update Physical Need — E)
+     *         TODO: implement (Update Physical Need — E)
      */
     @PutMapping(value = "/{id}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
     public ResponseEntity<Need> update(@PathVariable long id, @RequestBody Need need) {
@@ -129,6 +161,8 @@ public class CupboardController {
      *         ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
      *         ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of
      *         internal issues
+     *
+     *         TODO: implement (Delete/Remove Need — F)
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable long id) {

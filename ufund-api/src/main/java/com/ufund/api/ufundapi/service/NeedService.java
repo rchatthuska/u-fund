@@ -29,19 +29,24 @@ public class NeedService {
     /**
      * Creates a service to handle business logic for needs
      *
-     * @param needRepository {@link NeedRepository repository class} to interact with the
-     *                       storage of need data and execute CRUD operations on it.<br/>
-     *                       This dependency is found and injected by Spring Framework
+     * @param needRepository {@link NeedRepository repository class} to interact
+     *                       with the
+     *                       storage of need data and execute CRUD operations on
+     *                       it.<br/>
+     *                       This dependency is found and injected by Spring
+     *                       Framework
      */
     public NeedService(NeedRepository needRepository) {
         this.needRepository = needRepository;
     }
 
     /**
-     * Creates and saves a {@linkplain Need need} if a need with such name doesn't exist
+     * Creates and saves a {@linkplain Need need} if a need with such name doesn't
+     * exist
      *
      * @param need {@linkplain Need need} to be created and saved
-     * @return an Optional of a new {@link Need need} if a need with such name doesn't exist<br/>
+     * @return an Optional of a new {@link Need need} if a need with such name
+     *         doesn't exist<br/>
      *         an empty Optional if a need with such name exists already
      */
     public Optional<Need> create(Need need) {
@@ -58,16 +63,14 @@ public class NeedService {
     }
 
     /**
-     * Find a {@linkplain Need need} by a given id.
+     * Find a {@linkplain Need Need} by a given id.
      *
      * @param id identifier of a {@linkplain Need need}
      * @return an Optional of a {@linkplain Need need} if a need with such id exists<br/>
      *         an empty Optional if a need with such id doesn't exist
-     *
-     * TODO: implement (Get Need from Cupboard — Rumesh)
      */
     public Optional<Need> get(long id) {
-        throw new UnsupportedOperationException("TODO: implement get");
+        return needRepository.findById(id);
     }
 
     /**
@@ -82,7 +85,19 @@ public class NeedService {
      * into separate list() and search() methods to match the two separate stories/owners.
      */
     public List<Need> list(String text) {
-        throw new UnsupportedOperationException("TODO: implement list");
+        synchronized (lock) {
+            // If no search text is given, get every need in the cupboard
+            if (!StringUtils.hasText(text)) {
+                List<Need> needs = needRepository.findAll();
+
+                // Logs the needs that were found
+                logger.info("Needs found: {}", needs);
+                return needs;
+            }
+
+            // Uses the search method when text is provided
+            return needRepository.findByNameContaining(text);
+        }
     }
 
     /**
