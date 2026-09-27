@@ -8,7 +8,7 @@ import java.util.Objects;
  * Represents a need for physical items that helpers buy, tracked as a
  * quantity required, the quantity already provided and the price of one item
  *
- * @author Dylan Masters
+ * @author Team 1A
  */
 public class PhysicalNeed extends Need {
 

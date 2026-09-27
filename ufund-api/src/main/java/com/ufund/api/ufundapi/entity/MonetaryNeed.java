@@ -8,7 +8,7 @@ import java.util.Objects;
  * Represents a need that is met with money, tracked as a target amount and
  * the amount funded so far
  *
- * @author Dylan Masters
+ * @author Team 1A
  */
 public class MonetaryNeed extends Need {
 
