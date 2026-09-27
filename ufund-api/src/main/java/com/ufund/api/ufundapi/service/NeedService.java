@@ -11,7 +11,7 @@ import java.util.Optional;
 /**
  * Contains business logic of the server.
  *
- * @author Dylan Masters
+ * @author Dylan Masters, Maksim Straus
  */
 @Service
 public class NeedService {

@@ -7,7 +7,7 @@ import com.ufund.api.ufundapi.entity.Need;
 /**
  * Defines the interface for Need object persistence
  *
- * @author TEAM NAME HERE
+ * @author Dylan Masters, Maksim Straus
  */
 public interface NeedRepository {
 

@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
  * this
  * class and injects the instance into other classes as needed
  *
- * @author Dylan Masters
+ * @author Dylan Masters, Maksim Straus
  */
 @Repository
 public class NeedFileRepository implements NeedRepository {

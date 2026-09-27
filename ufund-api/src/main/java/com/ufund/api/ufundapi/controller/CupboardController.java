@@ -16,7 +16,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  * {@literal @}RestController Spring annotation identifies this class as a REST API
  * request handler to the Spring framework
  *
- * @author Dylan Masters
+ * @author Dylan Masters, Maksim Straus
  */
 @RestController
 @RequestMapping("/cupboard")
