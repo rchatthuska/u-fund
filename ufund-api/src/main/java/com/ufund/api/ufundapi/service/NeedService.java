@@ -23,8 +23,7 @@ public class NeedService {
     private final NeedRepository needRepository;
 
     /**
-     * See {@link com.heroes.api.heroesapi.service.HeroService#lock} for why this exists:
-     * it prevents two simultaneous requests from corrupting the cupboard data.
+     * Guards against two simultaneous requests corrupting the cupboard data.
      */
     private final Object lock = new Object();
 
@@ -65,17 +64,11 @@ public class NeedService {
      * @param id identifier of a {@linkplain Need need}
      * @return an Optional of a {@linkplain Need need} if a need with such id exists<br/>
      *         an empty Optional if a need with such id doesn't exist
+     *
+     * TODO: implement (Get Need from Cupboard — Rumesh)
      */
     public Optional<Need> get(long id) {
-        synchronized (lock) {
-            Optional<Need> need = needRepository.findById(id);
-            if (need.isEmpty()) {
-                logger.warn("Need not found: {}", id);
-                return Optional.empty();
-            }
-            logger.info("Need found: {}", need.get());
-            return need;
-        }
+        throw new UnsupportedOperationException("TODO: implement get");
     }
 
     /**
@@ -84,17 +77,13 @@ public class NeedService {
      * @param text name filtering criteria for needs
      * @return a list of {@linkplain Need needs}. Can be empty if there are no matching needs.
      *         If the parameter is empty, returns the whole cupboard
+     *
+     * TODO: implement (Get Entire Cupboard / Search Cupboard — C / D).
+     * Confirm with the team whether this stays one combined method or gets split
+     * into separate list() and search() methods to match the two separate stories/owners.
      */
     public List<Need> list(String text) {
-        List<Need> needs;
-        synchronized (lock) {
-            if (!StringUtils.hasText(text))
-                needs = needRepository.findAll();
-            else
-                needs = needRepository.findByNameContaining(text);
-        }
-        logger.info("Needs found: {}", needs);
-        return needs;
+        throw new UnsupportedOperationException("TODO: implement list");
     }
 
     /**
@@ -105,18 +94,11 @@ public class NeedService {
      * @return an Optional of a {@linkplain Need need} if the need with the given id exists
      *         and was updated successfully<br/>
      *         an empty Optional if a {@linkplain Need need} with such id didn't exist
+     *
+     * TODO: implement (Update Physical Need — E)
      */
     public Optional<Need> update(Long id, Need need) {
-        synchronized (lock) {
-            Optional<Need> found = needRepository.findById(id);
-            if (found.isEmpty()) {
-                logger.warn("Need not found: {}", id);
-                return Optional.empty();
-            }
-            Need updated = needRepository.update(id, need);
-            logger.info("Need updated: {}", updated);
-            return Optional.of(updated);
-        }
+        throw new UnsupportedOperationException("TODO: implement update");
     }
 
     /**
@@ -125,20 +107,11 @@ public class NeedService {
      * @param id need's id
      * @return true if a {@linkplain Need need} with such id existed and was deleted<br/>
      *         false if a {@linkplain Need need} with such id didn't exist
+     *
+     * TODO: implement (Delete/Remove Need — F)
      */
     public boolean delete(Long id) {
-        synchronized (lock) {
-            Optional<Need> found = needRepository.findById(id);
-
-            if (found.isEmpty()) {
-                logger.warn("Need not found: {}", id);
-                return false;
-            }
-
-            needRepository.delete(id);
-            logger.info("Need deleted: {}", id);
-            return true;
-        }
+        throw new UnsupportedOperationException("TODO: implement delete");
     }
 
 }

@@ -20,8 +20,8 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
  * @author Dylan Masters
  */
 @RestController
-@RequestMapping("/needs")
-public class NeedController {
+@RequestMapping("/cupboard")
+public class CupboardController {
 
     private final NeedService needService;
 
@@ -32,7 +32,7 @@ public class NeedController {
      *                    logic for needs.<br/>
      *                    This dependency is found and injected by Spring Framework
      */
-    public NeedController(NeedService needService) {
+    public CupboardController(NeedService needService) {
         this.needService = needService;
     }
 
@@ -71,18 +71,12 @@ public class NeedController {
      * @return ResponseEntity with a {@link Need Need} object and HTTP status of OK if found<br/>
      * ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
      * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
+     *
+     * TODO: implement (Get Need from Cupboard — Rumesh)
      */
     @GetMapping(value = "/{id}", produces = APPLICATION_JSON_VALUE)
     public ResponseEntity<Need> get(@PathVariable long id) {
-        try {
-            Optional<Need> need = needService.get(id);
-            if (need.isEmpty()) {
-                return ResponseEntity.notFound().build();
-            }
-            return ResponseEntity.ok(need.get());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        throw new UnsupportedOperationException("TODO: implement get");
     }
 
     /**
@@ -92,22 +86,21 @@ public class NeedController {
      * <p>
      * Example: Find all needs that contain the text "ma"
      * {@snippet :
-     * GET http://localhost:8080/needs?name=ma
+     * GET http://localhost:8080/cupboard?name=ma
      *}
      *
      * @param name text parameter which contains the text used to find the {@link Need Needs}
      * @return ResponseEntity with a list of {@link Need need} objects (may be empty) and
      * HTTP status of OK<br/>
      * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
+     *
+     * TODO: implement (Get Entire Cupboard / Search Cupboard — C / D).
+     * Confirm with the team whether this stays one combined endpoint or gets split
+     * into separate list() and search() methods to match the two separate stories/owners.
      */
     @GetMapping(produces = APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Need>> list(@RequestParam(required = false) String name) {
-        try {
-            List<Need> needs = needService.list(name);
-            return ResponseEntity.ok(needs);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        throw new UnsupportedOperationException("TODO: implement list");
     }
 
     /**
@@ -120,23 +113,12 @@ public class NeedController {
      * ResponseEntity with HTTP status of BAD_REQUEST if the name is missing or empty<br/>
      * ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
      * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
+     *
+     * TODO: implement (Update Physical Need — E)
      */
     @PutMapping(value = "/{id}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
     public ResponseEntity<Need> update(@PathVariable long id, @RequestBody Need need) {
-        try {
-            if (need.getName() == null || need.getName().isBlank()) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
-            }
-
-            Optional<Need> updated = needService.update(id, need);
-            if (updated.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-            }
-
-            return ResponseEntity.ok(updated.get());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        throw new UnsupportedOperationException("TODO: implement update");
     }
 
     /**
@@ -146,19 +128,11 @@ public class NeedController {
      * @return ResponseEntity HTTP status of OK if deleted<br/>
      * ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
      * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
+     *
+     * TODO: implement (Delete/Remove Need — F)
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable long id) {
-        try {
-            boolean deleted = needService.delete(id);
-
-            if (!deleted) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-            }
-
-            return ResponseEntity.ok().build();
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
-        }
+        throw new UnsupportedOperationException("TODO: implement delete");
     }
 }

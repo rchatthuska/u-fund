@@ -16,7 +16,7 @@ import tools.jackson.databind.ObjectMapper;
  * {@literal @}Repository Spring annotation instantiates a single instance of this
  * class and injects the instance into other classes as needed
  *
- * @author Dylan Masters
+ * @author Team 1A
  */
 @Repository
 public class NeedFileRepository implements NeedRepository {
@@ -64,34 +64,29 @@ public class NeedFileRepository implements NeedRepository {
      * Need is abstract, so the file must include a "type" field on each object
      * (e.g. "physical") for Jackson to know which subclass to build; see the
      * {@code @JsonSubTypes} annotation on {@link Need}.
+     *
+     * NOTE: kept functional (not stubbed) because create() depends on it running
+     * at startup. Part of "Persist Cupboard" (Rumesh) — hardening error handling
+     * here (missing file, malformed JSON, etc.) is still open scope for that story.
      */
     private Map<Long, Need> load() {
-        // Deserializes the JSON objects from the file into a list of needs
-        // readValue will throw a RuntimeException if there's an issue with the file
-        // or reading from the file
         List<Need> list = objectMapper.readerForListOf(Need.class).readValue(path);
-
-        // Transform the list into a map where a need id is a key and a need is a value
         return list.stream()
                 .collect(Collectors.toMap(n -> n.getId(), n -> n));
     }
 
     /**
      * Saves the {@linkplain Need needs} from the map into the file as an array of JSON objects
+     * <p>
+     * NOTE: kept functional (not stubbed) because create() depends on it.
+     * Part of "Persist Cupboard" (Rumesh) — see note on load().
      */
     private void save() {
-    // Serializes the Java Objects to JSON objects and write them into the file
-    // writeValue will throw a RuntimeException if there is an issue
-    // with the file or reading from the file
-    //
-    // Type erasure means writeValue(path, list) doesn't know the list holds
-    // polymorphic Need elements, so the "type" discriminator can be dropped.
-    // Building the declared type explicitly and using writerFor(...) fixes it.
-    tools.jackson.databind.type.CollectionType listType =
-            objectMapper.getTypeFactory().constructCollectionType(List.class, Need.class);
-    List<Need> list = new ArrayList<>(needs.values());
-    objectMapper.writerFor(listType).writeValue(path, list);
-}
+        tools.jackson.databind.type.CollectionType listType =
+                objectMapper.getTypeFactory().constructCollectionType(List.class, Need.class);
+        List<Need> list = new ArrayList<>(needs.values());
+        objectMapper.writerFor(listType).writeValue(path, list);
+    }
 
     /**
      * {@inheritDoc}
@@ -115,22 +110,31 @@ public class NeedFileRepository implements NeedRepository {
 
     /**
      * {@inheritDoc}
+     *
+     * TODO: implement (Get Need from Cupboard — Rumesh)
      */
     @Override
     public Optional<Need> findById(long id) {
-        return Optional.ofNullable(needs.get(id));
+        throw new UnsupportedOperationException("TODO: implement findById");
     }
 
     /**
      * {@inheritDoc}
+     *
+     * TODO: implement (Get Entire Cupboard — C)
      */
     @Override
     public List<Need> findAll() {
-        return needs.values().stream().toList();
+        throw new UnsupportedOperationException("TODO: implement findAll");
     }
 
     /**
      * {@inheritDoc}
+     * <p>
+     * NOTE: kept functional — used internally by create()'s duplicate-name check
+     * in NeedService, so it isn't purely "Search Cupboard" (D)'s to build from
+     * scratch. Worth discussing with D whether they refine/test this method
+     * further or take ownership of it as-is.
      */
     @Override
     public Optional<Need> findByName(String name) {
@@ -141,35 +145,32 @@ public class NeedFileRepository implements NeedRepository {
 
     /**
      * {@inheritDoc}
+     *
+     * TODO: implement (Search Cupboard — D)
      */
     @Override
     public List<Need> findByNameContaining(String text) {
-        return needs.values().stream()
-                .filter(n -> n.getName().toLowerCase().contains(text.toLowerCase()))
-                .toList();
+        throw new UnsupportedOperationException("TODO: implement findByNameContaining");
     }
 
     /**
      * {@inheritDoc}
-     * <p>
-     * The incoming {@code need} fully replaces the stored one (matching PUT
-     * semantics), so it must already carry the values that should not change.
+     *
+     * TODO: implement (Update Physical Need — E)
      */
     @Override
     public Need update(long id, Need need) {
-        need.setId(id);
-        needs.put(id, need);
-        save(); // may throw a RuntimeException
-        return need;
+        throw new UnsupportedOperationException("TODO: implement update");
     }
 
     /**
      * {@inheritDoc}
+     *
+     * TODO: implement (Delete/Remove Need — F)
      */
     @Override
     public void delete(long id) {
-        needs.remove(id);
-        save(); // may throw a RuntimeException
+        throw new UnsupportedOperationException("TODO: implement delete");
     }
 
 }
