@@ -67,7 +67,22 @@ class CupboardControllerTest {
 
     @Test
     void testEmptySearchReturnsAll() {
+        when(needService.search(null)).thenReturn(List.of());
+        when(needService.search("")).thenReturn(List.of());
 
+        var response = cupboardController.search(null);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertTrue(response.getBody().isEmpty());
+
+        var responseTwo = cupboardController.search("");
+
+        assertEquals(HttpStatus.OK, responseTwo.getStatusCode());
+        assertNotNull(responseTwo.getBody());
+        assertTrue(responseTwo.getBody().isEmpty());
+
+        verify(needService).search(null);
     }
 
     @Test
