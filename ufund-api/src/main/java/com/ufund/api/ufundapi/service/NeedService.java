@@ -5,7 +5,6 @@ import com.ufund.api.ufundapi.repository.NeedRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -30,19 +29,24 @@ public class NeedService {
     /**
      * Creates a service to handle business logic for needs
      *
-     * @param needRepository {@link NeedRepository repository class} to interact with the
-     *                       storage of need data and execute CRUD operations on it.<br/>
-     *                       This dependency is found and injected by Spring Framework
+     * @param needRepository {@link NeedRepository repository class} to interact
+     *                       with the
+     *                       storage of need data and execute CRUD operations on
+     *                       it.<br/>
+     *                       This dependency is found and injected by Spring
+     *                       Framework
      */
     public NeedService(NeedRepository needRepository) {
         this.needRepository = needRepository;
     }
 
     /**
-     * Creates and saves a {@linkplain Need need} if a need with such name doesn't exist
+     * Creates and saves a {@linkplain Need need} if a need with such name doesn't
+     * exist
      *
      * @param need {@linkplain Need need} to be created and saved
-     * @return an Optional of a new {@link Need need} if a need with such name doesn't exist<br/>
+     * @return an Optional of a new {@link Need need} if a need with such name
+     *         doesn't exist<br/>
      *         an empty Optional if a need with such name exists already
      */
     public Optional<Need> create(Need need) {
@@ -59,16 +63,14 @@ public class NeedService {
     }
 
     /**
-     * Find a {@linkplain Need need} by a given id.
+     * Find a {@linkplain Need Need} by a given id.
      *
      * @param id identifier of a {@linkplain Need need}
      * @return an Optional of a {@linkplain Need need} if a need with such id exists<br/>
      *         an empty Optional if a need with such id doesn't exist
-     *
-     * TODO: implement (Get Need from Cupboard — Rumesh)
      */
     public Optional<Need> get(long id) {
-        throw new UnsupportedOperationException("TODO: implement get");
+        return needRepository.findById(id);
     }
 
     /**

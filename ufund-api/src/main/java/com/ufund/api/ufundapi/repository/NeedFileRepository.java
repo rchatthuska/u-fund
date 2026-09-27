@@ -51,11 +51,11 @@ public class NeedFileRepository implements NeedRepository {
     public NeedFileRepository(@Value("${ufund.file}") String filename, ObjectMapper objectMapper) {
         this.path = Path.of(filename);
         this.objectMapper = objectMapper;
-        this.needs = load();                    // load the needs from the file
-        this.nextId = needs.keySet().stream()   // take a stream of need ids (Long)
-                .max(Long::compareTo)           // find the maximum value among them
-                .orElse(-1L)              // if the stream is empty, use -1
-                + 1L;                           // add 1 and make the result the next id
+        this.needs = load();
+        this.nextId = needs.keySet().stream()
+                .max(Long::compareTo)
+                .orElse(-1L)
+                + 1L;
     }
 
     /**
@@ -110,12 +110,10 @@ public class NeedFileRepository implements NeedRepository {
 
     /**
      * {@inheritDoc}
-     *
-     * TODO: implement (Get Need from Cupboard — Rumesh)
      */
     @Override
     public Optional<Need> findById(long id) {
-        throw new UnsupportedOperationException("TODO: implement findById");
+        return Optional.ofNullable(needs.get(id));
     }
 
     /**
