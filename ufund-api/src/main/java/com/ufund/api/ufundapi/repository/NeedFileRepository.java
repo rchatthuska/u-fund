@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 
 import com.ufund.api.ufundapi.entity.Need;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.StringUtils;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -64,15 +65,14 @@ public class NeedFileRepository implements NeedRepository {
      * Need is abstract, so the file must include a "type" field on each object
      * (e.g. "physical") for Jackson to know which subclass to build; see the
      * {@code @JsonSubTypes} annotation on {@link Need}.
-     *
+     * <p>
      * NOTE: kept functional (not stubbed) because create() depends on it running
      * at startup. Part of "Persist Cupboard" (Rumesh) — hardening error handling
      * here (missing file, malformed JSON, etc.) is still open scope for that story.
      */
     private Map<Long, Need> load() {
         List<Need> list = objectMapper.readerForListOf(Need.class).readValue(path);
-        return list.stream()
-                .collect(Collectors.toMap(n -> n.getId(), n -> n));
+        return list.stream().collect(Collectors.toMap(n -> n.getId(), n -> n));
     }
 
     /**
@@ -82,8 +82,7 @@ public class NeedFileRepository implements NeedRepository {
      * Part of "Persist Cupboard" (Rumesh) — see note on load().
      */
     private void save() {
-        tools.jackson.databind.type.CollectionType listType =
-                objectMapper.getTypeFactory().constructCollectionType(List.class, Need.class);
+        tools.jackson.databind.type.CollectionType listType = objectMapper.getTypeFactory().constructCollectionType(List.class, Need.class);
         List<Need> list = new ArrayList<>(needs.values());
         objectMapper.writerFor(listType).writeValue(path, list);
     }
@@ -118,7 +117,7 @@ public class NeedFileRepository implements NeedRepository {
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * TODO: implement (Get Entire Cupboard — C)
      */
     @Override
@@ -145,29 +144,43 @@ public class NeedFileRepository implements NeedRepository {
      */
     @Override
     public Optional<Need> findByName(String name) {
-        return needs.values().stream()
-                .filter(n -> n.getName().equalsIgnoreCase(name))
-                .findFirst();
+        return needs.values().stream().filter(n -> n.getName().equalsIgnoreCase(name)).findFirst();
     }
 
     /**
      * {@inheritDoc}
-     *
-     * TODO: implement (Search Cupboard — D)
      */
     @Override
     public List<Need> findByNameContaining(String text) {
-        throw new UnsupportedOperationException("TODO: implement findByNameContaining");
+        return needs.values().stream().filter(str -> str.getName().toLowerCase().contains(text.toLowerCase())).toList();
     }
 
     /**
      * {@inheritDoc}
-     *
+     * <p>
      * TODO: implement (Update Physical Need — E)
      */
     @Override
     public Need update(long id, Need need) {
-        throw new UnsupportedOperationException("TODO: implement update");
+        Optional<Need> found = findById(id);
+        
+        // need cannot be updated, doesnt exist, 404
+        if (found.isEmpty()){ 
+            return null;
+        }
+
+        // need mismatch, 400
+        Need existingNeed = found.get();
+        if (!existingNeed.getClass().equals(need.getClass())){ // 
+            throw new IllegalArgumentException("Cannot mix different needs");
+        }
+
+        // need exists and correct type, update
+        need.setId(id);
+        needs.put(id, need);
+        save();
+        return need;
+
     }
 
     /**

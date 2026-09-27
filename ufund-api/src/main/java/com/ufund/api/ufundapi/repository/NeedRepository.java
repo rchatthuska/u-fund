@@ -46,7 +46,7 @@ public interface NeedRepository {
     Optional<Need> findByName(String name);
 
     /**
-     * Finds all {@linkplain Need needs} whose name contains the given text
+     * Finds all {@linkplain Need needs} whose name contains the given text, case-insensitive.
      *
      * @param text A text to match against
      * @return A list of {@link Need needs} whose names contain the given text, may be empty
@@ -59,6 +59,7 @@ public interface NeedRepository {
      * @param id   identifier of the need to be updated
      * @param need the {@link Need need} containing the new values (its id will be set to id)
      * @return the updated {@link Need need}
+     * @throws IllegalArgumentException if a need exists at id but types do not match
      */
     Need update(long id, Need need);
 
