@@ -112,7 +112,19 @@ public class NeedService {
      * TODO: implement (Update Physical Need — E)
      */
     public Optional<Need> update(Long id, Need need) {
-        throw new UnsupportedOperationException("TODO: implement update");
+        synchronized (lock) {
+            Optional<Need> foundNeed = needRepository.findById(id);
+            if (foundNeed.isEmpty()) {
+                logger.warn("Need not found: {}", id);
+                return Optional.empty();
+            }
+    
+            Need needToReturn = needRepository.update(id, need);
+            logger.info("Need updated: {}", needToReturn);
+            return Optional.of(needToReturn);
+
+
+        }
     }
 
     /**

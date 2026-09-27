@@ -167,14 +167,15 @@ public class NeedFileRepository implements NeedRepository {
      */
     @Override
     public Need update(long id, Need need) {
-        Need existingNeed = needs.get(id);
+        Optional<Need> found = findById(id);
         
         // need cannot be updated, doesnt exist, 404
-        if (existingNeed == null){ 
+        if (found.isEmpty()){ 
             return null;
         }
 
         // wrong type of need, 400
+        Need existingNeed = found.get()
         if (!existingNeed.getClass().equals(need.getClass())){ // 
             throw new IllegalArgumentException("Cannot mix different needs");
         }
@@ -183,7 +184,7 @@ public class NeedFileRepository implements NeedRepository {
         needs.put(id, need);
         save();
         return need;
-        
+
     }
 
     /**
