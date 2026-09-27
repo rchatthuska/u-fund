@@ -14,7 +14,7 @@ import java.util.Objects;
  * needs share and leaves type-specific data and the definition of "fulfilled"
  * to its subclasses.
  *
- * @author Dylan Masters
+ * @author Team 1A
  */
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, include = JsonTypeInfo.As.PROPERTY, property = "type")
 @JsonSubTypes({

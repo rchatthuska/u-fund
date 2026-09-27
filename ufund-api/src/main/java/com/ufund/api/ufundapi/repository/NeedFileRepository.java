@@ -1,18 +1,22 @@
 package com.ufund.api.ufundapi.repository;
 
+import java.nio.file.Path;
 import java.util.*;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Value;
 
 import com.ufund.api.ufundapi.entity.Need;
 import org.springframework.stereotype.Repository;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Implements the functionality for JSON file-based persistence for Needs
  * <p>
- * {@literal @}Repository Spring annotation instantiates a single instance of
- * this
+ * {@literal @}Repository Spring annotation instantiates a single instance of this
  * class and injects the instance into other classes as needed
  *
- * @author Dylan Masters, Maksim Straus
+ * @author Team 1A
  */
 @Repository
 public class NeedFileRepository implements NeedRepository {
@@ -24,6 +28,16 @@ public class NeedFileRepository implements NeedRepository {
     private final Map<Long, Need> needs;
 
     /**
+     * Provides conversion between Need objects and JSON text format written to the file
+     */
+    private final ObjectMapper objectMapper;
+
+    /**
+     * Path to the file containing need data
+     */
+    private final Path path;
+
+    /**
      * The next id to assign to a new need
      */
     private long nextId;
@@ -31,13 +45,47 @@ public class NeedFileRepository implements NeedRepository {
     /**
      * Creates a Need File Repository used to access a data storage
      *
-     * @param filename     Filename to read from and write to, injected from
-     *                     application.properties
-     * @param objectMapper Instance of a class providing serialization and
-     *                     deserialization functionality
+     * @param filename     Filename to read from and write to, injected from application.properties
+     * @param objectMapper Instance of a class providing serialization and deserialization functionality
      */
-    public NeedFileRepository() {
-        this.needs = new HashMap<>();
+    public NeedFileRepository(@Value("${ufund.file}") String filename, ObjectMapper objectMapper) {
+        this.path = Path.of(filename);
+        this.objectMapper = objectMapper;
+        this.needs = load();
+        this.nextId = needs.keySet().stream()
+                .max(Long::compareTo)
+                .orElse(-1L)
+                + 1L;
+    }
+
+    /**
+     * Loads {@linkplain Need needs} from the JSON file into the map.
+     * <p>
+     * Need is abstract, so the file must include a "type" field on each object
+     * (e.g. "physical") for Jackson to know which subclass to build; see the
+     * {@code @JsonSubTypes} annotation on {@link Need}.
+     *
+     * NOTE: kept functional (not stubbed) because create() depends on it running
+     * at startup. Part of "Persist Cupboard" (Rumesh) — hardening error handling
+     * here (missing file, malformed JSON, etc.) is still open scope for that story.
+     */
+    private Map<Long, Need> load() {
+        List<Need> list = objectMapper.readerForListOf(Need.class).readValue(path);
+        return list.stream()
+                .collect(Collectors.toMap(n -> n.getId(), n -> n));
+    }
+
+    /**
+     * Saves the {@linkplain Need needs} from the map into the file as an array of JSON objects
+     * <p>
+     * NOTE: kept functional (not stubbed) because create() depends on it.
+     * Part of "Persist Cupboard" (Rumesh) — see note on load().
+     */
+    private void save() {
+        tools.jackson.databind.type.CollectionType listType =
+                objectMapper.getTypeFactory().constructCollectionType(List.class, Need.class);
+        List<Need> list = new ArrayList<>(needs.values());
+        objectMapper.writerFor(listType).writeValue(path, list);
     }
 
     /**
@@ -47,6 +95,7 @@ public class NeedFileRepository implements NeedRepository {
     public Need create(Need need) {
         need.setId(nextId());
         needs.put(need.getId(), need);
+        save();
         return need;
     }
 
@@ -63,6 +112,29 @@ public class NeedFileRepository implements NeedRepository {
      * {@inheritDoc}
      */
     @Override
+    public Optional<Need> findById(long id) {
+        return Optional.ofNullable(needs.get(id));
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * TODO: implement (Get Entire Cupboard — C)
+     */
+    @Override
+    public List<Need> findAll() {
+        throw new UnsupportedOperationException("TODO: implement findAll");
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * NOTE: kept functional — used internally by create()'s duplicate-name check
+     * in NeedService, so it isn't purely "Search Cupboard" (D)'s to build from
+     * scratch. Worth discussing with D whether they refine/test this method
+     * further or take ownership of it as-is.
+     */
+    @Override
     public Optional<Need> findByName(String name) {
         return needs.values().stream()
                 .filter(n -> n.getName().equalsIgnoreCase(name))
@@ -70,10 +142,33 @@ public class NeedFileRepository implements NeedRepository {
     }
 
     /**
-     * * {@inheritDoc}
+     * {@inheritDoc}
+     *
+     * TODO: implement (Search Cupboard — D)
      */
     @Override
-    public Optional<Need> findById(long id) {
-        return Optional.ofNullable(needs.get(id));
+    public List<Need> findByNameContaining(String text) {
+        throw new UnsupportedOperationException("TODO: implement findByNameContaining");
     }
+
+    /**
+     * {@inheritDoc}
+     *
+     * TODO: implement (Update Physical Need — E)
+     */
+    @Override
+    public Need update(long id, Need need) {
+        throw new UnsupportedOperationException("TODO: implement update");
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * TODO: implement (Delete/Remove Need — F)
+     */
+    @Override
+    public void delete(long id) {
+        throw new UnsupportedOperationException("TODO: implement delete");
+    }
+
 }

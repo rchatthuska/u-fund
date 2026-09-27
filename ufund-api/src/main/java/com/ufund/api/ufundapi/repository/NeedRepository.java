@@ -1,5 +1,6 @@
 package com.ufund.api.ufundapi.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import com.ufund.api.ufundapi.entity.Need;
@@ -7,7 +8,7 @@ import com.ufund.api.ufundapi.entity.Need;
 /**
  * Defines the interface for Need object persistence
  *
- * @author Dylan Masters, Maksim Straus
+ * @author Team 1A
  */
 public interface NeedRepository {
 
@@ -20,26 +21,52 @@ public interface NeedRepository {
     Need create(Need need);
 
     /**
+     * Retrieves a {@linkplain Need need} with the given id
+     *
+     * @param id The id of the {@link Need need} to get
+     * @return an {@link Optional} of a {@link Need need} object with the matching id<br/>
+     * {@link Optional#empty} if no {@link Need need} with a matching id is found
+     */
+    Optional<Need> findById(long id);
+
+    /**
+     * Retrieves all {@linkplain Need needs}
+     *
+     * @return A list of {@link Need need} objects, may be empty
+     */
+    List<Need> findAll();
+
+    /**
      * Find a {@linkplain Need need} with the exact name
      *
      * @param name A name of the {@linkplain Need need} to look for
-     * @return an {@link Optional} of a {@link Need need} object with the matching
-     *         name<br/>
-     *         {@link Optional#empty} if no {@link Need need} with a matching name
-     *         is found
+     * @return an {@link Optional} of a {@link Need need} object with the matching name<br/>
+     * {@link Optional#empty} if no {@link Need need} with a matching name is found
      */
     Optional<Need> findByName(String name);
 
+    /**
+     * Finds all {@linkplain Need needs} whose name contains the given text
+     *
+     * @param text A text to match against
+     * @return A list of {@link Need needs} whose names contain the given text, may be empty
+     */
+    List<Need> findByNameContaining(String text);
 
     /**
-     * Retrieves a {@linkplain Need Need} with the given id
+     * Updates and saves a {@linkplain Need need}
      *
-     * @param id The id of the {@link Need Need} to get
-     *
-     * @return an {@link Optional} of a {@link Need Need} object with the matching
-     *         id<br/>
-     *         {@link Optional#empty} if no {@link Need Need} with a matching id is
-     *         found
+     * @param id   identifier of the need to be updated
+     * @param need the {@link Need need} containing the new values (its id will be set to id)
+     * @return the updated {@link Need need}
      */
-    Optional<Need> findById(long id);
+    Need update(long id, Need need);
+
+    /**
+     * Deletes a {@linkplain Need need} with the given id
+     *
+     * @param id The id of the {@link Need need}
+     */
+    void delete(long id);
+
 }

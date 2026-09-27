@@ -6,12 +6,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
  * Contains business logic of the server.
  *
- * @author Dylan Masters, Maksim Straus
+ * @author Team 1A
  */
 @Service
 public class NeedService {
@@ -21,9 +22,7 @@ public class NeedService {
     private final NeedRepository needRepository;
 
     /**
-     * See {@link com.heroes.api.heroesapi.service.HeroService#lock} for why this
-     * exists:
-     * it prevents two simultaneous requests from corrupting the cupboard data.
+     * Guards against two simultaneous requests corrupting the cupboard data.
      */
     private final Object lock = new Object();
 
@@ -66,20 +65,55 @@ public class NeedService {
     /**
      * Find a {@linkplain Need Need} by a given id.
      *
-     * @param id identifier of a {@linkplain Need Need}
-     * @return an Optional of a {@linkplain Need Need} if a hero with such id
-     *         exists<br/>
-     *         an empty Optional if a Need with such id doesn't exist
+     * @param id identifier of a {@linkplain Need need}
+     * @return an Optional of a {@linkplain Need need} if a need with such id exists<br/>
+     *         an empty Optional if a need with such id doesn't exist
      */
     public Optional<Need> get(long id) {
-        synchronized (lock) {
-            Optional<Need> need = needRepository.findById(id);
-            if (need.isEmpty()) {
-                logger.warn("Need not found: {}", id);
-                return Optional.empty();
-            }
-            logger.info("Need found: {}", need.get());
-            return need;
-        }
+        return needRepository.findById(id);
     }
+
+    /**
+     * Find all needs whose names contain a given text.
+     *
+     * @param text name filtering criteria for needs
+     * @return a list of {@linkplain Need needs}. Can be empty if there are no matching needs.
+     *         If the parameter is empty, returns the whole cupboard
+     *
+     * TODO: implement (Get Entire Cupboard / Search Cupboard — C / D).
+     * Confirm with the team whether this stays one combined method or gets split
+     * into separate list() and search() methods to match the two separate stories/owners.
+     */
+    public List<Need> list(String text) {
+        throw new UnsupportedOperationException("TODO: implement list");
+    }
+
+    /**
+     * Replace an existing {@linkplain Need need} with a new version.
+     *
+     * @param id   need's identifier
+     * @param need need's new values
+     * @return an Optional of a {@linkplain Need need} if the need with the given id exists
+     *         and was updated successfully<br/>
+     *         an empty Optional if a {@linkplain Need need} with such id didn't exist
+     *
+     * TODO: implement (Update Physical Need — E)
+     */
+    public Optional<Need> update(Long id, Need need) {
+        throw new UnsupportedOperationException("TODO: implement update");
+    }
+
+    /**
+     * Delete a need with a given id.
+     *
+     * @param id need's id
+     * @return true if a {@linkplain Need need} with such id existed and was deleted<br/>
+     *         false if a {@linkplain Need need} with such id didn't exist
+     *
+     * TODO: implement (Delete/Remove Need — F)
+     */
+    public boolean delete(Long id) {
+        throw new UnsupportedOperationException("TODO: implement delete");
+    }
+
 }
