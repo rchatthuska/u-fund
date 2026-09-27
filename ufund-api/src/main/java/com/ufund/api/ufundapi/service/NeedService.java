@@ -83,7 +83,19 @@ public class NeedService {
      * into separate list() and search() methods to match the two separate stories/owners.
      */
     public List<Need> list(String text) {
-        throw new UnsupportedOperationException("TODO: implement list");
+        synchronized (lock) {
+            // If no search text is given, get every need in the cupboard
+            if (!StringUtils.hasText(text)) {
+                List<Need> needs = needRepository.findAll();
+
+                // Logs the needs that were found
+                logger.info("Needs found: {}", needs);
+                return needs;
+            }
+
+            // Uses the search method when text is provided
+            return needRepository.findByNameContaining(text);
+        }
     }
 
     /**
