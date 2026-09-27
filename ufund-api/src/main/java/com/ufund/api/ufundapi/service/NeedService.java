@@ -74,29 +74,35 @@ public class NeedService {
     }
 
     /**
-     * Find all needs whose names contain a given text.
+     * Find all within the cupboard.
+     *
+     * @return a list of {@linkplain Need needs}. Can be empty if there are no matching needs.
+     * If the parameter is empty, returns the whole cupboard
+     */
+    public List<Need> list() {
+        synchronized (lock) {
+            var needs = needRepository.findAll();
+
+            logger.info("Needs found: {}", needs);
+
+            return needs;
+        }
+    }
+
+    /**
+     * Find all within the cupboard that contain the text.
      *
      * @param text name filtering criteria for needs
      * @return a list of {@linkplain Need needs}. Can be empty if there are no matching needs.
-     *         If the parameter is empty, returns the whole cupboard
-     *
-     * TODO: implement (Get Entire Cupboard / Search Cupboard — C / D).
-     * Confirm with the team whether this stays one combined method or gets split
-     * into separate list() and search() methods to match the two separate stories/owners.
+     * If the parameter is empty, returns the whole cupboard
      */
-    public List<Need> list(String text) {
+    public List<Need> search(String text) {
         synchronized (lock) {
-            // If no search text is given, get every need in the cupboard
-            if (!StringUtils.hasText(text)) {
-                List<Need> needs = needRepository.findAll();
+            var needs = needRepository.findByNameContaining(text);
 
-                // Logs the needs that were found
-                logger.info("Needs found: {}", needs);
-                return needs;
-            }
+            logger.info("Needs found containing '{}': {}", text, needs);
 
-            // Uses the search method when text is provided
-            return needRepository.findByNameContaining(text);
+            return needs;
         }
     }
 
@@ -106,9 +112,9 @@ public class NeedService {
      * @param id   need's identifier
      * @param need need's new values
      * @return an Optional of a {@linkplain Need need} if the need with the given id exists
-     *         and was updated successfully<br/>
-     *         an empty Optional if a {@linkplain Need need} with such id didn't exist
-     *
+     * and was updated successfully<br/>
+     * an empty Optional if a {@linkplain Need need} with such id didn't exist
+     * <p>
      * TODO: implement (Update Physical Need — E)
      */
     public Optional<Need> update(Long id, Need need) {
@@ -120,8 +126,8 @@ public class NeedService {
      *
      * @param id need's id
      * @return true if a {@linkplain Need need} with such id existed and was deleted<br/>
-     *         false if a {@linkplain Need need} with such id didn't exist
-     *
+     * false if a {@linkplain Need need} with such id didn't exist
+     * <p>
      * TODO: implement (Delete/Remove Need — F)
      */
     public boolean delete(Long id) {

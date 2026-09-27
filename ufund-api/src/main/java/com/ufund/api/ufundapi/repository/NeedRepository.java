@@ -46,7 +46,7 @@ public interface NeedRepository {
     Optional<Need> findByName(String name);
 
     /**
-     * Finds all {@linkplain Need needs} whose name contains the given text
+     * Finds all {@linkplain Need needs} whose name contains the given text, case-insensitive.
      *
      * @param text A text to match against
      * @return A list of {@link Need needs} whose names contain the given text, may be empty

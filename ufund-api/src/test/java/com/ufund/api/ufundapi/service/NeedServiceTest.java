@@ -31,7 +31,7 @@ class NeedServiceTest {
 
         when(needRepository.findAll()).thenReturn(needs);
 
-        List<Need> result = needService.list(null);
+        List<Need> result = needService.list();
 
         assertEquals(needs, result);
 
@@ -42,7 +42,7 @@ class NeedServiceTest {
     void testListReturnsEmptyList() {
         when(needRepository.findAll()).thenReturn(List.of());
 
-        List<Need> result = needService.list(null);
+        List<Need> result = needService.list();
 
         assertNotNull(result);
         assertTrue(result.isEmpty());

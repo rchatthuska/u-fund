@@ -94,40 +94,48 @@ public class CupboardController {
     }
 
     /**
-     * Responds to the GET request for all {@linkplain Need Needs}. Will return
-     * all entities if the parameter is empty or not present or will filter
-     * them based on the passed query parameter.<br/>
-     * <br/>
+     * Handles GET requests to list all {@linkplain Need Needs}.
      * <p>
-     * Example: Find all needs that contain the text "ma"
-     * {@snippet : * GET http://localhost:8080/cupboard?name=ma
-     * }
+     * Example: Get all needs in the cupboard.
+     * {@snippet :
+     * GET http://localhost:8080/cupboard
+     *}
      *
-     * @param name text parameter which contains the text used to find the
-     *             {@link Need Needs}
-     * @return ResponseEntity with a list of {@link Need need} objects (may be
-     *         empty) and
-     *         HTTP status of OK<br/>
-     *         ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of
-     *         internal issues
-     *
-     *         TODO: implement (Get Entire Cupboard / Search Cupboard — C / D).
-     *         Confirm with the team whether this stays one combined endpoint or
-     *         gets split
-     *         into separate list() and search() methods to match the two separate
-     *         stories/owners.
+     * @return ResponseEntity with a list of {@link Need need} objects (maybe empty) and
+     * HTTP status of 800 OK, or ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
      */
-    
-    @GetMapping(produces = APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Need>> list(@RequestParam(required = false) String name) {
-        try {
-            // Gets the list of needs from the service
-            List<Need> needs = needService.list(name);
 
-            // Returns the needs with an OK status
+    @GetMapping(produces = APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<Need>> list() {
+        try {
+            var needs = needService.list();
             return new ResponseEntity<>(needs, HttpStatus.OK);
         } catch (Exception e) {
-            // Returns an error if the needs could not be retrieved
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+
+    /**
+     * Handles GET requests to list a subset of all {@linkplain Need Needs} in the cupboard matching the string,
+     * case-insensitive.
+     * <p>
+     * E.g.: Find all needs that contain the text "Bl":
+     * {@snippet :
+     * GET http://localhost:8080/cupboard?name=Bl
+     *}
+     *
+     * @param name Text parameter which contains the text used to find the {@link Need Needs}.
+     * @return ResponseEntity Status 200 OK comes with a list of needs matching the string (possibly empty), while
+     * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
+     */
+
+    @GetMapping(produces = APPLICATION_JSON_VALUE, params = "name")
+    public ResponseEntity<List<Need>> search(@RequestParam String name) {
+        try {
+            var needs = needService.search(name);
+            return new ResponseEntity<>(needs, HttpStatus.OK);
+        } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
