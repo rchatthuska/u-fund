@@ -74,25 +74,35 @@ public class NeedService {
     }
 
     /**
-     * Find all needs whose names contain a given text.
+     * Find all within the cupboard.
+     *
+     * @return a list of {@linkplain Need needs}. Can be empty if there are no matching needs.
+     * If the parameter is empty, returns the whole cupboard
+     */
+    public List<Need> list() {
+        synchronized (lock) {
+            var needs = needRepository.findAll();
+
+            logger.info("Needs found: {}", needs);
+
+            return needs;
+        }
+    }
+
+    /**
+     * Find all within the cupboard that contain the text.
      *
      * @param text name filtering criteria for needs
      * @return a list of {@linkplain Need needs}. Can be empty if there are no matching needs.
      * If the parameter is empty, returns the whole cupboard
-     * <p>
-     * Confirm with the team whether this stays one combined method or gets split
-     * into separate list() and search() methods to match the two separate stories/owners.
      */
-    public List<Need> list(String text) {
+    public List<Need> search(String text) {
         synchronized (lock) {
-            if (!StringUtils.hasText(text)) {
-                List<Need> needs = needRepository.findAll();
+            var needs = needRepository.findByNameContaining(text);
 
-                logger.info("Needs found: {}", needs);
-                return needs;
-            }
+            logger.info("Needs found containing '{}': {}", text, needs);
 
-            return needRepository.findByNameContaining(text);
+            return needs;
         }
     }
 
