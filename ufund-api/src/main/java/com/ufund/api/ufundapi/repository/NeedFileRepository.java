@@ -167,7 +167,23 @@ public class NeedFileRepository implements NeedRepository {
      */
     @Override
     public Need update(long id, Need need) {
-        throw new UnsupportedOperationException("TODO: implement update");
+        Need existingNeed = needs.get(id);
+        
+        // need cannot be updated, doesnt exist, 404
+        if (existingNeed == null){ 
+            return null;
+        }
+
+        // wrong type of need, 400
+        if (!existingNeed.getClass().equals(need.getClass())){ // 
+            throw new IllegalArgumentException("Cannot mix different needs");
+        }
+
+        need.setId(id);
+        needs.put(id, need);
+        save();
+        return need;
+        
     }
 
     /**
