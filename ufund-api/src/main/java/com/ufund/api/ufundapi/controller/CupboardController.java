@@ -121,7 +121,7 @@ public class CupboardController {
     @GetMapping(produces = APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Need>> list(@RequestParam(required = false) String name) {
         try {
-            List<Need> needs = needService.list(name);
+            List<Need> needs = name == null ? needService.list() : needService.search(name);
             return new ResponseEntity<>(needs, HttpStatus.OK);
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
