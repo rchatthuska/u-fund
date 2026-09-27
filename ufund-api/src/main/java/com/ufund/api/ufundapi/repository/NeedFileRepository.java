@@ -164,13 +164,11 @@ public class NeedFileRepository implements NeedRepository {
     }
 
     /**
-     * {@inheritDoc}
-     *
-     * TODO: implement (Delete/Remove Need — F)
+     * * {@inheritDoc}
      */
     @Override
     public void delete(long id) {
-        throw new UnsupportedOperationException("TODO: implement delete");
+        needs.remove(id);
+        save();
     }
-
 }

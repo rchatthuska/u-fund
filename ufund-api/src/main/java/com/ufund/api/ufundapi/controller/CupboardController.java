@@ -126,13 +126,16 @@ public class CupboardController {
      *
      * @param id id of the {@link Need Need} to be deleted
      * @return ResponseEntity HTTP status of OK if deleted<br/>
-     * ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
-     * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
-     *
-     * TODO: implement (Delete/Remove Need — F)
+     *         ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
+     *         ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of
+     *         internal issues
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable long id) {
-        throw new UnsupportedOperationException("TODO: implement delete");
+        if (needService.delete(id)) {
+            return ResponseEntity.ok().build();
+        }
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
     }
 }
