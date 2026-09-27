@@ -125,12 +125,15 @@ public class NeedFileRepository implements NeedRepository {
      */
     @Override
     public List<Need> findAll() {
+        // Creates a list to hold all needs in the cupboard
         List<Need> allNeeds = new ArrayList<>();
 
+        // Adds each stored need to the list
         for (Need need : needs.values()) {
-        allNeeds.add(need);
+            allNeeds.add(need);
         }
 
+        // Returns all needs, or an empty list if there are none
         return allNeeds;
 }
 

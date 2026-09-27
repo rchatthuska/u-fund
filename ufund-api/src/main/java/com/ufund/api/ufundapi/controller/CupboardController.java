@@ -98,12 +98,17 @@ public class CupboardController {
      * Confirm with the team whether this stays one combined endpoint or gets split
      * into separate list() and search() methods to match the two separate stories/owners.
      */
+    
     @GetMapping(produces = APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Need>> list(@RequestParam(required = false) String name) {
         try {
+            // Gets the list of needs from the service
             List<Need> needs = needService.list(name);
+
+            // Returns the needs with an OK status
             return new ResponseEntity<>(needs, HttpStatus.OK);
         } catch (Exception e) {
+            // Returns an error if the needs could not be retrieved
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
