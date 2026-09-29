@@ -1,20 +1,17 @@
 ---
 geometry: margin=1in
 ---
-# PROJECT Design Documentation
-
-> _The following template provides the headings for your Design
-> Documentation.  As you edit each section make sure you remove these
-> commentary 'blockquotes'; the lines that start with a > character
-> and appear in the generated PDF in italics but do so only **after** all team members agree that the requirements for that section and current Sprint have been met. **Do not** delete future Sprint expectations._
+# _Cleaning the Lake of America_ Design Documentation
 
 ## Team Information
-* Team name: TEAMNAME
+* Team name: Team 1A
 * Team members
-  * MEMBER1
-  * MEMBER2
-  * MEMBER3
-  * MEMBER4
+    * Maksim Straus
+    * Dylan Masters
+    * Adnan Heganovic
+    * Ethan Wilson
+    * Rumesh Gus
+    * Thomas Wilson
 
 ## Executive Summary
 
@@ -69,7 +66,6 @@ This section describes the application architecture.
 
 The following Tiers/Layers diagram shows a high-level view of the webapp's architecture. 
 **NOTE**: detailed diagrams are required in later sections of this document.
-> _**[Sprint 1]** (Augment this diagram with your **own** rendition and representations of sample system classes, placing them into the appropriate Component box (blue rectangle) inside the corresponding Layer. Focus on what is currently required to support **Sprint 1 - Demo requirements**. Make sure to describe your design choices in the corresponding _**Tier Section**_ and also in the _**OO Design Principles**_ section below.)_
 
 ![The Tiers & Layers of the Architecture](architecture-tiers-and-layers.png)
 
@@ -87,14 +83,22 @@ Both the Application and Data tiers are implemented using Java and the Spring Fr
 ### Overview of User Interface
 
 This section describes the web interface and flow; this is how the user views and interacts with the web application.
->_For the reference below, provide an initial draft image/sketch of possible layout of a mayor page of your User Interface and a brief description of the elements it contains **[Sprint 1]**_
 
 ![Replace with your First concept of a layout for a mayor page in the User Interface](draft-layout-ui.png)
 
-### 
-> _Provide a summary of the application's user interface.  Describe, from the user's perspective, the flow of the pages/navigation in the web application.
->  (Add low-fidelity mockups prior to initiating your **[Sprint 2]**  work so you have a good idea of the user interactions.) Eventually replace with representative screenshots of your high-fidelity results as these become available and finally include future recommendations improvement recommendations for your **[Sprint 4]** )_
+### Summary
 
+You will have a login page and login flow. Once you're logged in, you're sent to the main cupboard page.
+
+On the cupboard, you have a search bar and are able to browse/search through all the needs. You can click on them to focus them, or you can click on the funding button directly as a helper, or it's hidden for admins.
+
+Admins don't see the funding button, and don't have a funding basket link in the header. Instead, they have a manage needs header button, which lets them edit needs.
+
+The funding basket page looks similar to the cupboard, but now also has a "fund all needs" button at the top to fund all needs and the "add to funding basket" is now replaced with a "remove from basket" at the bottom.
+
+Admins have a list of all the needs, except now there's an edit button under the needs instead of add to basket which opens a view to edit all the fields of the type, or to delete it.
+
+>  (Add low-fidelity mockups prior to initiating your **[Sprint 2]**  work so you have a good idea of the user interactions.) Eventually replace with representative screenshots of your high-fidelity results as these become available and finally include future recommendations improvement recommendations for your **[Sprint 4]** )_
 
 ### Presentation Tier
 > _**[Sprint 4]** Provide a summary of the Presentation Tier UI of your architecture.
@@ -120,8 +124,10 @@ This section describes the web interface and flow; this is how the user views an
 > Tier above._
 > 
 #### API Layer
+
+We have a cupboard controller, which takes in REST http requests, gets their deserialized arguments, and route them to the appropriate services in the business layer (mostly Need Service).
+
 > _**[Sprint 1, 4]** Provide a summary of this architectural layer._
->
 > _**[Sprint 1, 2, 3]** List the classes supporting this layer and provide a brief description of their purpose._
 > 
 > _At appropriate places as part of this narrative provide **one** or more updated and **properly labeled**

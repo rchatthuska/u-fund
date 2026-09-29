@@ -1,11 +1,15 @@
-# PROJECT Home
+# U-Fund: _Cleaning the Lake of America_ Home
 
-Welcome to the PROJECT Project!
+Welcome to the _Cleaning the Lake of America_ Project!
 
 ## Team
 
-* MEMBER1
-* MEMBER2
+- Maksim Straus
+- Dylan Masters
+- Adnan Heganovic
+- Ethan Wilson
+- Rumesh Gus
+- Thomas Wilson
 
 ## [Design Documentation](DesignDoc)
 
