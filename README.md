@@ -1,6 +1,4 @@
-# U-Fund: **\_** _replace with your particular fundraising type_ **\_**
-
-# Modify this document to expand any and all sections that are applicable for a better understanding from your users/testers/collaborators (remove this comment and other instructions areas for your FINAL release)
+# U-Fund: _Cleaning the Lake of America_
 
 An online U-Fund system built in Java **21** and **\_ _replace with other platform requirements_ \_**
 
@@ -17,14 +15,14 @@ An online U-Fund system built in Java **21** and **\_ _replace with other platfo
 
 - Java **25** (Make sure to have correct JAVA_HOME setup in your environment)
 - Maven
-- _add any other tech stack requirements_
+- Angular, 
+- Node.JS
 
 ## How to run it
 
-1. Clone the repository and go to the root directory.
+1. Clone the repository and go to the ufund-api directory.
 2. Execute `mvn compile exec:java`
 3. Open in your browser `http://localhost:8080/`
-4. _add any other steps required or examples of how to use/run_
 
 ## Known bugs and disclaimers
 
