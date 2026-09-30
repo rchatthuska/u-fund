@@ -1,51 +1,56 @@
 ---
 geometry: margin=1in
 ---
+
 # _Cleaning the Lake of America_ Design Documentation
 
 ## Team Information
-* Team name: Team 1A
-* Team members
-    * Maksim Straus
-    * Dylan Masters
-    * Adnan Heganovic
-    * Ethan Wilson
-    * Rumesh Gus
-    * Thomas Wilson
+
+- Team name: Team 1A
+- Team members
+  - Maksim Straus
+  - Dylan Masters
+  - Adnan Heganovic
+  - Ethan Wilson
+  - Rumesh Gus
+  - Thomas Wilson
 
 ## Executive Summary
 
 This is a summary of the project.
 
 ### Purpose
->  _**[Sprint 2 & 4]** Provide a very brief statement about the project and the most
+
+> _**[Sprint 2 & 4]** Provide a very brief statement about the project and the most
 > important user group and user goals._
 
 ### Glossary and Acronyms
+
 > _**[Sprint 2 & 4]** Provide a table of terms and acronyms._
 
-| Term | Definition |
-|------|------------|
-| SPA | Single Page |
-
+| Term | Definition  |
+| ---- | ----------- |
+| SPA  | Single Page |
 
 ## Requirements
 
 This section describes the features of the application.
 
 > _In this section you do not need to be exhaustive and list every
-> story.  Focus on top-level features from the Vision document and
+> story. Focus on top-level features from the Vision document and
 > maybe Epics and critical Stories._
 
 ### Definition of MVP
+
 > _**[Sprint 2 & 4]** Provide a simple description of the Minimum Viable Product._
 
 ### MVP Features
->  _**[Sprint 4]** Provide a list of top-level Epics and/or Stories of the MVP._
+
+> _**[Sprint 4]** Provide a list of top-level Epics and/or Stories of the MVP._
 
 ### Enhancements
-> _**[Sprint 4]** Describe what enhancements you have implemented for the project._
 
+> _**[Sprint 4]** Describe what enhancements you have implemented for the project._
 
 ## Application Domain
 
@@ -57,19 +62,18 @@ This section describes the application domain.
 > can discuss the more important domain entities and their relationship
 > to each other._
 
-
 ## Architecture and Design
 
 This section describes the application architecture.
 
 ### Summary
 
-The following Tiers/Layers diagram shows a high-level view of the webapp's architecture. 
+The following Tiers/Layers diagram shows a high-level view of the webapp's architecture.
 **NOTE**: detailed diagrams are required in later sections of this document.
 
 ![The Tiers & Layers of the Architecture](architecture-tiers-and-layers.png)
 
-The web application is built using the **Presentation**(frontend), **Application**(backend), **Data** tiered architecture. 
+The web application is built using the **Presentation**(frontend), **Application**(backend), **Data** tiered architecture.
 
 The Presentation (frontend) is a client‑side SPA built with Angular, using HTML, CSS, and TypeScript to deliver the user interface and handle all user interactions.
 
@@ -78,7 +82,6 @@ The Application (backend) tier exposes RESTful APIs, implements business logic, 
 The Data contains the mechanisms responsible for storing, retrieving, and managing the application’s data using low‑level storage systems.
 
 Both the Application and Data tiers are implemented using Java and the Spring Framework, with details of their internal components provided below.
-
 
 ### Overview of User Interface
 
@@ -98,94 +101,116 @@ The funding basket page looks similar to the cupboard, but now also has a "fund 
 
 Admins have a list of all the needs, except now there's an edit button under the needs instead of add to basket which opens a view to edit all the fields of the type, or to delete it.
 
->  (Add low-fidelity mockups prior to initiating your **[Sprint 2]**  work so you have a good idea of the user interactions.) Eventually replace with representative screenshots of your high-fidelity results as these become available and finally include future recommendations improvement recommendations for your **[Sprint 4]** )_
+> (Add low-fidelity mockups prior to initiating your **[Sprint 2]** work so you have a good idea of the user interactions.) Eventually replace with representative screenshots of your high-fidelity results as these become available and finally include future recommendations improvement recommendations for your **[Sprint 4]** )\_
 
 ### Presentation Tier
+
 > _**[Sprint 4]** Provide a summary of the Presentation Tier UI of your architecture.
 > Describe the types of components in the tier and describe their
-> responsibilities.  This should be a narrative description, i.e. it has
+> responsibilities. This should be a narrative description, i.e. it has
 > a flow or "story line" that the reader can follow._
 
-> _**[Sprint 4]** You must  provide at least **2 sequence diagrams** as is relevant to a particular aspects 
-> of the design that you are describing.  (**For example**, in a shopping experience application you might create a 
+> _**[Sprint 4]** You must provide at least **2 sequence diagrams** as is relevant to a particular aspects
+> of the design that you are describing. (**For example**, in a shopping experience application you might create a
 > sequence diagram of a customer searching for an item and adding to their cart.)
 > As these can span multiple tiers, be sure to include the round-trip, starting at an HTTP request from the client-side (frontend), covering steps through the server-side (backend) and reaching data storage
 > to help illustrate the end-to-end flow._
 
-> _**[Sprint 4]** To effectively illustrate the system, you should include static **class diagrams**  where they are relevant to your design. Some additional guidance is provided below:_
- >* _Class diagrams apply to the **Application** tier and more specifically within its relevant **Layers**._
->* _A single class diagram of the entire system will not be effective. You may start with one, but will need to break it down into smaller sections to account for requirements of each of the Layer's static models below._
- >* _Correct labeling of relationships with proper notation for the relationship type, multiplicities, and navigation information will be important._
- >* _Include other details such as attributes and method signatures that you think are needed to support the level of detail in your discussion._
+> _**[Sprint 4]** To effectively illustrate the system, you should include static **class diagrams** where they are relevant to your design. Some additional guidance is provided below:_
+>
+> - _Class diagrams apply to the **Application** tier and more specifically within its relevant **Layers**._
+> - _A single class diagram of the entire system will not be effective. You may start with one, but will need to break it down into smaller sections to account for requirements of each of the Layer's static models below._
+> - _Correct labeling of relationships with proper notation for the relationship type, multiplicities, and navigation information will be important._
+> - _Include other details such as attributes and method signatures that you think are needed to support the level of detail in your discussion._
 
 ### Application Tier
+
 > _**[Sprint 4]** Provide a summary of this tier of your architecture. This
 > section will follow the same instructions that are given for the Presentation
 > Tier above._
-> 
+
 #### API Layer
 
-We have a cupboard controller, which takes in REST http requests, gets their deserialized arguments, and route them to the appropriate services in the business layer (mostly Need Service).
+The API layer is responsible for handling incoming HTTP requests and returning responses.
 
-> _**[Sprint 1, 4]** Provide a summary of this architectural layer._
-> _**[Sprint 1, 2, 3]** List the classes supporting this layer and provide a brief description of their purpose._
+**CupboardController**: A Spring `@RestController` mapped to `/cupboard` that exposes six endpoints for Need management:
 
-We only have the CupboardController right now, which handles the "/cupboard" routes for creating/updating/deleting/searching/listing/getting needs within the cupboard.
+- `POST /cupboard`: Creates a new Need (400 if name is blank, 409 if name already exists)
+- `GET /cupboard/{id}`: Retrieves a Need by ID (404 if not found)
+- `GET /cupboard`: Lists all Needs
+- `GET /cupboard?name=...`: Searches Needs by name substring (case-insensitive)
+- `PUT /cupboard/{id}`: Updates an existing Need (400 on type mismatch, 404 if not found)
+- `DELETE /cupboard/{id}`: Deletes a Need (404 if not found)
 
-![API layer](api-layer.png)
+The controller delegates all operations to `NeedService` and handles HTTP status code responses. It performs input validation (blank name checks) before delegating to the business layer.
 
-> 
-> _At appropriate places as part of this narrative provide **one** or more updated and **properly labeled**
-> static models (UML class diagrams) with some details such as associations (connections) between classes, and critical attributes and methods. (**Be sure** to revisit the Static **UML Review Sheet** to ensure your class diagrams are using correct format and syntax.)_
-> 
-![Replace with your API Layer class diagram 1, etc.](api-layer-placeholder.png)
+![API Layer class diagram](api-layer.png)
 
 #### Business Layer
-> _**[Sprint 1, 4]** Provide a summary of this architectural layer._
->
-> _**[Sprint 1, 2, 3]** List the classes supporting this layer and provide a brief description of their purpose._
 
-> _At appropriate places as part of this narrative provide **one** or more updated and **properly labeled**
-> static models (UML class diagrams) with some details such as associations (connections) between classes, and critical attributes and methods. (**Be sure** to revisit the Static **UML Review Sheet** to ensure your class diagrams are using correct format and syntax.)_
-> 
-![Replace with your Business Layer class diagram 1, etc.](business-layer-placeholder.png)
+The Business layer contains the application's core logic, sitting between the API layer and the Persistence layer.
+
+**NeedService**: A Spring `@Service` that has all business logic for Needs. It provides:
+
+- `create(Need)`: Creates a Need after checking for duplicate names (returns empty Optional on conflict)
+- `get(long id)`: Retrieves a Need by ID
+- `list()`: Returns all Needs
+- `search(String text)`: Returns Needs whose names contain the given text (case-insensitive)
+- `update(Long id, Need)`: Updates an existing Need (returns empty Optional if not found)
+- `delete(Long id)`: Deletes a Need (returns false if not found or on error)
+
+![Business Layer class diagram](business-layer.png)
 
 #### Persistence Layer
-> _**[Sprint 1, 4]** Provide a summary of this architectural layer._
->
-> _**[Sprint 1, 2, 3]** List the classes supporting this layer and provide a brief description of their purpose._
 
-> _At appropriate places as part of this narrative provide **one** or more updated and **properly labeled**
-> static models (UML class diagrams) with some details such as associations (connections) between classes, and critical attributes and methods. (**Be sure** to revisit the Static **UML Review Sheet** to ensure your class diagrams are using correct format and syntax.)_
-> 
-![Replace with your Persistence Layer class diagram 1, etc.](persistence-layer-placeholder.png)
+The Persistence layer provides data access abstraction, isolating the business logic from the underlying storage mechanism.
+
+**NeedRepository**: An interface defining the persistence contract for Need objects:
+
+- `create(Need)`: Creates and saves a Need, assigning it an ID
+- `findById(long id)`: Retrieves a Need by ID
+- `findAll()`: Retrieves all Needs
+- `findByName(String name)`: Finds a Need by exact name (case-insensitive)
+- `findByNameContaining(String text)`: Finds Needs whose names contain the given text
+- `update(long id, Need)`: Updates an existing Need (throws IllegalArgumentException on type mismatch)
+- `delete(long id)`: Deletes a Need by ID
+
+**NeedFileRepository**: A Spring `@Repository` that implements `NeedRepository` using JSON file-based persistence.
+
+![Persistence Layer class diagram](persistence-layer.png)
 
 ### Data Tier
-> _**[Sprint 1, 4]** Provide a summary of this tier of your architecture. This
-> section will follow the same instructions that are given for the Presentation
-> Tier above._
-> 
+
+The Data tier is responsible for storing and retrieving the application's persistent data. In Sprint 1, we use a simple JSON file as the storage mechanism.
+
+All Need data is stored as a JSON array in a single file. Each Need object includes a `"type"` field (`"monetary"`, `"physical"`, or `"volunteer"`) to support deserialization of the abstract `Need` class.
+
+At startup, the entire file is loaded into memory as a `Map<Long, Need>` for fast lookups. On every mutation (create, update, delete), the full dataset is serialized back to the file.
+
 ## OO Design Principles
 
-> _**[Sprint 1]** Name and describe the initial OO Principles that your team has considered in support of your design (and implementation) for this first Sprint._
+**Sprint 1**
 
-> _**[Sprint 2, 3 & 4]** Will eventually address up to **4 key OO Principles** in your final design. Follow guidance in augmenting those completed in previous Sprints as indicated to you by instructor. Be sure to include any diagrams (or clearly refer to ones elsewhere in your Tier sections above) to support your claims._
+**Dependency Inversion**: The business layer (`NeedService`) depends on the `NeedRepository` interface rather than the concrete `NeedFileRepository` implementation. This inverts the typical dependency direction: instead of high-level business logic depending on low-level storage details, both depend on an abstraction. This separates the service from the storage mechanism, enabling the persistence layer to be swapped without modifying any business logic.
 
-> _**[Sprint 3 & 4]** OO Design Principles should span across **all tiers.**_
+**Open/Closed**: The Need entity hierarchy demonstrates this: adding a new type of need requires only creating a new subclass of the abstract `Need` class and registering it in the `@JsonSubTypes` annotation. Each subclass independently implements `isFulfilled()` with its own fulfillment logic, while the controller, service, and repository layers continue to work with the abstract `Need` type without modification. Additionally, dependency injection allows the persistence mechanism to be extended or replaced by implementing the `NeedRepository` interface, without changing the business logic in `NeedService`.
 
 ## Static Code Analysis/Future Design Improvements
-> _**[Sprint 4]** With the results from the Static Code Analysis exercise, 
-> **Identify 3-4** areas within your code that have been flagged by the Static Code 
+
+> _**[Sprint 4]** With the results from the Static Code Analysis exercise,
+> **Identify 3-4** areas within your code that have been flagged by the Static Code
 > Analysis Tool (SonarQube) and provide your analysis and recommendations.  
 > Include any relevant screenshot(s) with each area._
 
 > _**[Sprint 4]** Discuss **future** refactoring and other design improvements your team would explore if the team had additional time._
 
 ## Testing
+
 > _This section will provide information about the testing performed
 > and the results of the testing._
 
 ### Acceptance Testing
+
 > _**[Sprint 2 & 4]** Report on the number of user stories that have passed all their
 > acceptance criteria tests, the number that have some acceptance
 > criteria tests failing, and the number of user stories that
@@ -193,13 +218,15 @@ We only have the CupboardController right now, which handles the "/cupboard" rou
 > acceptance testing and if there are any concerns._
 
 ### Unit Testing and Code Coverage
+
 > _**[Sprint 4]** Discuss your unit testing strategy. Report on the code coverage
 > achieved from unit testing of the code base. Discuss the team's
 > coverage targets, why you selected those values, and how well your
 > code coverage met your targets._
 
->_**[Sprint 2, 3 & 4]** **Include images of your code coverage report.** If there are any anomalies, discuss
+> _**[Sprint 2, 3 & 4]** **Include images of your code coverage report.** If there are any anomalies, discuss
 > those._
 
 ## Ongoing Rationale
->_**[Sprint 1, 2, 3 & 4]** Throughout the project, provide a time stamp **(yyyy/mm/dd): Sprint # and description** of any _**mayor**_ team decisions or design milestones/changes and corresponding justification._
+
+- **2026/09/29: Sprint 1**: Implemented a 3-tier REST API for Need CRUD operations. Chose JSON file-based persistence for simplicity and ease of debugging during early development. Designed a polymorphic Need hierarchy (Monetary, Physical, Volunteer) to support different fulfillment types. Applied Dependency Inversion by having NeedService depend on the NeedRepository interface, enabling future storage swaps without business logic changes.
