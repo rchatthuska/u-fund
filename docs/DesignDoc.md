@@ -129,6 +129,11 @@ We have a cupboard controller, which takes in REST http requests, gets their des
 
 > _**[Sprint 1, 4]** Provide a summary of this architectural layer._
 > _**[Sprint 1, 2, 3]** List the classes supporting this layer and provide a brief description of their purpose._
+
+We only have the CupboardController right now, which handles the "/cupboard" routes for creating/updating/deleting/searching/listing/getting needs within the cupboard.
+
+![API layer](api-layer.png)
+
 > 
 > _At appropriate places as part of this narrative provide **one** or more updated and **properly labeled**
 > static models (UML class diagrams) with some details such as associations (connections) between classes, and critical attributes and methods. (**Be sure** to revisit the Static **UML Review Sheet** to ensure your class diagrams are using correct format and syntax.)_
