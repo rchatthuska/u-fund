@@ -65,9 +65,6 @@ public class NeedFileRepository implements NeedRepository {
      * (e.g. "physical") for Jackson to know which subclass to build; see the
      * {@code @JsonSubTypes} annotation on {@link Need}.
      * <p>
-     * NOTE: kept functional (not stubbed) because create() depends on it running
-     * at startup. Part of "Persist Cupboard" (Rumesh) — hardening error handling
-     * here (missing file, malformed JSON, etc.) is still open scope for that story.
      */
     private Map<Long, Need> load() {
         List<Need> list = objectMapper.readerForListOf(Need.class).readValue(path);
@@ -77,8 +74,6 @@ public class NeedFileRepository implements NeedRepository {
     /**
      * Saves the {@linkplain Need needs} from the map into the file as an array of JSON objects
      * <p>
-     * NOTE: kept functional (not stubbed) because create() depends on it.
-     * Part of "Persist Cupboard" (Rumesh) — see note on load().
      */
     private void save() {
         tools.jackson.databind.type.CollectionType listType = objectMapper.getTypeFactory().constructCollectionType(List.class, Need.class);
@@ -135,11 +130,7 @@ public class NeedFileRepository implements NeedRepository {
     /**
      * {@inheritDoc}
      * <p>
-     * NOTE: kept functional — used internally by create()'s duplicate-name check
-     * in NeedService, so it isn't purely "Search Cupboard" (D)'s to build from
-     * scratch. Worth discussing with D whether they refine/test this method
-     * further or take ownership of it as-is.
-     */
+    */
     @Override
     public Optional<Need> findByName(String name) {
         return needs.values().stream().filter(n -> n.getName().equalsIgnoreCase(name)).findFirst();
