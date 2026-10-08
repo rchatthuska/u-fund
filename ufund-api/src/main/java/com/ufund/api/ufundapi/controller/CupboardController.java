@@ -154,7 +154,6 @@ public class CupboardController {
      *         ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of
      *         internal issues
      *
-     *         TODO: implement (Update Physical Need — E)
      */
     @PutMapping(value = "/{id}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
     public ResponseEntity<Need> update(@PathVariable long id, @RequestBody Need need) {
@@ -190,14 +189,17 @@ public class CupboardController {
      *         ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of
      *         internal issues
      *
-     *         TODO: implement (Delete/Remove Need — F)
      */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable long id) {
-        if (needService.delete(id)) {
-            return ResponseEntity.ok().build();
-        }
+        try {
+            if (needService.delete(id)) {
+                return ResponseEntity.ok().build();
+            }
 
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 }
