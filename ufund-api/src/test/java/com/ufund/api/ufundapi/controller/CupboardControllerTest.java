@@ -9,6 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -126,5 +127,80 @@ class CupboardControllerTest {
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
 
         verify(needService).search(null);
+    }
+
+    // By: Maksim Straus
+    @Test
+    void testGetReturnsNeed() {
+        Need need = mock(Need.class);
+
+        when(needService.get(1L)).thenReturn(Optional.of(need));
+
+        ResponseEntity<Need> response = cupboardController.get(1L);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(need, response.getBody());
+
+        verify(needService).get(1L);
+    }
+
+    // By: Maksim Straus
+    @Test
+    void testGetReturnsNotFound() {
+        when(needService.get(99L)).thenReturn(Optional.empty());
+
+        ResponseEntity<Need> response = cupboardController.get(99L);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+
+        verify(needService).get(99L);
+    }
+
+    // By: Maksim Straus
+    @Test
+    void testGetReturnsInternalServerError() {
+        when(needService.get(1L)).thenThrow(new RuntimeException());
+
+        ResponseEntity<Need> response = cupboardController.get(1L);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+
+        verify(needService).get(1L);
+    }
+
+    // By: Maksim Straus
+    @Test
+    void testDeleteReturnsOk() {
+        when(needService.delete(1L)).thenReturn(true);
+
+        ResponseEntity<Void> response = cupboardController.delete(1L);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+
+        verify(needService).delete(1L);
+    }
+
+    // By: Maksim Straus
+    @Test
+    void testDeleteReturnsNotFound() {
+        when(needService.delete(99L)).thenReturn(false);
+
+        ResponseEntity<Void> response = cupboardController.delete(99L);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+
+        verify(needService).delete(99L);
+    }
+
+    // By: Maksim Straus
+    @Test
+    void testDeleteReturnsInternalServerError() {
+        when(needService.delete(1L)).thenThrow(new RuntimeException());
+
+        ResponseEntity<Void> response = cupboardController.delete(1L);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+
+        verify(needService).delete(1L);
     }
 }

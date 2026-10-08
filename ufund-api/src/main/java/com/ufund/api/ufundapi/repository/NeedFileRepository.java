@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Value;
 
 import com.ufund.api.ufundapi.entity.Need;
 import org.springframework.stereotype.Repository;
-import org.springframework.util.StringUtils;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -118,7 +117,6 @@ public class NeedFileRepository implements NeedRepository {
     /**
      * {@inheritDoc}
      * <p>
-     * TODO: implement (Get Entire Cupboard — C)
      */
     @Override
     public List<Need> findAll() {
@@ -158,7 +156,6 @@ public class NeedFileRepository implements NeedRepository {
     /**
      * {@inheritDoc}
      * <p>
-     * TODO: implement (Update Physical Need — E)
      */
     @Override
     public Need update(long id, Need need) {

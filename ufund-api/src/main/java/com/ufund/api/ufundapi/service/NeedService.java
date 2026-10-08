@@ -5,7 +5,6 @@ import com.ufund.api.ufundapi.repository.NeedRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 
 import java.util.List;
 import java.util.Optional;
@@ -116,7 +115,6 @@ public class NeedService {
      * and was updated successfully<br/>
      * an empty Optional if a {@linkplain Need need} with such id didn't exist
      * <p>
-     * TODO: implement (Update Physical Need — E)
      */
     public Optional<Need> update(Long id, Need need) {
         synchronized (lock) {
