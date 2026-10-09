@@ -112,6 +112,22 @@ class NeedServiceTest {
         verify(needRepository, never()).delete(anyLong());
     }
 
+    // By: Maksim Straus
+    @Test
+    void testDeleteReturnsFalseWhenRepositoryThrowsException() {
+        Need need = mock(Need.class);
+
+        when(needRepository.findById(1L)).thenReturn(Optional.of(need));
+        doThrow(new RuntimeException("Database error")).when(needRepository).delete(1L);
+
+        boolean result = needService.delete(1L);
+
+        assertFalse(result);
+
+        verify(needRepository).findById(1L);
+        verify(needRepository).delete(1L);
+    }
+
     // By: Adnan Heganovic
     @Test 
     void testUpdatePhysicalNeedReturnsUpdated(){
