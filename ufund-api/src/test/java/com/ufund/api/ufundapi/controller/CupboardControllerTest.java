@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
 class CupboardControllerTest {
@@ -203,4 +205,81 @@ class CupboardControllerTest {
 
         verify(needService).delete(1L);
     }
+
+    // By: Adnan Heganovic
+    @Test 
+    void testUpdateReturnsOk(){
+        Need input = mock(Need.class);
+        Need update = mock(Need.class);
+
+        when(input.getName()).thenReturn("Iron Bucket");
+        when(needService.update(1L, input)).thenReturn(Optional.of(update));
+
+        ResponseEntity<Need> response = cupboardController.update(1L, input);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(update, response.getBody());
+
+        verify(needService).update(1L, input);
+    }
+
+    // By: Adnan Heganovic
+    @Test 
+    void testUpdateReturnsNotFound(){
+        Need input = mock(Need.class);
+
+        when(input.getName()).thenReturn("PLACEHOLDER");
+        when(needService.update(99L, input)).thenReturn(Optional.empty());
+
+        ResponseEntity<Need> response = cupboardController.update(99L, input);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+
+        verify(needService).update(99L, input);
+    }
+
+    // By: Adnan Heganovic
+    @Test 
+    void testUpdateReturnsBadRequestOnIncorrectType(){
+        Need input = mock(Need.class);
+
+        when(input.getName()).thenReturn("Iron Bucket");
+        when(needService.update(1L, input)).thenThrow(new IllegalArgumentException());
+
+        ResponseEntity<Need> response = cupboardController.update(1L, input);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+
+        verify(needService).update(1L, input);
+    }
+
+    // By: Adnan Heganovic
+    @Test 
+    void testUpdateReturnsBadRequestOnBlankName(){
+        Need input = mock(Need.class);
+
+        when(input.getName()).thenReturn(" ");
+
+        ResponseEntity<Need> response = cupboardController.update(1L, input);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+
+        verify(needService, never()).update(anyLong(), any());
+    }
+
+    // By: Adnan Heganovic
+    @Test 
+    void testUpdateReturnsInternalServerError(){
+        Need input = mock(Need.class);
+
+        when(input.getName()).thenReturn("Iron Bucket");
+        when(needService.update(1L, input)).thenThrow(new RuntimeException());
+
+        ResponseEntity<Need> response = cupboardController.update(1L, input);
+
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+
+        verify(needService).update(1L, input);
+    }  
+
 }

@@ -164,7 +164,7 @@ public class CupboardController {
 
             Optional<Need> updateNeed = needService.update(id, need);
 
-            // update success, will yield 200 error code
+            // update success, will yield 200 
             if (updateNeed.isPresent())
                 return ResponseEntity.ok(updateNeed.get());
             // id not exist, will yield 404 error code
