@@ -17,6 +17,8 @@ import static org.mockito.Mockito.*;
 import com.ufund.api.ufundapi.entity.MonetaryNeed;
 import com.ufund.api.ufundapi.entity.PhysicalNeed;
 import com.ufund.api.ufundapi.entity.VolunteerNeed;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 class NeedServiceTest {
 
@@ -55,6 +57,46 @@ class NeedServiceTest {
         assertTrue(result.isEmpty());
 
         verify(needRepository).findAll();
+    }
+
+
+    // By: Thomas Wilson
+    @Test
+    void testSearchGetsEntries() {
+        Need need1 = mock(Need.class);
+        Need need2 = mock(Need.class);
+
+        List<Need> needs = List.of(need1, need2);
+
+        when(needRepository.findByNameContaining("a")).thenReturn(needs);
+
+        List<Need> response = needService.search("a");
+
+        assertEquals(needs, response);
+
+        verify(needRepository).findByNameContaining("a");
+    }
+
+    // By: Thomas Wilson
+    @Test
+    void testSearchReturnsEmptyList() {
+        when(needRepository.findByNameContaining("asdf")).thenReturn(List.of());
+
+        List<Need> response = needService.search("asdf");
+
+        assertTrue(response.isEmpty());
+
+        verify(needRepository).findByNameContaining("asdf");
+    }
+
+    // By: Thomas Wilson
+    @Test
+    void testSearchThorwsError() {
+        when(needRepository.findByNameContaining(null)).thenThrow(new RuntimeException());
+
+        assertThrows(RuntimeException.class, () -> needService.search(null));
+
+        verify(needRepository).findByNameContaining(null);
     }
 
     // By: Maksim Straus
