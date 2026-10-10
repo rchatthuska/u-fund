@@ -79,6 +79,27 @@ class NeedServiceTest {
 
     // By: Thomas Wilson
     @Test
+    void testEmptySearchReturnsAll() {
+        Need need1 = mock(Need.class);
+        Need need2 = mock(Need.class);
+
+        List<Need> needs = List.of(need1, need2);
+
+        when(needRepository.findByNameContaining("")).thenReturn(needs);
+        when(needRepository.findByNameContaining(null)).thenReturn(needs);
+
+        List<Need> responseEmpty = needService.search("");
+        List<Need> responseNull = needService.search(null);
+
+        assertEquals(needs, responseEmpty);
+        assertEquals(needs, responseNull);
+
+        verify(needRepository).findByNameContaining("");
+        verify(needRepository).findByNameContaining(null);
+    }
+
+    // By: Thomas Wilson
+    @Test
     void testSearchReturnsEmptyList() {
         when(needRepository.findByNameContaining("asdf")).thenReturn(List.of());
 
@@ -260,52 +281,4 @@ class NeedServiceTest {
 
         verify(needRepository).update(1L, monetary);
     }
-
-    // By: Rumesh Gus
-    @Test
-    void testSearchReturnsMatchingNeeds() {
-        Need need1 = mock(Need.class);
-        Need need2 = mock(Need.class);
-
-        List<Need> needs = List.of(need1, need2);
-
-        when(needRepository.findByNameContaining("bl")).thenReturn(needs);
-
-        List<Need> result = needService.search("bl");
-
-        assertEquals(needs, result);
-
-        verify(needRepository).findByNameContaining("bl");
-    }
-
-    // By: Rumesh Gus
-    @Test
-    void testSearchReturnsEmptyList() {
-        when(needRepository.findByNameContaining("asdf")).thenReturn(List.of());
-
-        List<Need> result = needService.search("asdf");
-
-        assertNotNull(result);
-        assertTrue(result.isEmpty());
-
-        verify(needRepository).findByNameContaining("asdf");
-    }
-
-    // By: Rumesh Gus
-    @Test
-    void testSearchEmptyTextReturnsAllNeeds() {
-        Need need1 = mock(Need.class);
-        Need need2 = mock(Need.class);
-
-        List<Need> needs = List.of(need1, need2);
-
-        when(needRepository.findByNameContaining("")).thenReturn(needs);
-
-        List<Need> result = needService.search("");
-
-        assertEquals(needs, result);
-
-        verify(needRepository).findByNameContaining("");
-    }
-
 }
