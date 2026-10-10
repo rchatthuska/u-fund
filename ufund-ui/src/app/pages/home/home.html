@@ -3,4 +3,7 @@
   @for (need of needs(); track need.id) {
     <app-need-card [need]="need" />
   }
+  @if (needs().length == 0) {
+    <p>No Needs Available to Fund</p>
+  }
 </section>
