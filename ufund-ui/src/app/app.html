@@ -1,0 +1,33 @@
+<header>
+  <nav>
+    <ul>
+      <li routerLink="/">Home</li>
+      @if (authService.isLoggedIn()) {
+        <li routerLink="/basket">Basket</li>
+      }
+    </ul>
+    <div>
+      @if (authService.isLoggedIn()) {
+        <button (click)="authService.logout().subscribe()" class="logout-button">Log Out</button>
+      } @else {
+        <!--TODO: temp thing just for testing before auth on backend, replace with login modal later-->
+        <button (click)="authService.login('admin', 'admin').subscribe()" class="login-button">
+          Log In
+        </button>
+      }
+    </div>
+  </nav>
+  <section class="page-header-text">
+    <h1>{{ appService.headerText() }}</h1>
+  </section>
+</header>
+<main>
+  <router-outlet />
+</main>
+<footer>
+  <p>Cleaning the Lake of America</p>
+  <p>
+    Created By: Maksim Straus, Dylan Masters, Adnan Heganovic, Ethan Wilson, Rumesh Gus, and Thomas
+    Wilson
+  </p>
+</footer>

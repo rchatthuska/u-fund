@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Kavoon&display=swap');
+
+:root {
+  --theme-teal: rgb(54, 101, 107);
+  --theme-green: rgb(117, 176, 111);
+  --theme-dull-yellow: rgb(218, 216, 135);
+  --theme-bright-yellow: rgb(240, 248, 164);
+  --font-kavoon: 'Kavoon', cursive;
+}
+
+body,
+html {
+  margin: 0;
+  padding: 0;
+  font-family: sans-serif;
+}
+
+h1 {
+  font-family: var(--font-kavoon);
+}
+
+h2 {
+  font-family: var(--font-kavoon);
+}
