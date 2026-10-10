@@ -57,6 +57,67 @@ class NeedServiceTest {
         verify(needRepository).findAll();
     }
 
+
+    // By: Thomas Wilson
+    @Test
+    void testSearchGetsEntries() {
+        Need need1 = mock(Need.class);
+        Need need2 = mock(Need.class);
+
+        List<Need> needs = List.of(need1, need2);
+
+        when(needRepository.findByNameContaining("a")).thenReturn(needs);
+
+        List<Need> response = needService.search("a");
+
+        assertEquals(needs, response);
+
+        verify(needRepository).findByNameContaining("a");
+    }
+
+    // By: Thomas Wilson
+    @Test
+    void testEmptySearchReturnsAll() {
+        Need need1 = mock(Need.class);
+        Need need2 = mock(Need.class);
+
+        List<Need> needs = List.of(need1, need2);
+
+        when(needRepository.findByNameContaining("")).thenReturn(needs);
+        when(needRepository.findByNameContaining(null)).thenReturn(needs);
+
+        List<Need> responseEmpty = needService.search("");
+        List<Need> responseNull = needService.search(null);
+
+        assertEquals(needs, responseEmpty);
+        assertEquals(needs, responseNull);
+
+        verify(needRepository).findByNameContaining("");
+        verify(needRepository).findByNameContaining(null);
+    }
+
+    // By: Thomas Wilson
+    @Test
+    void testSearchReturnsEmptyList() {
+        when(needRepository.findByNameContaining("asdf")).thenReturn(List.of());
+
+        List<Need> response = needService.search("asdf");
+
+        assertTrue(response.isEmpty());
+
+        verify(needRepository).findByNameContaining("asdf");
+    }
+
+    // By: Thomas Wilson
+    @Test
+    void testSearchThorwsError() {
+        when(needRepository.findByNameContaining(null)).thenThrow(new RuntimeException());
+
+        assertThrows(RuntimeException.class, () -> needService.search(null));
+
+        verify(needRepository).findByNameContaining(null);
+    }
+
     // By: Maksim Straus
     @Test
     void testGetReturnsNeed() {
@@ -129,14 +190,14 @@ class NeedServiceTest {
     }
 
     // By: Adnan Heganovic
-    @Test 
-    void testUpdatePhysicalNeedReturnsUpdated(){
-        PhysicalNeed existing = new PhysicalNeed(1L, "Blankets", 
-        "Warm", 20, 0, 15.0);
+    @Test
+    void testUpdatePhysicalNeedReturnsUpdated() {
+        PhysicalNeed existing = new PhysicalNeed(1L, "Blankets",
+                "Warm", 20, 0, 15.0);
 
-        PhysicalNeed changed = new PhysicalNeed(null, "Wool Blankets", 
-        "Thick", 40, 5, 20.0);
-    
+        PhysicalNeed changed = new PhysicalNeed(null, "Wool Blankets",
+                "Thick", 40, 5, 20.0);
+
         when(needRepository.findById(1L)).thenReturn(Optional.of(existing));
         when(needRepository.update(1L, changed)).thenReturn(changed);
 
@@ -150,13 +211,14 @@ class NeedServiceTest {
     }
 
     // By: Adnan Heganovic
-    void testUpdateMonetaryNeedReturnsUpdated(){
-        MonetaryNeed existing = new MonetaryNeed(2L, "Cleaning Up Fund", 
-        "Payment", 500, 0);
+    @Test
+    void testUpdateMonetaryNeedReturnsUpdated() {
+        MonetaryNeed existing = new MonetaryNeed(2L, "Cleaning Up Fund",
+                "Payment", 500, 0);
 
-        MonetaryNeed changed = new MonetaryNeed(2L, "Cleaning Up Fund", 
-        "Payment", 600, 150);
-    
+        MonetaryNeed changed = new MonetaryNeed(2L, "Cleaning Up Fund",
+                "Payment", 600, 150);
+
         when(needRepository.findById(2L)).thenReturn(Optional.of(existing));
         when(needRepository.update(2L, changed)).thenReturn(changed);
 
@@ -170,13 +232,14 @@ class NeedServiceTest {
     }
 
     // By: Adnan Heganovic
-    void testUpdateVolunteerNeedReturnsUpdated(){
-        VolunteerNeed existing = new VolunteerNeed(3L, "Cleaning Lake", 
-        "Coast", 20, 0);
+    @Test
+    void testUpdateVolunteerNeedReturnsUpdated() {
+        VolunteerNeed existing = new VolunteerNeed(3L, "Cleaning Lake",
+                "Coast", 20, 0);
 
-        VolunteerNeed changed = new VolunteerNeed(3L, "Cleaning Lake", 
-        "Coast", 50, 10);
-    
+        VolunteerNeed changed = new VolunteerNeed(3L, "Cleaning Lake",
+                "Coast", 50, 10);
+
         when(needRepository.findById(3L)).thenReturn(Optional.of(existing));
         when(needRepository.update(3L, changed)).thenReturn(changed);
 
@@ -190,7 +253,8 @@ class NeedServiceTest {
     }
 
     // By: Adnan Heganovic
-    void testUpdateReturnsEmptyWhenNotFound(){
+    @Test
+    void testUpdateReturnsEmptyWhenNotFound() {
         Need changed = mock(Need.class);
 
         when(needRepository.findById(99L)).thenReturn(Optional.empty());
@@ -204,12 +268,13 @@ class NeedServiceTest {
     }
 
     // By: Adnan Heganovic
-    void testUpdateIncorrectType(){
-        PhysicalNeed physical = new PhysicalNeed(1L, "Bucket", 
-        "Large", 20, 0, 15.0);
+    @Test
+    void testUpdateIncorrectType() {
+        PhysicalNeed physical = new PhysicalNeed(1L, "Bucket",
+                "Large", 20, 0, 15.0);
 
-        MonetaryNeed monetary = new MonetaryNeed(null, "Cleaning Up Fund", 
-        "Payment", 500, 0);
+        MonetaryNeed monetary = new MonetaryNeed(null, "Cleaning Up Fund",
+                "Payment", 500, 0);
 
         when(needRepository.findById(1L)).thenReturn(Optional.of(physical));
         when(needRepository.update(1L, monetary)).thenThrow(new IllegalArgumentException());
@@ -218,52 +283,4 @@ class NeedServiceTest {
 
         verify(needRepository).update(1L, monetary);
     }
-
-    // By: Rumesh Gus
-    @Test
-    void testSearchReturnsMatchingNeeds() {
-        Need need1 = mock(Need.class);
-        Need need2 = mock(Need.class);
-
-        List<Need> needs = List.of(need1, need2);
-
-        when(needRepository.findByNameContaining("bl")).thenReturn(needs);
-
-        List<Need> result = needService.search("bl");
-
-        assertEquals(needs, result);
-
-        verify(needRepository).findByNameContaining("bl");
-    }
-
-    // By: Rumesh Gus
-    @Test
-    void testSearchReturnsEmptyList() {
-        when(needRepository.findByNameContaining("asdf")).thenReturn(List.of());
-
-        List<Need> result = needService.search("asdf");
-
-        assertNotNull(result);
-        assertTrue(result.isEmpty());
-
-        verify(needRepository).findByNameContaining("asdf");
-    }
-
-    // By: Rumesh Gus
-    @Test
-    void testSearchEmptyTextReturnsAllNeeds() {
-        Need need1 = mock(Need.class);
-        Need need2 = mock(Need.class);
-
-        List<Need> needs = List.of(need1, need2);
-
-        when(needRepository.findByNameContaining("")).thenReturn(needs);
-
-        List<Need> result = needService.search("");
-
-        assertEquals(needs, result);
-
-        verify(needRepository).findByNameContaining("");
-    }
-
 }
