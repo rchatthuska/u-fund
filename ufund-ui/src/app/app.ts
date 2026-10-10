@@ -1,5 +1,6 @@
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { AppService } from './services/app.service';
+import { AuthService } from './services/auth.service';
 import { Component, signal } from '@angular/core';
 
 @Component({
@@ -11,5 +12,8 @@ import { Component, signal } from '@angular/core';
 export class App {
   protected readonly title = signal('ufund-ui');
 
-  constructor(public appService: AppService) {}
+  constructor(
+    public appService: AppService,
+    public authService: AuthService,
+  ) {}
 }

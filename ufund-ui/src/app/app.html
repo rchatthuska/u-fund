@@ -2,11 +2,19 @@
   <nav>
     <ul>
       <li routerLink="/">Home</li>
-      <!--TODO: this should be conditionally rendered based on user login status-->
-      <li routerLink="/basket">Basket</li>
+      @if (authService.isLoggedIn()) {
+        <li routerLink="/basket">Basket</li>
+      }
     </ul>
     <div>
-      <!--TODO:login/logout button will be here-->
+      @if (authService.isLoggedIn()) {
+        <button (click)="authService.logout().subscribe()" class="logout-button">Log Out</button>
+      } @else {
+        <!--TODO: temp thing just for testing before auth on backend, replace with login modal later-->
+        <button (click)="authService.login('admin', 'admin').subscribe()" class="login-button">
+          Log In
+        </button>
+      }
     </div>
   </nav>
   <section class="page-header-text">

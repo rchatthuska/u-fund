@@ -1,4 +1,7 @@
 nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 0.5rem;
   background-color: var(--theme-teal);
 }
@@ -63,4 +66,28 @@ footer {
   text-align: center;
   color: var(--theme-dull-yellow);
   font-size: 5rem;
+}
+
+.login-button,
+.logout-button {
+  all: unset;
+  font-size: 1.5rem;
+  color: var(--theme-dull-yellow);
+  font-family: var(--font-kavoon);
+  cursor: pointer;
+  transition: 300ms;
+  text-align: center;
+  display: inline-block;
+  min-width: 120px;
+}
+
+.login-button:hover,
+.logout-button:hover {
+  color: var(--theme-bright-yellow);
+}
+
+.login-button:active,
+.logout-button:active {
+  scale: 1.1;
+  letter-spacing: 2px;
 }
