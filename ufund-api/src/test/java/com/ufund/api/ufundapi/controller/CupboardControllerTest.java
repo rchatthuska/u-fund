@@ -90,8 +90,9 @@ class CupboardControllerTest {
         verify(needService).search(null);
     }
 
+    // By: Thomas Wilson
     @Test
-    void testSearch() {
+    void testSearchGetsEntries() {
         Need need1 = mock(Need.class);
         Need need2 = mock(Need.class);
 
@@ -107,6 +108,8 @@ class CupboardControllerTest {
         verify(needService).search("a");
     }
 
+    // By: Thomas Wilson
+
     @Test
     void testSearchReturnsEmptyList() {
         when(needService.search("asdf")).thenReturn(List.of());
@@ -120,6 +123,7 @@ class CupboardControllerTest {
         verify(needService).search("asdf");
     }
 
+    // By: Thomas Wilson
     @Test
     void testSearchReturnsInternalServerError() {
         when(needService.search(null)).thenThrow(new RuntimeException());
@@ -281,5 +285,6 @@ class CupboardControllerTest {
 
         verify(needService).update(1L, input);
     }  
+
 
 }
