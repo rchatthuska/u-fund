@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
  *
  * @author Team 1A
  */
-@Tag("Persistence-layer")
+@Tag("Persistence-tier")
 public class NeedFileRepositoryTest {
 
     @TempDir
@@ -56,6 +56,7 @@ public class NeedFileRepositoryTest {
         return new NeedFileRepository(needsFile.toString(), objectMapper);
     }
 
+    // By: Rumesh Gus
     @Test
     public void load_existingFile_needsLoaded() {
         // Invoke
@@ -68,6 +69,7 @@ public class NeedFileRepositoryTest {
         assertEquals("Canned Food", repository.findById(1).get().getName());
     }
 
+    // By: Rumesh Gus
     @Test
     public void load_emptyFile_emptyCupboard() throws Exception {
         // Setup
@@ -80,6 +82,7 @@ public class NeedFileRepositoryTest {
         assertTrue(repository.findAll().isEmpty());
     }
 
+    // By: Rumesh Gus
     @Test
     public void load_emptyFile_firstIdIsZero() throws Exception {
         // Setup
@@ -93,6 +96,7 @@ public class NeedFileRepositoryTest {
         assertEquals(0L, created.getId());
     }
 
+    // By: Rumesh Gus
     @Test
     public void load_brokenFile_throwsException() throws Exception {
         // Setup
@@ -102,6 +106,7 @@ public class NeedFileRepositoryTest {
         assertThrows(RuntimeException.class, this::newRepository);
     }
 
+    // By: Rumesh Gus
     @Test
     public void load_missingFile_throwsException() throws Exception {
         // Setup
@@ -111,6 +116,7 @@ public class NeedFileRepositoryTest {
         assertThrows(RuntimeException.class, this::newRepository);
     }
 
+    // By: Rumesh Gus
     @Test
     public void create_needSurvivesRestart() {
         // Setup
@@ -127,6 +133,7 @@ public class NeedFileRepositoryTest {
         assertEquals(3, restarted.findAll().size());
     }
 
+    // By: Rumesh Gus
     @Test
     public void create_needTypeSurvivesRestart() {
         // Setup
@@ -141,6 +148,7 @@ public class NeedFileRepositoryTest {
         assertInstanceOf(PhysicalNeed.class, restarted.findById(0).get());
     }
 
+    // By: Rumesh Gus
     @Test
     public void create_idContinuesAfterRestart() {
         // Setup
@@ -154,6 +162,7 @@ public class NeedFileRepositoryTest {
         assertEquals(3L, next.getId());
     }
 
+    // By: Rumesh Gus
     @Test
     public void findById_missingId_empty() {
         // Invoke
@@ -163,6 +172,7 @@ public class NeedFileRepositoryTest {
         assertTrue(need.isEmpty());
     }
 
+    // By: Rumesh Gus
     @Test
     public void findByName_ignoresCase() {
         // Invoke
@@ -173,6 +183,7 @@ public class NeedFileRepositoryTest {
         assertEquals(0L, need.get().getId());
     }
 
+    // By: Rumesh Gus
     @Test
     public void findByName_missingName_empty() {
         // Invoke
@@ -182,6 +193,7 @@ public class NeedFileRepositoryTest {
         assertTrue(need.isEmpty());
     }
 
+    // By: Rumesh Gus
     @Test
     public void findByNameContaining_partialText_matches() {
         // Invoke
@@ -192,6 +204,7 @@ public class NeedFileRepositoryTest {
         assertEquals("Canned Food", needs.get(0).getName());
     }
 
+    // By: Rumesh Gus
     @Test
     public void update_changeSurvivesRestart() {
         // Setup
@@ -208,6 +221,7 @@ public class NeedFileRepositoryTest {
         assertEquals(2, restarted.findAll().size());
     }
 
+    // By: Rumesh Gus
     @Test
     public void update_missingId_returnsNullAndFileUnchanged() {
         // Setup
@@ -221,6 +235,7 @@ public class NeedFileRepositoryTest {
         assertEquals(2, newRepository().findAll().size());
     }
 
+    // By: Rumesh Gus
     @Test
     public void update_differentNeedType_throwsException() {
         // Setup
@@ -232,6 +247,7 @@ public class NeedFileRepositoryTest {
         assertInstanceOf(PhysicalNeed.class, newRepository().findById(0).get());
     }
 
+    // By: Rumesh Gus
     @Test
     public void delete_needStaysDeletedAfterRestart() {
         // Setup
