@@ -1,6 +1,7 @@
 package com.ufund.api.ufundapi.controller;
 
 import com.ufund.api.ufundapi.entity.Need;
+import com.ufund.api.ufundapi.entity.PhysicalNeed;
 import com.ufund.api.ufundapi.service.NeedService;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -287,5 +288,75 @@ class CupboardControllerTest {
         verify(needService).update(1L, input);
     }  
 
+        // Unit Testing (individual) – Dylan
+    // I wrote tests for CupboardController.create()
+
+    @Test
+    public void create_success() {
+        // Setup
+        Need need = new PhysicalNeed(99L, "Blankets", "Warm blankets", 10, 0, 12.5);
+
+        when(needService.create(need)).thenReturn(Optional.of(need));
+
+        // Invoke
+        ResponseEntity<Need> response = cupboardController.create(need);
+
+        // Analyze
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertEquals(need, response.getBody());
+    }
+
+    @Test
+    public void create_duplicatedName_conflict() {
+        // Setup
+        Need need = new PhysicalNeed(99L, "Blankets", "Warm blankets", 10, 0, 12.5);
+
+        when(needService.create(need)).thenReturn(Optional.empty());
+
+        // Invoke
+        ResponseEntity<Need> response = cupboardController.create(need);
+
+        // Analyze
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+    }
+
+    @Test
+    public void create_missingName_badRequest() {
+        // Setup
+        Need need = new PhysicalNeed(null, null, "Warm blankets", 10, 0, 12.5);
+
+        // Invoke
+        ResponseEntity<Need> response = cupboardController.create(need);
+
+        // Analyze
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        verify(needService, never()).create(need);
+    }
+
+    @Test
+    public void create_emptyName_badRequest() {
+        // Setup
+        Need need = new PhysicalNeed(null, "", "Warm blankets", 10, 0, 12.5);
+
+        // Invoke
+        ResponseEntity<Need> response = cupboardController.create(need);
+
+        // Analyze
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        verify(needService, never()).create(need);
+    }
+
+    @Test
+    public void create_internalError_internalServerError() {
+        // Setup
+        Need need = new PhysicalNeed(null, "Blankets", "Warm blankets", 10, 0, 12.5);
+        when(needService.create(need)).thenThrow(new RuntimeException());
+
+        // Invoke
+        ResponseEntity<Need> response = cupboardController.create(need);
+
+        // Analyze
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+    }
 
 }
