@@ -1,6 +1,32 @@
 nav {
-  padding: 1rem;
+  padding: 0.5rem;
   background-color: var(--theme-teal);
+}
+
+nav ul {
+  display: flex;
+  gap: 1rem;
+}
+
+nav ul li {
+  list-style: none;
+  font-size: 1.5rem;
+  color: var(--theme-dull-yellow);
+  font-family: var(--font-kavoon);
+  cursor: pointer;
+  transition: 300ms;
+  text-align: center;
+  display: inline-block;
+  min-width: 120px;
+}
+
+nav ul li:hover {
+  color: var(--theme-bright-yellow);
+}
+
+nav ul li:active {
+  scale: 1.1;
+  letter-spacing: 2px;
 }
 
 main {

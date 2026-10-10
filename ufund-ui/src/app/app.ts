@@ -1,10 +1,9 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { Home } from './home/home';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { AppService } from './services/app.service';
+import { Component, signal } from '@angular/core';
 
 @Component({
-  imports: [RouterOutlet, Home],
+  imports: [RouterOutlet, RouterLink],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',

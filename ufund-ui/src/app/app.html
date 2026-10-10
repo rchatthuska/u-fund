@@ -1,11 +1,20 @@
 <header>
-  <nav>test</nav>
+  <nav>
+    <ul>
+      <li routerLink="/">Home</li>
+      <!--TODO: this should be conditionally rendered based on user login status-->
+      <li routerLink="/basket">Basket</li>
+    </ul>
+    <div>
+      <!--TODO:login/logout button will be here-->
+    </div>
+  </nav>
   <section class="page-header-text">
     <h1>{{ appService.headerText() }}</h1>
   </section>
 </header>
 <main>
-  <app-home />
+  <router-outlet />
 </main>
 <footer>
   <p>Cleaning the Lake of America</p>
