@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { AppService } from '../services/app.service';
 
 @Component({
   imports: [],
@@ -6,4 +7,8 @@ import { Component } from '@angular/core';
   styleUrl: './basket.css',
   templateUrl: './basket.html',
 })
-export class Basket {}
+export class Basket {
+  constructor(private app: AppService) {
+    this.app.setHeader('Funding Basket');
+  }
+}

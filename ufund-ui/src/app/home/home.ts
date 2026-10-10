@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { AppService } from '../services/app.service';
 
 @Component({
   imports: [],
@@ -6,4 +7,8 @@ import { Component } from '@angular/core';
   styleUrl: './home.css',
   templateUrl: './home.html',
 })
-export class Home {}
+export class Home {
+  constructor(private app: AppService) {
+    this.app.setHeader('Cleaning the Lake of America');
+  }
+}
