@@ -1,0 +1,9 @@
+.need-list {
+  padding-left: 2rem;
+  padding-right: 2rem;
+  margin: 0 auto;
+  gap: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}

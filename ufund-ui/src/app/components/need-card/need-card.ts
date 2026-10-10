@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
+import { Need } from '../../needs';
 
 @Component({
   imports: [],
@@ -6,4 +7,6 @@ import { Component } from '@angular/core';
   styleUrl: './need-card.css',
   templateUrl: './need-card.html',
 })
-export class NeedCard {}
+export class NeedCard {
+  need = input.required<Need>();
+}

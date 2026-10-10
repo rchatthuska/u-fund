@@ -1,2 +1,6 @@
 <section></section>
-<section></section>
+<section class="need-list">
+  @for (need of needs(); track need.id) {
+    <app-need-card [need]="need" />
+  }
+</section>
