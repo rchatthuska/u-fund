@@ -68,6 +68,7 @@ class CupboardControllerTest {
         verify(needService).list();
     }
 
+    // By: Thomas Wilson
     @Test
     void testEmptySearchReturnsAll() {
         Need need1 = mock(Need.class);
