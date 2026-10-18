@@ -1,1 +1,9 @@
-<p>confirm-modal works!</p>
+<dialog #modal (click)="onBackdropClick($event)">
+  <div class="modal-content">
+    <p>{{ message }}</p>
+    <div class="modal-actions">
+      <button (click)="cancel()">Cancel</button>
+      <button (click)="confirm()">Confirm</button>
+    </div>
+  </div>
+</dialog>

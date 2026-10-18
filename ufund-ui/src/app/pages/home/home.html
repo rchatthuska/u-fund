@@ -6,7 +6,7 @@
 </section>
 <section class="need-list">
   @for (need of needs(); track need.id) {
-    <app-need-card [need]="need" />
+    <app-need-card [need]="need" (needDeleted)="deleteNeed(need)" />
   }
   @if (needs().length == 0) {
     <p>No Needs Available to Fund</p>

@@ -44,6 +44,10 @@ export class Home {
     });
   }
 
+  deleteNeed(need: Need): void {
+    this.needService.deleteNeed(need.id).subscribe(() => this.getNeeds());
+  }
+
   search(query: string): void {
     query = query.trim();
     this.needService.searchNeeds(query).subscribe((needs) => this.needs.set(needs));
