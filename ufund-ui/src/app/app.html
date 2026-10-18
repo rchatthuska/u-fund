@@ -10,10 +10,7 @@
       @if (authService.isLoggedIn()) {
         <button (click)="authService.logout().subscribe()" class="logout-button">Log Out</button>
       } @else {
-        <!--TODO: temp thing just for testing before auth on backend, replace with login modal later-->
-        <button (click)="authService.login('admin', 'admin').subscribe()" class="login-button">
-          Log In
-        </button>
+        <button (click)="loginModal.open()" class="login-button">Log In</button>
       }
     </div>
   </nav>
@@ -24,6 +21,7 @@
 <main>
   <router-outlet />
 </main>
+<app-login-modal #loginModal></app-login-modal>
 <footer>
   <p>Cleaning the Lake of America</p>
   <p>
