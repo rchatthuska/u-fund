@@ -1,0 +1,42 @@
+dialog {
+  border: none;
+  border-radius: 0.5rem;
+  padding: 0;
+  max-width: 35rem;
+  width: 90%;
+}
+
+dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal-content {
+  padding: 1rem;
+  background-color: white;
+  border-radius: 0.5rem;
+}
+
+.modal-content h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.details-section {
+  margin: 1rem 0;
+}
+
+.details-section p {
+  margin: 0.5rem 0;
+  font-size: 1rem;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+.modal-actions button {
+  width: 100%;
+}

@@ -1,0 +1,42 @@
+.need-card {
+  height: 14rem;
+  background-color: rgb(230, 230, 230);
+  padding: 1rem;
+  border-top: 0.2rem solid;
+  border-radius: 0.2rem;
+  border-top-color: var(--theme-teal);
+  transition: 300ms;
+  width: 25dvw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.need-card:hover {
+  background-color: rgb(230, 230, 230, 0.7);
+}
+
+.need-name {
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.need-name.clickable {
+  cursor: pointer;
+  transition: color 300ms;
+}
+
+.need-name.clickable:hover {
+  color: var(--theme-teal);
+  text-decoration: underline;
+}
+
+.card-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.main-action-btn {
+  width: 100%;
+}
