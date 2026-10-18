@@ -1,3 +1,4 @@
+import { AuthService } from '../../services/auth.service';
 import { Component, input } from '@angular/core';
 import { Need } from '../../needs';
 
@@ -9,4 +10,6 @@ import { Need } from '../../needs';
 })
 export class NeedCard {
   need = input.required<Need>();
+
+  constructor(public authService: AuthService) {}
 }
