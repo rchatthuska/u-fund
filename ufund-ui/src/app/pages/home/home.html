@@ -1,14 +1,15 @@
 <section class="action-section">
   <input type="search" placeholder="Need name..." id="search-box" (input)="onInput($event)" />
   @if (authService.isManager()) {
-    <button>Create Need</button>
+    <button (click)="onCreateNeed()">Create Need</button>
   }
 </section>
 <section class="need-list">
   @for (need of needs(); track need.id) {
-    <app-need-card [need]="need" (needDeleted)="deleteNeed(need)" />
+    <app-need-card [need]="need" (needDeleted)="deleteNeed(need)" (needUpdated)="getNeeds()" />
   }
   @if (needs().length == 0) {
     <p>No Needs Available to Fund</p>
   }
 </section>
+<app-need-management-modal #createNeedModal (needSaved)="onNeedSaved()"></app-need-management-modal>
