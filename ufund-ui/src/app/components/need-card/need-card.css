@@ -21,6 +21,16 @@
   font-weight: 500;
 }
 
+.need-name.clickable {
+  cursor: pointer;
+  transition: color 300ms;
+}
+
+.need-name.clickable:hover {
+  color: var(--theme-teal);
+  text-decoration: underline;
+}
+
 .card-actions {
   display: flex;
   justify-content: space-between;
