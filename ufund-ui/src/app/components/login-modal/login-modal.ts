@@ -1,9 +1,54 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, inject, ViewChild } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
-  imports: [],
+  imports: [FormsModule],
   selector: 'app-login-modal',
   styleUrl: './login-modal.css',
   templateUrl: './login-modal.html',
 })
-export class LoginModal {}
+export class LoginModal {
+  @ViewChild('modal') modalRef!: ElementRef<HTMLDialogElement>;
+  private cdr = inject(ChangeDetectorRef);
+  private authService = inject(AuthService);
+
+  username = '';
+  password = '';
+  errorMessage = '';
+
+  open(): void {
+    this.username = '';
+    this.password = '';
+    this.errorMessage = '';
+    this.cdr.detectChanges();
+    this.modalRef.nativeElement.showModal();
+    document.body.style.overflow = 'hidden';
+  }
+
+  close(): void {
+    this.modalRef.nativeElement.close();
+    document.body.style.overflow = '';
+  }
+
+  submit(): void {
+    this.authService.login(this.username, this.password).subscribe({
+      next: (success) => {
+        if (success) {
+          this.close();
+        } else {
+          this.errorMessage = 'Invalid username or password';
+        }
+      },
+      error: () => {
+        this.errorMessage = 'Login failed. Please try again.';
+      },
+    });
+  }
+
+  onBackdropClick(event: MouseEvent): void {
+    if (event.target === this.modalRef.nativeElement) {
+      this.close();
+    }
+  }
+}
