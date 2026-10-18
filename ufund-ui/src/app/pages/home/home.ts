@@ -1,4 +1,5 @@
-import { Component, inject, signal, WritableSignal } from '@angular/core';
+import { NeedManagementModal } from '../../components/need-management-modal/need-management-modal';
+import { Component, inject, signal, ViewChild, WritableSignal } from '@angular/core';
 import { NeedCard } from '../../components/need-card/need-card';
 import { NeedService } from '../../services/need.service';
 import { AuthService } from '../../services/auth.service';
@@ -7,12 +8,14 @@ import { distinctUntilChanged, Subject } from 'rxjs';
 import { Need } from '../../needs';
 
 @Component({
-  imports: [NeedCard],
+  imports: [NeedCard, NeedManagementModal],
   selector: 'app-home',
   styleUrl: './home.css',
   templateUrl: './home.html',
 })
 export class Home {
+  @ViewChild('createNeedModal') createNeedModal!: NeedManagementModal;
+
   constructor(
     private app: AppService,
     public authService: AuthService,
@@ -51,5 +54,13 @@ export class Home {
   search(query: string): void {
     query = query.trim();
     this.needService.searchNeeds(query).subscribe((needs) => this.needs.set(needs));
+  }
+
+  onCreateNeed(): void {
+    this.createNeedModal.open();
+  }
+
+  onNeedSaved(): void {
+    this.getNeeds();
   }
 }

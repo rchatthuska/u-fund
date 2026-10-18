@@ -7,7 +7,7 @@
   @if (authService.isLoggedIn()) {
     <div class="card-actions">
       @if (authService.isManager()) {
-        <button>
+        <button (click)="onEditClick()">
           <svg
             width="20"
             height="20"
@@ -38,8 +38,10 @@
           </svg>
         </button>
       }
-      <app-confirm-modal #deleteModal></app-confirm-modal>
-      <app-need-details #detailsModal></app-need-details>
     </div>
   }
 </div>
+
+<app-confirm-modal #deleteModal></app-confirm-modal>
+<app-need-details #detailsModal></app-need-details>
+<app-need-management-modal #editModal (needSaved)="needUpdated.emit()"></app-need-management-modal>

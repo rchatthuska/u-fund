@@ -1,1 +1,194 @@
-<p>need-management-modal works!</p>
+<dialog #modal (click)="onBackdropClick($event)">
+  <div class="modal-content">
+    <h3>{{ isEditMode ? 'Edit Need' : 'Create Need' }}</h3>
+    <form (ngSubmit)="submit()">
+      <div class="form-group">
+        <label for="need-name">Name</label>
+        <input
+          type="text"
+          id="need-name"
+          [(ngModel)]="name"
+          name="name"
+          required
+          placeholder="Need name"
+          [class.invalid]="hasError('name')"
+          (ngModelChange)="onFieldInput('name')"
+        />
+        @if (hasError('name')) {
+          <span class="field-error">{{ getError('name') }}</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="need-description">Description</label>
+        <textarea
+          id="need-description"
+          [(ngModel)]="description"
+          name="description"
+          required
+          placeholder="Need description"
+          rows="3"
+          [class.invalid]="hasError('description')"
+          (ngModelChange)="onFieldInput('description')"
+        ></textarea>
+        @if (hasError('description')) {
+          <span class="field-error">{{ getError('description') }}</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="need-type">Type</label>
+        <select
+          id="need-type"
+          [(ngModel)]="type"
+          name="type"
+          [disabled]="isEditMode"
+          (ngModelChange)="onTypeChange()"
+        >
+          <option value="monetary">Monetary</option>
+          <option value="volunteer">Volunteer</option>
+          <option value="physical">Physical</option>
+        </select>
+      </div>
+
+      @if (type === 'monetary') {
+        <div class="form-group">
+          <label for="targetAmount">Target Amount ($)</label>
+          <input
+            type="number"
+            id="targetAmount"
+            [(ngModel)]="targetAmount"
+            name="targetAmount"
+            min="0"
+            step="0.01"
+            required
+            [class.invalid]="hasError('targetAmount')"
+            (ngModelChange)="onFieldInput('targetAmount')"
+          />
+          @if (hasError('targetAmount')) {
+            <span class="field-error">{{ getError('targetAmount') }}</span>
+          }
+        </div>
+        @if (isEditMode) {
+          <div class="form-group">
+            <label for="amountFunded">Amount Funded ($)</label>
+            <input
+              type="number"
+              id="amountFunded"
+              [(ngModel)]="amountFunded"
+              name="amountFunded"
+              min="0"
+              step="0.01"
+              required
+              [class.invalid]="hasError('amountFunded')"
+              (ngModelChange)="onFieldInput('amountFunded')"
+            />
+            @if (hasError('amountFunded')) {
+              <span class="field-error">{{ getError('amountFunded') }}</span>
+            }
+          </div>
+        }
+      }
+
+      @if (type === 'volunteer') {
+        <div class="form-group">
+          <label for="hoursRequired">Hours Required</label>
+          <input
+            type="number"
+            id="hoursRequired"
+            [(ngModel)]="hoursRequired"
+            name="hoursRequired"
+            min="0"
+            required
+            [class.invalid]="hasError('hoursRequired')"
+            (ngModelChange)="onFieldInput('hoursRequired')"
+          />
+          @if (hasError('hoursRequired')) {
+            <span class="field-error">{{ getError('hoursRequired') }}</span>
+          }
+        </div>
+        @if (isEditMode) {
+          <div class="form-group">
+            <label for="hoursPledged">Hours Pledged</label>
+            <input
+              type="number"
+              id="hoursPledged"
+              [(ngModel)]="hoursPledged"
+              name="hoursPledged"
+              min="0"
+              required
+              [class.invalid]="hasError('hoursPledged')"
+              (ngModelChange)="onFieldInput('hoursPledged')"
+            />
+            @if (hasError('hoursPledged')) {
+              <span class="field-error">{{ getError('hoursPledged') }}</span>
+            }
+          </div>
+        }
+      }
+
+      @if (type === 'physical') {
+        <div class="form-group">
+          <label for="quantityRequired">Quantity Required</label>
+          <input
+            type="number"
+            id="quantityRequired"
+            [(ngModel)]="quantityRequired"
+            name="quantityRequired"
+            min="0"
+            required
+            [class.invalid]="hasError('quantityRequired')"
+            (ngModelChange)="onFieldInput('quantityRequired')"
+          />
+          @if (hasError('quantityRequired')) {
+            <span class="field-error">{{ getError('quantityRequired') }}</span>
+          }
+        </div>
+        @if (isEditMode) {
+          <div class="form-group">
+            <label for="quantityProvided">Quantity Provided</label>
+            <input
+              type="number"
+              id="quantityProvided"
+              [(ngModel)]="quantityProvided"
+              name="quantityProvided"
+              min="0"
+              required
+              [class.invalid]="hasError('quantityProvided')"
+              (ngModelChange)="onFieldInput('quantityProvided')"
+            />
+            @if (hasError('quantityProvided')) {
+              <span class="field-error">{{ getError('quantityProvided') }}</span>
+            }
+          </div>
+        }
+        <div class="form-group">
+          <label for="unitPrice">Unit Price ($)</label>
+          <input
+            type="number"
+            id="unitPrice"
+            [(ngModel)]="unitPrice"
+            name="unitPrice"
+            min="0"
+            step="0.01"
+            required
+            [class.invalid]="hasError('unitPrice')"
+            (ngModelChange)="onFieldInput('unitPrice')"
+          />
+          @if (hasError('unitPrice')) {
+            <span class="field-error">{{ getError('unitPrice') }}</span>
+          }
+        </div>
+      }
+
+      @if (hasError('submit')) {
+        <p class="error-message">{{ getError('submit') }}</p>
+      }
+
+      <div class="modal-actions">
+        <button type="button" (click)="close()">Cancel</button>
+        <button type="submit">{{ isEditMode ? 'Update' : 'Create' }}</button>
+      </div>
+    </form>
+  </div>
+</dialog>
