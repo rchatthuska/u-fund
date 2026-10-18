@@ -1,6 +1,6 @@
 <div class="need-card">
   <div>
-    <p class="need-name">{{ need().name }}</p>
+    <p class="need-name clickable" (click)="onNameClick()">{{ need().name }}</p>
     <hr />
     <p>{{ need().description }}</p>
   </div>
@@ -38,6 +38,7 @@
           </svg>
         </button>
       }
+      <app-need-details #detailsModal></app-need-details>
     </div>
   }
 </div>
