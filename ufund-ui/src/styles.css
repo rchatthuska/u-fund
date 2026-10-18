@@ -47,3 +47,11 @@ button:hover {
 button:active {
   background-color: rgb(54, 101, 107, 0.3);
 }
+
+input[type='search'] {
+  all: unset;
+  padding: 0.5rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 0.2rem solid var(--theme-teal);
+  border-radius: 0.2rem;
+}
