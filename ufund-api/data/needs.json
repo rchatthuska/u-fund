@@ -1,1 +1,52 @@
-[{"type":"physical","id":0,"name":"Blankets","description":"Warm blankets for winter distribution","quantityRequired":20,"quantityProvided":0,"unitPrice":15.0},{"type":"physical","id":2,"name":"Blankets","description":"Warm blankets for winter distribution. Warm blankets for winter distribution. Warm blankets for winter distribution. Warm blankets for winter distribution","quantityRequired":40,"quantityProvided":0,"unitPrice":4000.0},{"type":"physical","id":4,"name":"Blankets","description":"Warm blankets for winter distribution","quantityRequired":20,"quantityProvided":0,"unitPrice":15.0},{"type":"physical","id":5,"name":"Blankets","description":"Warm blankets for winter distribution","quantityRequired":20,"quantityProvided":0,"unitPrice":15.0},{"type":"physical","id":6,"name":"Blankets","description":"Warm blankets for winter distribution","quantityRequired":20,"quantityProvided":0,"unitPrice":15.0},{"type":"physical","id":7,"name":"Blankets","description":"Warm blankets for winter distribution","quantityRequired":20,"quantityProvided":0,"unitPrice":15.0},{"type":"physical","id":8,"name":"Blankets","description":"Warm blankets for winter distribution","quantityRequired":20,"quantityProvided":0,"unitPrice":15.0},{"type":"physical","id":10,"name":"Blankets","description":"Warm blankets for winter distribution","quantityRequired":20,"quantityProvided":0,"unitPrice":15.0},{"type":"physical","id":11,"name":"Blankets","description":"Warm blankets for winter distribution","quantityRequired":20,"quantityProvided":0,"unitPrice":15.0},{"type":"physical","id":12,"name":"Blankets","description":"Warm blankets for winter distribution","quantityRequired":20,"quantityProvided":0,"unitPrice":15.0},{"type":"physical","id":13,"name":"Blankets","description":"Warm blankets for winter distribution","quantityRequired":20,"quantityProvided":0,"unitPrice":15.0},{"type":"monetary","id":14,"name":"test need creation","description":"testing some things","targetAmount":2.0,"amountFunded":0.0}]
+[
+  {
+    "type": "physical",
+    "id": 15,
+    "name": "Trash Grabbers",
+    "description": "Aluminum trash grabbers for safely picking up debris along the lakeshore.",
+    "quantityRequired": 30,
+    "quantityProvided": 0,
+    "unitPrice": 11.99
+  },
+  {
+    "type": "physical",
+    "id": 16,
+    "name": "Work Gloves",
+    "description": "Durable waterproof gloves for volunteers handling sharp or wet debris.",
+    "quantityRequired": 50,
+    "quantityProvided": 0,
+    "unitPrice": 4.50
+  },
+  {
+    "type": "monetary",
+    "id": 17,
+    "name": "Water Quality Test Kits",
+    "description": "Funding for chemical and biological water testing kits to monitor lake health.",
+    "targetAmount": 600.00,
+    "amountFunded": 0.00
+  },
+  {
+    "type": "monetary",
+    "id": 18,
+    "name": "Shoreline Restoration Materials",
+    "description": "Support for erosion-control mesh, native plants, and soil to restore damaged shoreline.",
+    "targetAmount": 1200.00,
+    "amountFunded": 0.00
+  },
+  {
+    "type": "volunteer",
+    "id": 19,
+    "name": "Shoreline Cleanup Crew",
+    "description": "Volunteers needed to collect trash, sort recyclables, and remove driftwood.",
+    "hoursRequired": 40,
+    "hoursPledged": 0
+  },
+  {
+    "type": "volunteer",
+    "id": 20,
+    "name": "Data Logging Assistant",
+    "description": "Volunteers to record water sample results, wildlife sightings, and pollution sources.",
+    "hoursRequired": 20,
+    "hoursPledged": 0
+  }
+]
