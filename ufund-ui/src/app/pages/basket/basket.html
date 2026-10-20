@@ -1,5 +1,7 @@
 <section class="action-section">
   <input type="search" placeholder="Need name..." id="search-box" (input)="onInput($event)" />
+  <br>
+  <button (click)="checkout()">Checkout</button>
 </section>
 <section class="need-list">
   @for (need of needs(); track need.id) {
