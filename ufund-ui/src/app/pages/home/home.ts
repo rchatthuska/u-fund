@@ -2,6 +2,7 @@ import { NeedManagementModal } from '../../components/need-management-modal/need
 import { Component, inject, signal, ViewChild, WritableSignal } from '@angular/core';
 import { NeedCard } from '../../components/need-card/need-card';
 import { NeedService } from '../../services/need.service';
+import { BasketService } from '../../services/basket.service';
 import { AuthService } from '../../services/auth.service';
 import { AppService } from '../../services/app.service';
 import { distinctUntilChanged, Subject } from 'rxjs';
@@ -24,6 +25,7 @@ export class Home {
   }
 
   private needService: NeedService = inject(NeedService);
+  private basketService: BasketService = inject(BasketService);
   protected needs: WritableSignal<Need[]> = signal<Need[]>([]);
   private searchText = new Subject<string>();
 
@@ -49,6 +51,10 @@ export class Home {
 
   deleteNeed(need: Need): void {
     this.needService.deleteNeed(need.id).subscribe(() => this.getNeeds());
+  }
+
+  addNeed(need: Need): void {
+    this.basketService.addNeed(need).subscribe(() => this.getNeeds());
   }
 
   search(query: string): void {
