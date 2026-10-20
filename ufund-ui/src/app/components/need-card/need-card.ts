@@ -17,6 +17,7 @@ export class NeedCard {
   @ViewChild('detailsModal') detailsModal!: NeedDetails;
   @ViewChild('editModal') editModal!: NeedManagementModal;
   @Output() needUpdated = new EventEmitter<void>();
+  @Output() needAdded = new EventEmitter<void>();
   @Input() deletable: boolean | undefined;
 
   need = input.required<Need>();
@@ -27,6 +28,10 @@ export class NeedCard {
     this.deleteModal.open(`Are you sure you want to delete "${this.need().name}"?`, () => {
       this.needDeleted.emit();
     });
+  }
+
+  onAddClick(): void {
+    this.needAdded.emit();
   }
 
   onNameClick(): void {

@@ -51,6 +51,10 @@ export class Home {
     this.needService.deleteNeed(need.id).subscribe(() => this.getNeeds());
   }
 
+  addNeed(need: Need): void {
+    this.basketService.addNeed(need.id);
+  }
+
   search(query: string): void {
     query = query.trim();
     this.needService.searchNeeds(query).subscribe((needs) => this.needs.set(needs));
