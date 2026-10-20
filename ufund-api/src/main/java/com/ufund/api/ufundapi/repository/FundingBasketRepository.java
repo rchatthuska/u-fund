@@ -10,5 +10,5 @@ public interface FundingBasketRepository {
 
     void add(long helperId, long needId);
 
-    void remove(long helperId, long needId);
+    boolean remove(long helperId, long needId);
 }
