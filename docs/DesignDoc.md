@@ -56,6 +56,8 @@ This section describes the features of the application.
 
 This section describes the application domain.
 
+Funding Basket: Represents a helper’s temporary collection of Needs they intend to fund. Each helper has a basket modeled as a list of Need IDs. The Funding Basket interacts with the Need domain entity but does not modify Need objects directly.
+
 ![Domain Model](domain-model-placeholder.png)
 
 > _**[Sprint 2 & 4]** Provide a high-level overview of the domain for this application. You
@@ -159,6 +161,11 @@ The Business layer contains the application's core logic, sitting between the AP
 - `update(Long id, Need)`: Updates an existing Need (returns empty Optional if not found)
 - `delete(Long id)`: Deletes a Need (returns false if not found or on error)
 
+**FundingBasketService**: A Spring @Service responsible for all Funding Basket business logic:
+
+- `searchBasket(long helperId, String text)`: Retrieves Need objects for all IDs in the helper’s basket and filters them by name.
+- `removeNeed(long helperId, long needId)`: Removes a need from the basket and returns whether the removal succeeded.
+
 ![Business Layer class diagram](business-layer.png)
 
 #### Persistence Layer
@@ -177,6 +184,16 @@ The Persistence layer provides data access abstraction, isolating the business l
 
 **NeedFileRepository**: A Spring `@Repository` that implements `NeedRepository` using JSON file-based persistence.
 
+**FundingBasketRepository**: Defines persistence operations for Funding Basket storage:
+
+- `getBasket(long helperId)`: Returns the list of Need IDs in the helper’s basket.
+
+- `contains(long helperId, long needId)`: Checks if a need is in the basket.
+
+- `add(long helperId, long needId)`: Adds a need to the basket.
+
+- `remove(long helperId, long needId)`: Removes a need and returns whether removal succeeded.
+
 ![Persistence Layer class diagram](persistence-layer.png)
 
 ### Data Tier
@@ -186,6 +203,8 @@ The Data tier is responsible for storing and retrieving the application's persis
 All Need data is stored as a JSON array in a single file. Each Need object includes a `"type"` field (`"monetary"`, `"physical"`, or `"volunteer"`) to support deserialization of the abstract `Need` class.
 
 At startup, the entire file is loaded into memory as a `Map<Long, Need>` for fast lookups. On every mutation (create, update, delete), the full dataset is serialized back to the file.
+
+Funding Basket data is stored in a JSON file mapping helper IDs to lists of Need IDs. The repository loads this map into memory at startup and writes back to disk on every add/remove operation.
 
 ## OO Design Principles
 
