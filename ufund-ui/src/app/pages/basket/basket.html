@@ -1,1 +1,11 @@
-<p>basket works!</p>
+<section class="action-section">
+  <input type="search" placeholder="Need name..." id="search-box" (input)="onInput($event)" />
+</section>
+<section class="need-list">
+  @for (need of needs(); track need.id) {
+    <app-need-card [need]="need" (needDeleted)="deleteNeed(need)" (needUpdated)="getNeeds()" />
+  }
+  @if (needs().length == 0) {
+    <p>No Needs Available to Fund in Basket</p>
+  }
+</section>
