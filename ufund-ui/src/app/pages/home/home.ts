@@ -21,7 +21,7 @@ export class Home {
     private app: AppService,
     public authService: AuthService,
   ) {
-    this.app.setHeader('Cleaning the Lake of America');
+    this.app.setHeader('Cleaning the "Lake of America"');
   }
 
   private needService: NeedService = inject(NeedService);
