@@ -6,7 +6,13 @@
 </section>
 <section class="need-list">
   @for (need of needs(); track need.id) {
-    <app-need-card [need]="need" (needDeleted)="deleteNeed(need)" (needUpdated)="getNeeds()" />
+    <app-need-card
+      [need]="need"
+      message="Add to Basket"
+      (needAdded)="addNeed(need)"
+      (needDeleted)="deleteNeed(need)"
+      (needUpdated)="getNeeds()"
+    />
   }
   @if (needs().length == 0) {
     <p>No Needs Available to Fund</p>

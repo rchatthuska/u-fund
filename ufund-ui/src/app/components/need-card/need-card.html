@@ -22,8 +22,10 @@
           </svg>
         </button>
       }
-      <button class="main-action-btn">Add to Basket</button>
-      @if (authService.isManager()) {
+      @if (!deletable) {
+        <button (click)="onAddClick()" class="main-action-btn">{{ message }}</button>
+      }
+      @if (authService.isManager() || deletable) {
         <button (click)="onDeleteClick()">
           <svg
             xmlns="http://www.w3.org/2000/svg"
