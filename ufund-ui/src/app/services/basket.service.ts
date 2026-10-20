@@ -35,4 +35,3 @@ export class BasketService {
     return this.http.post<void>(`http://localhost:8080/basket/checkout`, this.httpOptions);
   }
 }
-
