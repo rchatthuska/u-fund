@@ -69,5 +69,9 @@ public interface NeedRepository {
      * @param id The id of the {@link Need need}
      */
     void delete(long id);
+ 
+    
+
+
 
 }

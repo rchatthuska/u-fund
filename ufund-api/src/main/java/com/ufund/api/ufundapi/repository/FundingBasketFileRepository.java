@@ -47,12 +47,20 @@ public class FundingBasketFileRepository implements FundingBasketRepository {
             throw new RuntimeException("Failed to save basket file", e);
         }
     }
-
-    // Get basket for helper
+    
+    /**
+     * Gets a copy of the needs in a helper's basket.
+     *
+     * @param helperId ID of the helper
+     * @return list of need IDs in the basket
+     */
     @Override
-    public List<Long> getBasket(long helperId) {
-        return baskets.getOrDefault(helperId, new ArrayList<>());
+    public synchronized List<Long> getBasket(long helperId) {
+        // Return a copy so the original basket is not changed
+        return new ArrayList<>(
+                baskets.getOrDefault(helperId, List.of()));
     }
+
 
     // Check if basket contains need
     @Override
@@ -76,4 +84,31 @@ public class FundingBasketFileRepository implements FundingBasketRepository {
             save();
         }
     }
+    /**
+     * Clears a helper's basket after checkout.
+     *
+     * @param helperId ID of the helper
+     */
+    @Override
+    public synchronized void clear(long helperId) {
+        // Get the helper's current basket
+        List<Long> previous = baskets.get(helperId);
+
+        // Nothing needs to be cleared if the basket is empty
+        if (previous == null || previous.isEmpty()) {
+            return;
+        }
+
+        // Remove the basket and save the change
+        baskets.remove(helperId);
+
+        try {
+            save();
+        } catch (RuntimeException e) {
+            // Restore the basket if saving fails
+            baskets.put(helperId, previous);
+            throw e;
+        }
+    }
+
 }
