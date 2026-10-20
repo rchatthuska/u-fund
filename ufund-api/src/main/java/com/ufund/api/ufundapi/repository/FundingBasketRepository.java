@@ -40,8 +40,9 @@ public interface FundingBasketRepository {
      *
      * @param helperId ID of the helper
      * @param needId ID of the need being removed
+     * @return true if the need was removed, false otherwise
      */
-    void remove(long helperId, long needId);
+    boolean remove(long helperId, long needId);
 
     /**
      * Removes all needs from a helper's basket.

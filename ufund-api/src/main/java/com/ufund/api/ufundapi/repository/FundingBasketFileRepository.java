@@ -77,12 +77,20 @@ public class FundingBasketFileRepository implements FundingBasketRepository {
 
     // Remove need from basket
     @Override
-    public void remove(long helperId, long needId) {
+    public boolean remove(long helperId, long needId) {
         List<Long> basket = baskets.get(helperId);
-        if (basket != null) {
-            basket.remove(needId);
+
+        if (basket == null) {
+            return false;
+        }
+
+        boolean removed = basket.remove(needId);
+
+        if (removed) {
             save();
         }
+
+        return removed;
     }
     /**
      * Clears a helper's basket after checkout.

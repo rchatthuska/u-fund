@@ -70,6 +70,12 @@ public interface NeedRepository {
      */
     void delete(long id);
  
+     /**
+     * Updates multiple needs together.
+     *
+     * @param updatedNeeds List of needs to update
+     */
+    void updateAllAtomically(List<Need> updatedNeeds);
     
 
 
