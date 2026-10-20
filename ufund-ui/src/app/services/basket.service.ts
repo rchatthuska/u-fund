@@ -27,7 +27,7 @@ export class BasketService {
     return this.http.put<Need>(`http://localhost:8080/basket/${need.id}`, need, this.httpOptions);
   }
 
-  createNeed(need: Need): Observable<Need> {
+  addNeed(need: Need): Observable<Need> {
     return this.http.post<Need>(`http://localhost:8080/basket`, need, this.httpOptions);
   }
 
