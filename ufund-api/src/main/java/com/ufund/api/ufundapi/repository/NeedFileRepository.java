@@ -10,6 +10,18 @@ import com.ufund.api.ufundapi.entity.Need;
 import org.springframework.stereotype.Repository;
 import tools.jackson.databind.ObjectMapper;
 
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.Set;
+import java.util.HashSet;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
+
+
 /**
  * Implements the functionality for JSON file-based persistence for Needs
  * <p>
@@ -179,5 +191,93 @@ public class NeedFileRepository implements NeedRepository {
         needs.remove(id);
         save();
     }
+
+    /**
+     * Updates multiple needs and saves the changes to the cupboard.
+     *
+     * @param updatedNeeds list of needs being updated
+     */
+    @Override
+    public synchronized void updateAllAtomically(List<Need> updatedNeeds) {
+        // Keep a copy of the original needs in case saving fails
+        Map<Long, Need> original = new HashMap<>(needs);
+        Map<Long, Need> proposed = new HashMap<>(needs);
+        Set<Long> seen = new HashSet<>();
+
+        // Check all updated needs before saving anything
+        for (Need updated : updatedNeeds) {
+            if (updated == null) {
+                throw new IllegalArgumentException("Invalid need");
+            }
+
+            long id = updated.getId();
+
+            // Make sure the same need is not updated twice
+            if (!seen.add(id)) {
+                throw new IllegalArgumentException("Duplicate need: " + id);
+            }
+
+            Need existing = proposed.get(id);
+
+            // Make sure the need exists
+            if (existing == null) {
+                throw new IllegalArgumentException("Need not found: " + id);
+            }
+
+            // Make sure the need type matches
+            if (!existing.getClass().equals(updated.getClass())) {
+                throw new IllegalArgumentException("Incorrect need type: " + id);
+            }
+
+            // Do not update needs that are already fulfilled
+            if (existing.isFulfilled()) {
+                throw new IllegalArgumentException("Already fulfilled: " + id);
+            }
+
+            proposed.put(id, updated);
+        }
+
+        Path temporary = null;
+
+        try {
+            // Create a temporary file for the updated needs
+            Path parent = path.toAbsolutePath().getParent();
+            temporary = Files.createTempFile(parent, "needs-", ".json");
+
+            // Save the updated needs to the temporary file
+            objectMapper.writerFor(List.class)
+                    .writeValue(temporary, new ArrayList<>(proposed.values()));
+
+            // Replace the original file with the updated file
+            try {
+                Files.move(temporary, path,
+                        StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(temporary, path,
+                        StandardCopyOption.REPLACE_EXISTING);
+            }
+
+            // Update the needs stored in memory
+            needs.clear();
+            needs.putAll(proposed);
+
+        } catch (Exception e) {
+            // Restore the original needs if saving fails
+            needs.clear();
+            needs.putAll(original);
+            throw new RuntimeException("Failed to update checkout needs", e);
+
+        } finally {
+            // Delete the temporary file if it still exists
+            if (temporary != null) {
+                try {
+                    Files.deleteIfExists(temporary);
+                } catch (Exception ignored) {
+                }
+            }
+        }
+    }
+
 
 }

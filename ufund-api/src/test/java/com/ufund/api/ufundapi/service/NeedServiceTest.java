@@ -380,5 +380,62 @@ public void create_concurrency_success(@TempDir Path tempDir) throws Exception {
         fail(e);
     }
 }
+
+    // Tests that a fulfilled need can be identified - Ethan Wilson
+    @Test
+    void checkout_fulfilledNeedIsDetected() {
+        // Setup
+        PhysicalNeed need = new PhysicalNeed(
+                1L, "Blankets", "Warm blankets", 20, 20, 15.0);
+
+        when(needRepository.findById(1L))
+                .thenReturn(Optional.of(need));
+
+        // Invoke
+        Optional<Need> result = needService.get(1L);
+
+        // Analyze
+        assertTrue(result.isPresent());
+        assertTrue(result.get().isFulfilled());
+
+        verify(needRepository).findById(1L);
+    }
+
+    // Tests that a need can still receive funding
+    @Test
+    void checkout_unfulfilledNeedIsDetected() {
+        // Setup
+        PhysicalNeed need = new PhysicalNeed(
+                1L, "Blankets", "Warm blankets", 20, 5, 15.0);
+
+        when(needRepository.findById(1L))
+                .thenReturn(Optional.of(need));
+
+        // Invoke
+        Optional<Need> result = needService.get(1L);
+
+        // Analyze
+        assertTrue(result.isPresent());
+        assertFalse(result.get().isFulfilled());
+
+        verify(needRepository).findById(1L);
+    }
+
+    // Tests that a removed need cannot be found
+    @Test
+    void checkout_removedNeedReturnsEmpty() {
+        // Setup
+        when(needRepository.findById(99L))
+                .thenReturn(Optional.empty());
+
+        // Invoke
+        Optional<Need> result = needService.get(99L);
+
+        // Analyze
+        assertTrue(result.isEmpty());
+
+        verify(needRepository).findById(99L);
+    }
+
     
 }

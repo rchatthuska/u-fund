@@ -69,5 +69,15 @@ public interface NeedRepository {
      * @param id The id of the {@link Need need}
      */
     void delete(long id);
+ 
+     /**
+     * Updates multiple needs together.
+     *
+     * @param updatedNeeds List of needs to update
+     */
+    void updateAllAtomically(List<Need> updatedNeeds);
+    
+
+
 
 }

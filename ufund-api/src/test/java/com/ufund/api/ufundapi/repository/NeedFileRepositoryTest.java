@@ -261,4 +261,74 @@ public class NeedFileRepositoryTest {
         assertTrue(restarted.findById(0).isEmpty());
         assertEquals(1, restarted.findAll().size());
     }
+    
+    // Tests that funding a physical need is saved correctly
+    @Test
+    public void checkout_physicalNeedFundingSurvivesRestart() {
+        // Setup
+        NeedFileRepository repository = newRepository();
+
+        PhysicalNeed funded = new PhysicalNeed(
+                0L, "Blankets", "Warm blankets", 20, 20, 15.0);
+
+        // Invoke
+        repository.update(0L, funded);
+        NeedFileRepository restarted = newRepository();
+
+        // Analyze
+        PhysicalNeed result =
+                (PhysicalNeed) restarted.findById(0L).orElseThrow();
+
+        assertEquals(20, result.getQuantityProvided());
+        assertTrue(result.isFulfilled());
+    }
+
+    // Tests that partial funding is saved without marking the need fulfilled
+    @Test
+    public void checkout_partialFundingSurvivesRestart() {
+        // Setup
+        NeedFileRepository repository = newRepository();
+
+        PhysicalNeed funded = new PhysicalNeed(
+                0L, "Blankets", "Warm blankets", 20, 10, 15.0);
+
+        // Invoke
+        repository.update(0L, funded);
+        NeedFileRepository restarted = newRepository();
+
+        // Analyze
+        PhysicalNeed result =
+                (PhysicalNeed) restarted.findById(0L).orElseThrow();
+
+        assertEquals(10, result.getQuantityProvided());
+        assertFalse(result.isFulfilled());
+    }
+
+    // Tests that monetary funding is saved correctly - Ethan Wilson
+    @Test
+    public void checkout_monetaryNeedFundingSurvivesRestart() {
+        // Setup
+        NeedFileRepository repository = newRepository();
+
+        MonetaryNeed monetary = new MonetaryNeed(
+                null, "Heating Fund", "Winter heating", 500.0, 0.0);
+
+        Need created = repository.create(monetary);
+
+        MonetaryNeed funded = new MonetaryNeed(
+                created.getId(), "Heating Fund",
+                "Winter heating", 500.0, 500.0);
+
+        // Invoke
+        repository.update(created.getId(), funded);
+        NeedFileRepository restarted = newRepository();
+
+        // Analyze
+        MonetaryNeed result = (MonetaryNeed) restarted
+                .findById(created.getId()).orElseThrow();
+
+        assertEquals(500.0, result.getAmountFunded());
+        assertTrue(result.isFulfilled());
+    }
+
 }
