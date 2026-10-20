@@ -18,7 +18,7 @@ export class Basket {
     private app: AppService,
     public authService: AuthService,
   ) {
-    this.app.setHeader('Cleaning the Lake of America');
+    this.app.setHeader('Funding Basket');
   }
 
   private basketService: BasketService = inject(BasketService);

@@ -3,7 +3,7 @@
 </section>
 <section class="need-list">
   @for (need of needs(); track need.id) {
-    <app-need-card [need]="need" (needDeleted)="deleteNeed(need)" (needUpdated)="getNeeds()" />
+    <app-need-card [need]="need" (needDeleted)="deleteNeed(need)" (needUpdated)="getNeeds()" [deletable]="true" />
   }
   @if (needs().length == 0) {
     <p>No Needs Available to Fund in Basket</p>

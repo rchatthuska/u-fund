@@ -1,5 +1,5 @@
 import { NeedManagementModal } from '../need-management-modal/need-management-modal';
-import { Component, EventEmitter, input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, input, Input, Output, ViewChild } from '@angular/core';
 import { ConfirmModal } from '../confirm-modal/confirm-modal';
 import { NeedDetails } from '../need-details/need-details';
 import { AuthService } from '../../services/auth.service';
@@ -17,6 +17,7 @@ export class NeedCard {
   @ViewChild('detailsModal') detailsModal!: NeedDetails;
   @ViewChild('editModal') editModal!: NeedManagementModal;
   @Output() needUpdated = new EventEmitter<void>();
+  @Input() deletable: boolean | undefined;
 
   need = input.required<Need>();
 
