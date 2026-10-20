@@ -54,7 +54,7 @@ export class Home {
   }
 
   addNeed(need: Need): void {
-    this.basketService.addNeed(need.id);
+    this.basketService.addNeed(need);
   }
 
   search(query: string): void {

@@ -23,7 +23,7 @@
         </button>
       }
       @if (!deletable) {
-        <button class="main-action-btn">Add to Basket</button>
+        <button (click)="onAddClick()" class="main-action-btn">{{ message }}</button>
       }
       @if (authService.isManager() || deletable) {
         <button (click)="onDeleteClick()">

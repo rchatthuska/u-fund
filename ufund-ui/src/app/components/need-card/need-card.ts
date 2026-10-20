@@ -19,6 +19,7 @@ export class NeedCard {
   @Output() needUpdated = new EventEmitter<void>();
   @Output() needAdded = new EventEmitter<void>();
   @Input() deletable: boolean | undefined;
+  @Input() message: string | undefined;
 
   need = input.required<Need>();
 
