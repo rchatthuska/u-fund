@@ -1,6 +1,7 @@
 package com.ufund.api.ufundapi.service;
 
 import com.ufund.api.ufundapi.entity.Need;
+import com.ufund.api.ufundapi.entity.PhysicalNeed;
 import com.ufund.api.ufundapi.repository.FundingBasketRepository;
 import com.ufund.api.ufundapi.repository.NeedRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
 /**
@@ -122,5 +124,67 @@ public class FundingBasketServiceTest {
         // Analyze
         assertFalse(result);
         verify(fundingBasketRepository).remove(1, 999L);
+    }
+
+    // By: Adnan Heganovic
+    @Test 
+    public void addNeed_ValidNeed_success(){
+        Need need = new PhysicalNeed(1L, "Blankets", "Warm Blankets", 10, 0, 12.5);
+
+        when(needRepository.findById(1L)).thenReturn(Optional.of(need));
+        when(fundingBasketRepository.contains(1L, 1L)).thenReturn(false);
+
+        Optional<Need> result = fundingBasketService.addNeed(1L, 1L);
+
+        assertTrue(result.isPresent());
+        assertEquals(need, result.get());
+        verify(fundingBasketRepository).add(1L, 1L);
+    }
+
+    // By: Adnan Heganovic
+    @Test 
+    public void addNeed_NeedNotFound_empty(){
+        when(needRepository.findById(99L)).thenReturn(Optional.empty());
+
+        Optional<Need> result = fundingBasketService.addNeed(1L, 99L);
+
+        assertTrue(result.isEmpty());
+        verify(fundingBasketRepository, never()).add(anyLong(), anyLong());
+    }
+
+    // By: Adnan Heganovic
+    @Test 
+    public void addNeed_AlreadyInBasket_throwsException(){
+        Need need = new PhysicalNeed(1L, "Blankets", "Warm Blankets", 10, 0, 12.5);
+
+        when(needRepository.findById(1L)).thenReturn(Optional.of(need));
+        when(fundingBasketRepository.contains(1L, 1L)).thenReturn(true);
+
+        assertThrows(IllegalStateException.class, () -> fundingBasketService.addNeed(1L, 1L));
+        verify(fundingBasketRepository, never()).add(anyLong(), anyLong());
+    }
+
+    // By: Adnan Heganovic
+    @Test 
+    public void addNeed_FulfilledNeed_throwsException(){
+        Need need = new PhysicalNeed(1L, "Blankets", "Warm Blankets", 10, 10, 12.5);
+
+        when(needRepository.findById(1L)).thenReturn(Optional.of(need));
+        when(fundingBasketRepository.contains(1L, 1L)).thenReturn(false);
+
+        assertThrows(IllegalArgumentException.class, () -> fundingBasketService.addNeed(1L, 1L));
+        verify(fundingBasketRepository, never()).add(anyLong(), anyLong());
+    }
+
+    // By: Adnan Heganovic
+    @Test 
+    public void addNeed_RepositoryFails_throwsException(){
+        Need need = new PhysicalNeed(1L, "Blankets", "Warm Blankets", 10, 0, 12.5);
+
+        when(needRepository.findById(1L)).thenReturn(Optional.of(need));
+        when(fundingBasketRepository.contains(1L, 1L)).thenReturn(false);
+        doThrow(new RuntimeException()).when(fundingBasketRepository).add(1L, 1L);
+
+        assertThrows(RuntimeException.class, () -> fundingBasketService.addNeed(1L, 1L));
     }
 }
