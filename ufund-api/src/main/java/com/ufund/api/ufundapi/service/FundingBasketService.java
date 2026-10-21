@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.Optional;
 
 /**
  * Contains business logic for the Funding Basket.
@@ -88,6 +89,32 @@ public class FundingBasketService {
             }
 
             return removed;
+        }
+    }
+
+    public Optional<Need> addNeed(long helperId, long needId){
+        synchronized (lock) {
+            Optional<Need> foundNeed = needRepository.findById(needId);
+            if (foundNeed.isEmpty()){
+                logger.warn("Need not found: {}", needId);
+                return Optional.empty();
+            }
+
+            if (fundingBasketRepository.contains(helperId, needId)){
+                logger.warn("Need {} already in helper {}'s basket", 
+                needId, helperId);
+                throw new IllegalStateException("Need already in basket");
+            }
+
+            if (foundNeed.get().isFulfilled()){
+                throw new IllegalArgumentException("Need is not available to fund");
+            }
+
+            fundingBasketRepository.add(helperId, needId);
+            logger.info("Need {} added to helper {}'s basket", needId, 
+            helperId);
+            return foundNeed;
+
         }
     }
 }
