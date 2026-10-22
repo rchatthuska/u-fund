@@ -62,8 +62,8 @@ export class AuthService {
           this._role.set(role);
           this._username.set(username);
         }),
+        // Errors are passed on so the login modal can show the backend's message
         map(() => true),
-        catchError(() => of(false)),
       );
   }
 

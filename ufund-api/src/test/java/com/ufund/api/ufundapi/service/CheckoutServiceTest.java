@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -62,6 +63,7 @@ class CheckoutServiceTest {
                 1L, "Blankets", "Warm", 20, 5, 15.0);
 
         when(baskets.getBasket("alice")).thenReturn(List.of(1L));
+        when(baskets.getAmounts("alice")).thenReturn(Map.of(1L, 15.0));
         when(needs.findById(1L)).thenReturn(Optional.of(need));
 
         CheckoutService.Result result = checkout.checkout("alice");
@@ -92,6 +94,7 @@ class CheckoutServiceTest {
                 2L, "Heating", "Bills", 500.0, 100.0);
 
         when(baskets.getBasket("alice")).thenReturn(List.of(2L));
+        when(baskets.getAmounts("alice")).thenReturn(Map.of(2L, 400.0));
         when(needs.findById(2L)).thenReturn(Optional.of(need));
 
         checkout.checkout("alice");
@@ -115,6 +118,7 @@ class CheckoutServiceTest {
                 3L, "Cleanup", "Park", 10, 2);
 
         when(baskets.getBasket("alice")).thenReturn(List.of(3L));
+        when(baskets.getAmounts("alice")).thenReturn(Map.of(3L, 8.0));
         when(needs.findById(3L)).thenReturn(Optional.of(need));
 
         checkout.checkout("alice");
@@ -171,6 +175,7 @@ class CheckoutServiceTest {
     @Test
     void checkout_duplicateNeedFails() {
         when(baskets.getBasket("alice")).thenReturn(List.of(1L, 1L));
+        when(baskets.getAmounts("alice")).thenReturn(Map.of(1L, 5.0));
 
         PhysicalNeed need = new PhysicalNeed(
                 1L, "Blankets", "Warm", 20, 0, 15.0);
@@ -194,6 +199,7 @@ class CheckoutServiceTest {
                 1L, "Blankets", "Warm", 20, 0, 15.0);
 
         when(baskets.getBasket("alice")).thenReturn(List.of(1L));
+        when(baskets.getAmounts("alice")).thenReturn(Map.of(1L, 5.0));
         when(needs.findById(1L)).thenReturn(Optional.of(need));
 
         // Simulate an error when saving the updated needs
@@ -204,6 +210,76 @@ class CheckoutServiceTest {
                 () -> checkout.checkout("alice"));
 
         // Basket should remain unchanged
+        verify(baskets, never()).clear(anyString());
+    }
+
+    /**
+     * Tests that checkout only gives the amount in the basket,
+     * leaving the rest of the need open for other helpers.
+     */
+    @Test
+    void checkout_partialAmount_needStillOpen() {
+        PhysicalNeed need = new PhysicalNeed(
+                1L, "Blankets", "Warm", 20, 5, 15.0);
+
+        when(baskets.getBasket("alice")).thenReturn(List.of(1L));
+        when(baskets.getAmounts("alice")).thenReturn(Map.of(1L, 4.0));
+        when(needs.findById(1L)).thenReturn(Optional.of(need));
+
+        checkout.checkout("alice");
+
+        // 5 provided + 4 from the basket = 9 of 20
+        verify(needs).updateAllAtomically(argThat(changes -> {
+            PhysicalNeed updated = (PhysicalNeed) changes.get(0);
+            return updated.getQuantityProvided() == 9 &&
+                    !updated.isFulfilled();
+        }));
+        verify(baskets).clear("alice");
+    }
+
+    /**
+     * Tests that checkout fails if someone else funded part of the need
+     * and the basket amount no longer fits.
+     */
+    @Test
+    void checkout_amountMoreThanLeftFails() {
+        // Only 3 left, but the basket has 10
+        PhysicalNeed need = new PhysicalNeed(
+                1L, "Blankets", "Warm", 20, 17, 15.0);
+
+        when(baskets.getBasket("alice")).thenReturn(List.of(1L));
+        when(baskets.getAmounts("alice")).thenReturn(Map.of(1L, 10.0));
+        when(needs.findById(1L)).thenReturn(Optional.of(need));
+
+        CheckoutService.UnfundableException e = assertThrows(
+                CheckoutService.UnfundableException.class,
+                () -> checkout.checkout("alice"));
+
+        assertEquals("Only 3 more needed for Blankets, but your basket has 10."
+                + " Update your basket and try again.", e.getMessage());
+        verify(needs, never()).updateAllAtomically(anyList());
+        verify(baskets, never()).clear(anyString());
+    }
+
+    /**
+     * Tests that one bad need stops the whole checkout.
+     */
+    @Test
+    void checkout_oneBadNeed_nothingFunded() {
+        PhysicalNeed ok = new PhysicalNeed(
+                1L, "Blankets", "Warm", 20, 0, 15.0);
+        MonetaryNeed full = new MonetaryNeed(
+                2L, "Heating", "Bills", 500.0, 500.0);
+
+        when(baskets.getBasket("alice")).thenReturn(List.of(1L, 2L));
+        when(baskets.getAmounts("alice")).thenReturn(Map.of(1L, 5.0, 2L, 50.0));
+        when(needs.findById(1L)).thenReturn(Optional.of(ok));
+        when(needs.findById(2L)).thenReturn(Optional.of(full));
+
+        assertThrows(CheckoutService.UnfundableException.class,
+                () -> checkout.checkout("alice"));
+
+        verify(needs, never()).updateAllAtomically(anyList());
         verify(baskets, never()).clear(anyString());
     }
 }

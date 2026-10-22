@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -39,7 +40,7 @@ public class AuthControllerTest {
         when(authService.login("rumesh")).thenReturn(Optional.of(expected));
 
         // Invoke
-        ResponseEntity<LoginResponse> response = authController.login(new LoginRequest("rumesh", "pw"));
+        ResponseEntity<?> response = authController.login(new LoginRequest("rumesh", "pw"));
 
         // Analyze
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -54,11 +55,11 @@ public class AuthControllerTest {
         when(authService.login("")).thenReturn(Optional.empty());
 
         // Invoke
-        ResponseEntity<LoginResponse> response = authController.login(new LoginRequest("", "pw"));
+        ResponseEntity<?> response = authController.login(new LoginRequest("", "pw"));
 
         // Analyze
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertNull(response.getBody());
+        assertEquals(Map.of("message", "Username is required"), response.getBody());
     }
 
     // By: Rumesh Gus
@@ -68,7 +69,7 @@ public class AuthControllerTest {
         when(authService.login("rumesh")).thenThrow(new RuntimeException("boom"));
 
         // Invoke
-        ResponseEntity<LoginResponse> response = authController.login(new LoginRequest("rumesh", "pw"));
+        ResponseEntity<?> response = authController.login(new LoginRequest("rumesh", "pw"));
 
         // Analyze
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());

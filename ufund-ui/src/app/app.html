@@ -22,6 +22,12 @@
   <router-outlet />
 </main>
 <app-login-modal #loginModal></app-login-modal>
+@if (messageService.text()) {
+  <div class="toast" [class.toast-error]="messageService.kind() === 'error'" role="status" aria-live="polite">
+    <span>{{ messageService.text() }}</span>
+    <button (click)="messageService.clear()" aria-label="Dismiss message">&times;</button>
+  </div>
+}
 <footer>
   <p>Cleaning the Lake of America</p>
   <p>

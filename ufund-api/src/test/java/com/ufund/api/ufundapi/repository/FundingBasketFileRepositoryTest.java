@@ -9,6 +9,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -35,7 +36,7 @@ public class FundingBasketFileRepositoryTest {
         // Write initial JSON basket data
         Files.writeString(basketFile, """
             {
-              "alice": [15, 16, 17]
+              "alice": {"15": 1, "16": 2, "17": 3}
             }
         """);
     }
@@ -81,7 +82,7 @@ public class FundingBasketFileRepositoryTest {
     public void add_newNeed_persistsToFile() {
         FundingBasketFileRepository repo = newRepository();
 
-        repo.add("alice", 20);
+        repo.add("alice", 20, 1);
 
         assertTrue(repo.contains("alice", 20));
 
@@ -131,7 +132,7 @@ public class FundingBasketFileRepositoryTest {
         FundingBasketFileRepository repo = newRepository();
 
         // Invoke
-        repo.add("bob", 20);
+        repo.add("bob", 20, 1);
         FundingBasketFileRepository restarted = newRepository();
 
         // Analyze
@@ -146,7 +147,7 @@ public class FundingBasketFileRepositoryTest {
         FundingBasketFileRepository repo = newRepository();
 
         // Invoke
-        repo.add("alice", 16);
+        repo.add("alice", 16, 1);
         FundingBasketFileRepository restarted = newRepository();
 
         // Analyze
@@ -158,7 +159,7 @@ public class FundingBasketFileRepositoryTest {
     public void clear_basketStaysEmptyAfterRestart() {
         // Setup
         FundingBasketFileRepository repo = newRepository();
-        repo.add("bob", 20);
+        repo.add("bob", 20, 1);
 
         // Invoke
         repo.clear("alice");
@@ -203,7 +204,7 @@ public class FundingBasketFileRepositoryTest {
         FundingBasketFileRepository repo = newRepository();
 
         // Invoke
-        repo.add("alice", 20);
+        repo.add("alice", 20, 1);
 
         // Analyze
         assertTrue(Files.exists(basketFile));
@@ -219,5 +220,49 @@ public class FundingBasketFileRepositoryTest {
         // Invoke & Analyze
         assertThrows(RuntimeException.class, this::newRepository);
         assertEquals("this is not json", Files.readString(basketFile));
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void getAmounts_loadedFromFileInOrder() {
+        // Invoke
+        Map<Long, Double> amounts = newRepository().getAmounts("alice");
+
+        // Analyze
+        assertEquals(List.of(15L, 16L, 17L), List.copyOf(amounts.keySet()));
+        assertEquals(2.0, amounts.get(16L));
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void add_existingNeed_replacesAmountAfterRestart() {
+        // Setup
+        FundingBasketFileRepository repo = newRepository();
+
+        // Invoke
+        repo.add("alice", 16, 7.5);
+        FundingBasketFileRepository restarted = newRepository();
+
+        // Analyze
+        assertEquals(7.5, restarted.getAmounts("alice").get(16L));
+        assertEquals(List.of(15L, 16L, 17L), restarted.getBasket("alice"));
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void getAmounts_unknownHelper_empty() {
+        assertTrue(newRepository().getAmounts("bob").isEmpty());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void load_oldListFormat_throwsAndFileUnchanged() throws Exception {
+        // Setup
+        Files.writeString(basketFile, "{\"alice\": [15, 16]}");
+
+        // Invoke & Analyze
+        IllegalStateException e = assertThrows(IllegalStateException.class, this::newRepository);
+        assertTrue(e.getMessage().contains("old basket format"));
+        assertEquals("{\"alice\": [15, 16]}", Files.readString(basketFile));
     }
 }

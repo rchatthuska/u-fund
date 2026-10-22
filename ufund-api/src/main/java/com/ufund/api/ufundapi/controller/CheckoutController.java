@@ -42,7 +42,7 @@ public class CheckoutController {
      *         500 if something else goes wrong
      */
     @PostMapping("/checkout")
-    public ResponseEntity<String> checkout(
+    public ResponseEntity<?> checkout(
             @RequestHeader(value = "Authorization", required = false)
             String authorization) {
 
@@ -52,13 +52,13 @@ public class CheckoutController {
 
         // Make sure the user is logged in
         if (username.isEmpty()) {
-            return ResponseEntity.status(401).body("Login required");
+            return ResponseEntity.status(401).body(ApiMessage.of("Login required"));
         }
 
         // Make sure the user has the helper role
         if (!AuthService.HELPER_ROLE.equals(
                 authService.getRole(username.get()))) {
-            return ResponseEntity.status(401).body("Helper login required");
+            return ResponseEntity.status(401).body(ApiMessage.of("Helper login required"));
         }
 
         try {
@@ -69,22 +69,22 @@ public class CheckoutController {
 
             // Return 200 if the basket was already empty
             if (result == CheckoutService.Result.EMPTY) {
-                return ResponseEntity.ok("Basket is empty");
+                return ResponseEntity.ok(ApiMessage.of("Basket is empty"));
             }
 
-            return ResponseEntity.ok("Checkout completed");
+            return ResponseEntity.ok(ApiMessage.of("Checkout completed"));
 
         } catch (CheckoutService.UnfundableException e) {
             // Return 400 if a need cannot be funded
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiMessage.of(e.getMessage()));
 
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(ApiMessage.of(e.getMessage()));
 
         } catch (Exception e) {
             // Return 500 if checkout fails unexpectedly
             return ResponseEntity.internalServerError()
-                    .body("Checkout failed");
+                    .body(ApiMessage.of("Checkout failed"));
         }
     }
 

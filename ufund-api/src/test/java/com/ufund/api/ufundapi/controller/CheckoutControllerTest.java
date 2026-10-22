@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -46,7 +47,7 @@ class CheckoutControllerTest {
         when(checkoutService.checkout("helper"))
                 .thenReturn(CheckoutService.Result.SUCCESS);
 
-        ResponseEntity<String> response =
+        ResponseEntity<?> response =
                 controller.checkout("Bearer abc");
 
         // Make sure checkout was called and returned 200
@@ -65,12 +66,12 @@ class CheckoutControllerTest {
         when(checkoutService.checkout("helper"))
                 .thenReturn(CheckoutService.Result.EMPTY);
 
-        ResponseEntity<String> response =
+        ResponseEntity<?> response =
                 controller.checkout("Bearer abc");
 
         // Check the response for an empty basket
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals("Basket is empty", response.getBody());
+        assertEquals(Map.of("message", "Basket is empty"), response.getBody());
     }
 
     /**
@@ -78,7 +79,7 @@ class CheckoutControllerTest {
      */
     @Test
     void checkout_missingLoginReturns401() {
-        ResponseEntity<String> response = controller.checkout(null);
+        ResponseEntity<?> response = controller.checkout(null);
 
         // Checkout should not run without a login
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
@@ -95,7 +96,7 @@ class CheckoutControllerTest {
                 .thenReturn(Optional.of("admin"));
         when(authService.getRole("admin")).thenReturn("manager");
 
-        ResponseEntity<String> response =
+        ResponseEntity<?> response =
                 controller.checkout("Bearer abc");
 
         // Manager should not be allowed to check out
@@ -117,12 +118,12 @@ class CheckoutControllerTest {
                 .thenThrow(new CheckoutService.UnfundableException(
                         "Need not found: 99"));
 
-        ResponseEntity<String> response =
+        ResponseEntity<?> response =
                 controller.checkout("Bearer abc");
 
         // Check that the response identifies the missing need
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertTrue(response.getBody().contains("99"));
+        assertTrue(response.getBody().toString().contains("99"));
     }
 
     /**
@@ -138,10 +139,28 @@ class CheckoutControllerTest {
         when(checkoutService.checkout("helper"))
                 .thenThrow(new RuntimeException("Save error"));
 
-        ResponseEntity<String> response =
+        ResponseEntity<?> response =
                 controller.checkout("Bearer abc");
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR,
                 response.getStatusCode());
+    }
+
+    /**
+     * Tests that a successful checkout sends its message as JSON.
+     */
+    // By: Rumesh Gus
+    @Test
+    void checkout_successReturnsJsonMessage() {
+        when(authService.getUsername("abc"))
+                .thenReturn(Optional.of("helper"));
+        when(authService.getRole("helper")).thenReturn("helper");
+        when(checkoutService.checkout("helper"))
+                .thenReturn(CheckoutService.Result.SUCCESS);
+
+        ResponseEntity<?> response =
+                controller.checkout("Bearer abc");
+
+        assertEquals(Map.of("message", "Checkout completed"), response.getBody());
     }
 }

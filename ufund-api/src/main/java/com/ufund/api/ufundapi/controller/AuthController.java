@@ -34,15 +34,15 @@ public class AuthController{
      *         500 if something else goes wrong
      */
     @PostMapping(value = "/login", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-    public ResponseEntity <LoginResponse> login (@RequestBody LoginRequest request){
+    public ResponseEntity<?> login (@RequestBody LoginRequest request){
         try{
             Optional <LoginResponse> response = authService.login(request.username());
             if (response.isEmpty()){
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiMessage.of("Username is required"));
             }
             return ResponseEntity.ok(response.get());
         }catch(Exception e){
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiMessage.of("Login failed"));
         }
     }
 }

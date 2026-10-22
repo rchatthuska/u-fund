@@ -245,7 +245,10 @@ public class NeedFileRepository implements NeedRepository {
             temporary = Files.createTempFile(parent, "needs-", ".json");
 
             // Save the updated needs to the temporary file
-            objectMapper.writerFor(List.class)
+            // Use List<Need> so the "type" of each need is saved too
+            var listType = objectMapper.getTypeFactory()
+                    .constructCollectionType(List.class, Need.class);
+            objectMapper.writerFor(listType)
                     .writeValue(temporary, new ArrayList<>(proposed.values()));
 
             // Replace the original file with the updated file

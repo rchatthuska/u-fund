@@ -1,7 +1,7 @@
 
 package com.ufund.api.ufundapi.service;
 
-import com.ufund.api.ufundapi.entity.*;
+import com.ufund.api.ufundapi.entity.Need;
 import com.ufund.api.ufundapi.repository.FundingBasketRepository;
 import com.ufund.api.ufundapi.repository.NeedRepository;
 import org.springframework.stereotype.Service;
@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -50,7 +51,9 @@ public class CheckoutService {
     }
 
     /**
-     * Checks out all needs in a helper's basket.
+     * Checks out all needs in a helper's basket, giving each need the
+     * amount the helper chose. If any need cannot take its amount
+     * (for example someone else funded it first), nothing is changed.
      *
      * @param username ID of the helper checking out
      * @return SUCCESS if funded, or EMPTY if the basket has no needs
@@ -58,6 +61,7 @@ public class CheckoutService {
     public synchronized Result checkout(String username) {
         // Get a copy of the helper's basket
         List<Long> basketIds = new ArrayList<>(baskets.getBasket(username));
+        Map<Long, Double> amounts = baskets.getAmounts(username);
 
         // Return if there is nothing to check out
         if (basketIds.isEmpty()) {
@@ -80,11 +84,24 @@ public class CheckoutService {
 
             // Do not allow needs that are already fulfilled
             if (need.isFulfilled()) {
-                throw new UnfundableException("Need already fulfilled: " + id);
+                throw new UnfundableException(need.getName()
+                        + " is already fully funded. Remove it from your basket and try again.");
+            }
+
+            // Do not give more than the need still requires
+            double amount = amounts.getOrDefault(id, 0.0);
+            double remaining = NeedFunding.remaining(need);
+            if (amount <= 0) {
+                throw new UnfundableException("No amount chosen for " + need.getName());
+            }
+            if (amount > remaining + NeedFunding.EPSILON) {
+                throw new UnfundableException("Only " + NeedFunding.describe(need, remaining)
+                        + " more needed for " + need.getName() + ", but your basket has "
+                        + NeedFunding.describe(need, amount) + ". Update your basket and try again.");
             }
 
             // Create the updated version of the need
-            updatedNeeds.add(fullyFundedCopy(need));
+            updatedNeeds.add(NeedFunding.fundedCopy(need, amount));
         }
 
         // Save all updated needs together
@@ -94,42 +111,5 @@ public class CheckoutService {
         baskets.clear(username);
 
         return Result.SUCCESS;
-    }
-
-    /**
-     * Creates a copy of a need with its funding completed.
-     *
-     * @param need the need being funded
-     * @return a new version of the fully funded need
-     */
-    private Need fullyFundedCopy(Need need) {
-        // Fully provide the required physical quantity
-        if (need instanceof PhysicalNeed n) {
-            return new PhysicalNeed(
-                    n.getId(), n.getName(), n.getDescription(),
-                    n.getQuantityRequired(),
-                    n.getQuantityRequired(),
-                    n.getUnitPrice());
-        }
-
-        // Fully fund the required monetary amount
-        if (need instanceof MonetaryNeed n) {
-            return new MonetaryNeed(
-                    n.getId(), n.getName(), n.getDescription(),
-                    n.getTargetAmount(),
-                    n.getTargetAmount());
-        }
-
-        // Fully pledge the required volunteer hours
-        if (need instanceof VolunteerNeed n) {
-            return new VolunteerNeed(
-                    n.getId(), n.getName(), n.getDescription(),
-                    n.getHoursRequired(),
-                    n.getHoursRequired());
-        }
-
-        // Reject need types that are not supported
-        throw new UnfundableException(
-                "Unsupported need type: " + need.getId());
     }
 }

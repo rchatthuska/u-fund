@@ -2,6 +2,7 @@ package com.ufund.api.ufundapi.controller;
 
 import com.ufund.api.ufundapi.entity.Need;
 import com.ufund.api.ufundapi.entity.PhysicalNeed;
+import com.ufund.api.ufundapi.service.AuthService;
 import com.ufund.api.ufundapi.service.NeedService;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -10,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,12 +22,14 @@ import static org.mockito.Mockito.*;
 class CupboardControllerTest {
 
     private NeedService needService;
+    private AuthService authService;
     private CupboardController cupboardController;
 
     @BeforeEach
     void setUp() {
         needService = mock(NeedService.class);
-        cupboardController = new CupboardController(needService);
+        authService = mock(AuthService.class);
+        cupboardController = new CupboardController(needService, authService);
     }
 
     @Test
@@ -37,7 +41,7 @@ class CupboardControllerTest {
 
         when(needService.list()).thenReturn(needs);
 
-        ResponseEntity<List<Need>> response = cupboardController.list();
+        ResponseEntity<?> response = cupboardController.list(null);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(needs, response.getBody());
@@ -49,11 +53,11 @@ class CupboardControllerTest {
     void testListReturnsEmptyList() {
         when(needService.list()).thenReturn(List.of());
 
-        ResponseEntity<List<Need>> response = cupboardController.list();
+        ResponseEntity<?> response = cupboardController.list(null);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertTrue(response.getBody().isEmpty());
+        assertTrue(((List<?>) response.getBody()).isEmpty());
 
         verify(needService).list();
     }
@@ -62,7 +66,7 @@ class CupboardControllerTest {
     void testListReturnsInternalServerError() {
         when(needService.list()).thenThrow(new RuntimeException());
 
-        ResponseEntity<List<Need>> response = cupboardController.list();
+        ResponseEntity<?> response = cupboardController.list(null);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
 
@@ -80,8 +84,8 @@ class CupboardControllerTest {
         when(needService.search("")).thenReturn(needs);
         when(needService.search(null)).thenReturn(needs);
 
-        ResponseEntity<List<Need>> responseEmpty = cupboardController.search("");
-        ResponseEntity<List<Need>> responseNull = cupboardController.search(null);
+        ResponseEntity<?> responseEmpty = cupboardController.search(null, "");
+        ResponseEntity<?> responseNull = cupboardController.search(null, null);
 
         assertEquals(HttpStatus.OK, responseEmpty.getStatusCode());
         assertEquals(needs, responseEmpty.getBody());
@@ -102,7 +106,7 @@ class CupboardControllerTest {
 
         when(needService.search("a")).thenReturn(needs);
 
-        ResponseEntity<List<Need>> response = cupboardController.search("a");
+        ResponseEntity<?> response = cupboardController.search(null, "a");
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(needs, response.getBody());
@@ -116,11 +120,11 @@ class CupboardControllerTest {
     void testSearchReturnsEmptyList() {
         when(needService.search("asdf")).thenReturn(List.of());
 
-        ResponseEntity<List<Need>> response = cupboardController.search("asdf");
+        ResponseEntity<?> response = cupboardController.search(null, "asdf");
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertTrue(response.getBody().isEmpty());
+        assertTrue(((List<?>) response.getBody()).isEmpty());
 
         verify(needService).search("asdf");
     }
@@ -130,7 +134,7 @@ class CupboardControllerTest {
     void testSearchReturnsInternalServerError() {
         when(needService.search(null)).thenThrow(new RuntimeException());
 
-        ResponseEntity<List<Need>> response = cupboardController.search(null);
+        ResponseEntity<?> response = cupboardController.search(null, null);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
 
@@ -144,7 +148,7 @@ class CupboardControllerTest {
 
         when(needService.get(1L)).thenReturn(Optional.of(need));
 
-        ResponseEntity<Need> response = cupboardController.get(1L);
+        ResponseEntity<?> response = cupboardController.get(1L);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(need, response.getBody());
@@ -157,7 +161,7 @@ class CupboardControllerTest {
     void testGetReturnsNotFound() {
         when(needService.get(99L)).thenReturn(Optional.empty());
 
-        ResponseEntity<Need> response = cupboardController.get(99L);
+        ResponseEntity<?> response = cupboardController.get(99L);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
 
@@ -169,7 +173,7 @@ class CupboardControllerTest {
     void testGetReturnsInternalServerError() {
         when(needService.get(1L)).thenThrow(new RuntimeException());
 
-        ResponseEntity<Need> response = cupboardController.get(1L);
+        ResponseEntity<?> response = cupboardController.get(1L);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
 
@@ -181,7 +185,7 @@ class CupboardControllerTest {
     void testDeleteReturnsOk() {
         when(needService.delete(1L)).thenReturn(true);
 
-        ResponseEntity<Void> response = cupboardController.delete(1L);
+        ResponseEntity<?> response = cupboardController.delete(1L);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
@@ -193,7 +197,7 @@ class CupboardControllerTest {
     void testDeleteReturnsNotFound() {
         when(needService.delete(99L)).thenReturn(false);
 
-        ResponseEntity<Void> response = cupboardController.delete(99L);
+        ResponseEntity<?> response = cupboardController.delete(99L);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
 
@@ -205,7 +209,7 @@ class CupboardControllerTest {
     void testDeleteReturnsInternalServerError() {
         when(needService.delete(1L)).thenThrow(new RuntimeException());
 
-        ResponseEntity<Void> response = cupboardController.delete(1L);
+        ResponseEntity<?> response = cupboardController.delete(1L);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
 
@@ -221,7 +225,7 @@ class CupboardControllerTest {
         when(input.getName()).thenReturn("Iron Bucket");
         when(needService.update(1L, input)).thenReturn(Optional.of(update));
 
-        ResponseEntity<Need> response = cupboardController.update(1L, input);
+        ResponseEntity<?> response = cupboardController.update(1L, input);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(update, response.getBody());
@@ -237,7 +241,7 @@ class CupboardControllerTest {
         when(input.getName()).thenReturn("PLACEHOLDER");
         when(needService.update(99L, input)).thenReturn(Optional.empty());
 
-        ResponseEntity<Need> response = cupboardController.update(99L, input);
+        ResponseEntity<?> response = cupboardController.update(99L, input);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
 
@@ -252,7 +256,7 @@ class CupboardControllerTest {
         when(input.getName()).thenReturn("Iron Bucket");
         when(needService.update(1L, input)).thenThrow(new IllegalArgumentException());
 
-        ResponseEntity<Need> response = cupboardController.update(1L, input);
+        ResponseEntity<?> response = cupboardController.update(1L, input);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
 
@@ -266,7 +270,7 @@ class CupboardControllerTest {
 
         when(input.getName()).thenReturn(" ");
 
-        ResponseEntity<Need> response = cupboardController.update(1L, input);
+        ResponseEntity<?> response = cupboardController.update(1L, input);
 
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
 
@@ -281,7 +285,7 @@ class CupboardControllerTest {
         when(input.getName()).thenReturn("Iron Bucket");
         when(needService.update(1L, input)).thenThrow(new RuntimeException());
 
-        ResponseEntity<Need> response = cupboardController.update(1L, input);
+        ResponseEntity<?> response = cupboardController.update(1L, input);
 
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
 
@@ -299,7 +303,7 @@ class CupboardControllerTest {
         when(needService.create(need)).thenReturn(Optional.of(need));
 
         // Invoke
-        ResponseEntity<Need> response = cupboardController.create(need);
+        ResponseEntity<?> response = cupboardController.create(need);
 
         // Analyze
         assertEquals(HttpStatus.CREATED, response.getStatusCode());
@@ -314,7 +318,7 @@ class CupboardControllerTest {
         when(needService.create(need)).thenReturn(Optional.empty());
 
         // Invoke
-        ResponseEntity<Need> response = cupboardController.create(need);
+        ResponseEntity<?> response = cupboardController.create(need);
 
         // Analyze
         assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
@@ -326,7 +330,7 @@ class CupboardControllerTest {
         Need need = new PhysicalNeed(null, null, "Warm blankets", 10, 0, 12.5);
 
         // Invoke
-        ResponseEntity<Need> response = cupboardController.create(need);
+        ResponseEntity<?> response = cupboardController.create(need);
 
         // Analyze
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
@@ -339,7 +343,7 @@ class CupboardControllerTest {
         Need need = new PhysicalNeed(null, "", "Warm blankets", 10, 0, 12.5);
 
         // Invoke
-        ResponseEntity<Need> response = cupboardController.create(need);
+        ResponseEntity<?> response = cupboardController.create(need);
 
         // Analyze
         assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
@@ -353,10 +357,128 @@ class CupboardControllerTest {
         when(needService.create(need)).thenThrow(new RuntimeException());
 
         // Invoke
-        ResponseEntity<Need> response = cupboardController.create(need);
+        ResponseEntity<?> response = cupboardController.create(need);
 
         // Analyze
         assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
     }
 
+    @Test
+    void testListHidesFulfilledNeedsFromHelpers() {
+        Need open = mock(Need.class);
+        Need fulfilled = mock(Need.class);
+        when(fulfilled.isFulfilled()).thenReturn(true);
+        when(needService.list()).thenReturn(List.of(open, fulfilled));
+        when(authService.getUsername("helperToken")).thenReturn(Optional.of("bob"));
+        when(authService.getRole("bob")).thenReturn(AuthService.HELPER_ROLE);
+
+        ResponseEntity<?> response = cupboardController.list("Bearer helperToken");
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(List.of(open), response.getBody());
+    }
+
+    @Test
+    void testListHidesFulfilledNeedsWhenLoggedOut() {
+        Need open = mock(Need.class);
+        Need fulfilled = mock(Need.class);
+        when(fulfilled.isFulfilled()).thenReturn(true);
+        when(needService.list()).thenReturn(List.of(open, fulfilled));
+
+        ResponseEntity<?> response = cupboardController.list(null);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(List.of(open), response.getBody());
+    }
+
+    @Test
+    void testListShowsFulfilledNeedsToManager() {
+        Need open = mock(Need.class);
+        Need fulfilled = mock(Need.class);
+        when(fulfilled.isFulfilled()).thenReturn(true);
+        when(needService.list()).thenReturn(List.of(open, fulfilled));
+        when(authService.getUsername("adminToken")).thenReturn(Optional.of("admin"));
+        when(authService.getRole("admin")).thenReturn(AuthService.MANAGER_ROLE);
+
+        ResponseEntity<?> response = cupboardController.list("Bearer adminToken");
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(List.of(open, fulfilled), response.getBody());
+    }
+
+    @Test
+    void testSearchHidesFulfilledNeedsFromHelpers() {
+        Need open = mock(Need.class);
+        Need fulfilled = mock(Need.class);
+        when(fulfilled.isFulfilled()).thenReturn(true);
+        when(needService.search("a")).thenReturn(List.of(open, fulfilled));
+        when(authService.getUsername("helperToken")).thenReturn(Optional.of("bob"));
+        when(authService.getRole("bob")).thenReturn(AuthService.HELPER_ROLE);
+
+        ResponseEntity<?> response = cupboardController.search("Bearer helperToken", "a");
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(List.of(open), response.getBody());
+    }
+
+    @Test
+    void testSearchShowsFulfilledNeedsToManager() {
+        Need open = mock(Need.class);
+        Need fulfilled = mock(Need.class);
+        when(fulfilled.isFulfilled()).thenReturn(true);
+        when(needService.search("a")).thenReturn(List.of(open, fulfilled));
+        when(authService.getUsername("adminToken")).thenReturn(Optional.of("admin"));
+        when(authService.getRole("admin")).thenReturn(AuthService.MANAGER_ROLE);
+
+        ResponseEntity<?> response = cupboardController.search("Bearer adminToken", "a");
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(List.of(open, fulfilled), response.getBody());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void create_duplicateName_conflictWithMessage() {
+        Need need = new PhysicalNeed(null, "Blankets", "Warm", 10, 0, 5.0);
+        when(needService.create(need)).thenReturn(Optional.empty());
+
+        ResponseEntity<?> response = cupboardController.create(need);
+
+        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
+        assertEquals(Map.of("message", "A need named \"Blankets\" already exists"), response.getBody());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void create_blankName_badRequestWithMessage() {
+        Need need = new PhysicalNeed(null, " ", "Warm", 10, 0, 5.0);
+
+        ResponseEntity<?> response = cupboardController.create(need);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals(Map.of("message", "Need name is required"), response.getBody());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void update_changeType_badRequestWithMessage() {
+        Need need = new PhysicalNeed(1L, "Blankets", "Warm", 10, 0, 5.0);
+        when(needService.update(1L, need)).thenThrow(new IllegalArgumentException("Cannot mix different needs"));
+
+        ResponseEntity<?> response = cupboardController.update(1L, need);
+
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals(Map.of("message", "The type of a need cannot be changed"), response.getBody());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void delete_missing_notFoundWithMessage() {
+        when(needService.delete(99L)).thenReturn(false);
+
+        ResponseEntity<?> response = cupboardController.delete(99L);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals(Map.of("message", "Need not found"), response.getBody());
+    }
 }

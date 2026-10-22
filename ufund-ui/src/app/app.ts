@@ -3,6 +3,7 @@ import { Component, signal, ViewChild } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { AuthService } from './services/auth.service';
 import { AppService } from './services/app.service';
+import { MessageService } from './services/message.service';
 
 @Component({
   imports: [RouterOutlet, RouterLink, LoginModal],
@@ -17,5 +18,6 @@ export class App {
   constructor(
     public appService: AppService,
     public authService: AuthService,
+    public messageService: MessageService,
   ) {}
 }

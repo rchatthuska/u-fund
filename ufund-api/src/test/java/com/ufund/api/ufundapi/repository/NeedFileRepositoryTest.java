@@ -331,4 +331,21 @@ public class NeedFileRepositoryTest {
         assertTrue(result.isFulfilled());
     }
 
+    // By: Rumesh Gus
+    @Test
+    public void updateAllAtomically_restart_needsStillLoad() {
+        // Setup
+        NeedFileRepository repository = newRepository();
+        PhysicalNeed funded = new PhysicalNeed(0L, "Blankets", "Warm blankets", 20, 20, 15.0);
+
+        // Invoke
+        repository.updateAllAtomically(List.of(funded));
+        NeedFileRepository restarted = newRepository();
+
+        // Analyze
+        Need loaded = restarted.findById(0).get();
+        assertInstanceOf(PhysicalNeed.class, loaded);
+        assertTrue(loaded.isFulfilled());
+        assertEquals(2, restarted.findAll().size());
+    }
 }

@@ -4,6 +4,7 @@ import { NeedCard } from '../../components/need-card/need-card';
 import { AuthService } from '../../services/auth.service';
 import { AppService } from '../../services/app.service';
 import { BasketService } from '../../services/basket.service';
+import { MessageService } from '../../services/message.service';
 import { distinctUntilChanged, Subject } from 'rxjs';
 import { Need } from '../../needs';
 
@@ -22,6 +23,7 @@ export class Basket {
   }
 
   private basketService: BasketService = inject(BasketService);
+  private messages: MessageService = inject(MessageService);
   protected needs: WritableSignal<Need[]> = signal<Need[]>([]);
   private searchText = new Subject<string>();
 
@@ -31,7 +33,10 @@ export class Basket {
   }
 
   getNeeds(): void {
-    this.basketService.getNeeds().subscribe((needs) => this.needs.set(needs));
+    this.basketService.getNeeds().subscribe({
+      next: (needs) => this.needs.set(needs),
+      error: (err) => this.messages.error(err, 'Could not load your basket'),
+    });
   }
 
   ngOnInit(): void {
@@ -46,16 +51,32 @@ export class Basket {
   }
 
   deleteNeed(need: Need): void {
-    this.basketService.deleteNeed(need.id).subscribe(() => this.getNeeds());
+    this.basketService.deleteNeed(need.id).subscribe({
+      next: () => {
+        this.messages.success(`Removed ${need.name} from your basket`);
+        this.getNeeds();
+      },
+      error: (err) => this.messages.error(err, `Could not remove ${need.name}`),
+    });
   }
 
   search(query: string): void {
     query = query.trim();
-    this.basketService.searchNeeds(query).subscribe((needs) => this.needs.set(needs));
+    this.basketService.searchNeeds(query).subscribe({
+      next: (needs) => this.needs.set(needs),
+      error: (err) => this.messages.error(err, 'Could not search your basket'),
+    });
   }
 
   checkout(): void {
-    this.basketService.checkoutNeeds().subscribe(() => this.getNeeds());
+    this.basketService.checkoutNeeds().subscribe({
+      next: (response) => {
+        this.messages.success(response.message);
+        this.getNeeds();
+      },
+      // e.g. someone else funded a need first; nothing is charged and the basket stays
+      error: (err) => this.messages.error(err, 'Checkout failed'),
+    });
   }
 
   onNeedSaved(): void {
