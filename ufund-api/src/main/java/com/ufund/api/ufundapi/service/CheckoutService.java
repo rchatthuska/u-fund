@@ -52,12 +52,12 @@ public class CheckoutService {
     /**
      * Checks out all needs in a helper's basket.
      *
-     * @param helperId ID of the helper checking out
+     * @param username ID of the helper checking out
      * @return SUCCESS if funded, or EMPTY if the basket has no needs
      */
-    public synchronized Result checkout(long helperId) {
+    public synchronized Result checkout(String username) {
         // Get a copy of the helper's basket
-        List<Long> basketIds = new ArrayList<>(baskets.getBasket(helperId));
+        List<Long> basketIds = new ArrayList<>(baskets.getBasket(username));
 
         // Return if there is nothing to check out
         if (basketIds.isEmpty()) {
@@ -91,7 +91,7 @@ public class CheckoutService {
         needs.updateAllAtomically(updatedNeeds);
 
         // Empty the basket after the needs are saved
-        baskets.clear(helperId);
+        baskets.clear(username);
 
         return Result.SUCCESS;
     }

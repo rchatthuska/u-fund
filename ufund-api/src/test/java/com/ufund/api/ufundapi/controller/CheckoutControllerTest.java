@@ -43,7 +43,7 @@ class CheckoutControllerTest {
         when(authService.getUsername("abc"))
                 .thenReturn(Optional.of("helper"));
         when(authService.getRole("helper")).thenReturn("helper");
-        when(checkoutService.checkout(1L))
+        when(checkoutService.checkout("helper"))
                 .thenReturn(CheckoutService.Result.SUCCESS);
 
         ResponseEntity<String> response =
@@ -51,7 +51,7 @@ class CheckoutControllerTest {
 
         // Make sure checkout was called and returned 200
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(checkoutService).checkout(1L);
+        verify(checkoutService).checkout("helper");
     }
 
     /**
@@ -62,7 +62,7 @@ class CheckoutControllerTest {
         when(authService.getUsername("abc"))
                 .thenReturn(Optional.of("helper"));
         when(authService.getRole("helper")).thenReturn("helper");
-        when(checkoutService.checkout(1L))
+        when(checkoutService.checkout("helper"))
                 .thenReturn(CheckoutService.Result.EMPTY);
 
         ResponseEntity<String> response =
@@ -113,7 +113,7 @@ class CheckoutControllerTest {
         when(authService.getRole("helper")).thenReturn("helper");
 
         // Simulate a missing need during checkout
-        when(checkoutService.checkout(1L))
+        when(checkoutService.checkout("helper"))
                 .thenThrow(new CheckoutService.UnfundableException(
                         "Need not found: 99"));
 
@@ -135,7 +135,7 @@ class CheckoutControllerTest {
         when(authService.getRole("helper")).thenReturn("helper");
 
         // Simulate a problem saving the checkout
-        when(checkoutService.checkout(1L))
+        when(checkoutService.checkout("helper"))
                 .thenThrow(new RuntimeException("Save error"));
 
         ResponseEntity<String> response =

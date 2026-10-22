@@ -42,14 +42,14 @@ class CheckoutServiceTest {
     @Test
     void checkout_emptyBasket() {
         // Start with an empty basket
-        when(baskets.getBasket(1L)).thenReturn(List.of());
+        when(baskets.getBasket("alice")).thenReturn(List.of());
 
-        CheckoutService.Result result = checkout.checkout(1L);
+        CheckoutService.Result result = checkout.checkout("alice");
 
         // Make sure nothing was updated or cleared
         assertEquals(CheckoutService.Result.EMPTY, result);
         verify(needs, never()).updateAllAtomically(anyList());
-        verify(baskets, never()).clear(anyLong());
+        verify(baskets, never()).clear(anyString());
     }
 
     /**
@@ -61,10 +61,10 @@ class CheckoutServiceTest {
         PhysicalNeed need = new PhysicalNeed(
                 1L, "Blankets", "Warm", 20, 5, 15.0);
 
-        when(baskets.getBasket(1L)).thenReturn(List.of(1L));
+        when(baskets.getBasket("alice")).thenReturn(List.of(1L));
         when(needs.findById(1L)).thenReturn(Optional.of(need));
 
-        CheckoutService.Result result = checkout.checkout(1L);
+        CheckoutService.Result result = checkout.checkout("alice");
 
         // Make sure the need is fully provided
         assertEquals(CheckoutService.Result.SUCCESS, result);
@@ -80,7 +80,7 @@ class CheckoutServiceTest {
         }));
 
         // Basket should be cleared after checkout
-        verify(baskets).clear(1L);
+        verify(baskets).clear("alice");
     }
 
     /**
@@ -91,10 +91,10 @@ class CheckoutServiceTest {
         MonetaryNeed need = new MonetaryNeed(
                 2L, "Heating", "Bills", 500.0, 100.0);
 
-        when(baskets.getBasket(1L)).thenReturn(List.of(2L));
+        when(baskets.getBasket("alice")).thenReturn(List.of(2L));
         when(needs.findById(2L)).thenReturn(Optional.of(need));
 
-        checkout.checkout(1L);
+        checkout.checkout("alice");
 
         // Check that the funded amount reaches the target
         verify(needs).updateAllAtomically(argThat(changes -> {
@@ -103,7 +103,7 @@ class CheckoutServiceTest {
                     updated.isFulfilled();
         }));
 
-        verify(baskets).clear(1L);
+        verify(baskets).clear("alice");
     }
 
     /**
@@ -114,10 +114,10 @@ class CheckoutServiceTest {
         VolunteerNeed need = new VolunteerNeed(
                 3L, "Cleanup", "Park", 10, 2);
 
-        when(baskets.getBasket(1L)).thenReturn(List.of(3L));
+        when(baskets.getBasket("alice")).thenReturn(List.of(3L));
         when(needs.findById(3L)).thenReturn(Optional.of(need));
 
-        checkout.checkout(1L);
+        checkout.checkout("alice");
 
         // Check that all volunteer hours are pledged
         verify(needs).updateAllAtomically(argThat(changes -> {
@@ -126,7 +126,7 @@ class CheckoutServiceTest {
                     updated.isFulfilled();
         }));
 
-        verify(baskets).clear(1L);
+        verify(baskets).clear("alice");
     }
 
     /**
@@ -135,15 +135,15 @@ class CheckoutServiceTest {
     @Test
     void checkout_missingNeedFails() {
         // Add a need ID that does not exist
-        when(baskets.getBasket(1L)).thenReturn(List.of(99L));
+        when(baskets.getBasket("alice")).thenReturn(List.of(99L));
         when(needs.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(CheckoutService.UnfundableException.class,
-                () -> checkout.checkout(1L));
+                () -> checkout.checkout("alice"));
 
         // No changes should be saved
         verify(needs, never()).updateAllAtomically(anyList());
-        verify(baskets, never()).clear(anyLong());
+        verify(baskets, never()).clear(anyString());
     }
 
     /**
@@ -154,15 +154,15 @@ class CheckoutServiceTest {
         PhysicalNeed need = new PhysicalNeed(
                 1L, "Blankets", "Warm", 20, 20, 15.0);
 
-        when(baskets.getBasket(1L)).thenReturn(List.of(1L));
+        when(baskets.getBasket("alice")).thenReturn(List.of(1L));
         when(needs.findById(1L)).thenReturn(Optional.of(need));
 
         assertThrows(CheckoutService.UnfundableException.class,
-                () -> checkout.checkout(1L));
+                () -> checkout.checkout("alice"));
 
         // The fulfilled need should not be changed
         verify(needs, never()).updateAllAtomically(anyList());
-        verify(baskets, never()).clear(anyLong());
+        verify(baskets, never()).clear(anyString());
     }
 
     /**
@@ -170,7 +170,7 @@ class CheckoutServiceTest {
      */
     @Test
     void checkout_duplicateNeedFails() {
-        when(baskets.getBasket(1L)).thenReturn(List.of(1L, 1L));
+        when(baskets.getBasket("alice")).thenReturn(List.of(1L, 1L));
 
         PhysicalNeed need = new PhysicalNeed(
                 1L, "Blankets", "Warm", 20, 0, 15.0);
@@ -178,11 +178,11 @@ class CheckoutServiceTest {
         when(needs.findById(1L)).thenReturn(Optional.of(need));
 
         assertThrows(CheckoutService.UnfundableException.class,
-                () -> checkout.checkout(1L));
+                () -> checkout.checkout("alice"));
 
         // No updates should happen if there is a duplicate
         verify(needs, never()).updateAllAtomically(anyList());
-        verify(baskets, never()).clear(anyLong());
+        verify(baskets, never()).clear(anyString());
     }
 
     /**
@@ -193,7 +193,7 @@ class CheckoutServiceTest {
         PhysicalNeed need = new PhysicalNeed(
                 1L, "Blankets", "Warm", 20, 0, 15.0);
 
-        when(baskets.getBasket(1L)).thenReturn(List.of(1L));
+        when(baskets.getBasket("alice")).thenReturn(List.of(1L));
         when(needs.findById(1L)).thenReturn(Optional.of(need));
 
         // Simulate an error when saving the updated needs
@@ -201,9 +201,9 @@ class CheckoutServiceTest {
                 .when(needs).updateAllAtomically(anyList());
 
         assertThrows(RuntimeException.class,
-                () -> checkout.checkout(1L));
+                () -> checkout.checkout("alice"));
 
         // Basket should remain unchanged
-        verify(baskets, never()).clear(anyLong());
+        verify(baskets, never()).clear(anyString());
     }
 }
