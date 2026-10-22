@@ -64,8 +64,8 @@ export class Home {
     });
   }
 
-  addNeed(need: Need): void {
-    this.basketService.addNeed(need).subscribe({
+  addNeed(need: Need, amount: number): void {
+    this.basketService.addNeed(need, amount).subscribe({
       next: () => {
         this.messages.success(`Added ${need.name} to your basket`);
         this.getNeeds();

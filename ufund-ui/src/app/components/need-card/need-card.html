@@ -5,6 +5,9 @@
     <p>{{ need().description }}</p>
   </div>
   @if (authService.isLoggedIn()) {
+    @if (!deletable && !authService.isManager()) {
+      <input type="range" id="volume" [(ngModel)]="amountSelected" name="volume" min="0" max="{{ max() }}" />
+    }
     <div class="card-actions">
       @if (authService.isManager()) {
         <button (click)="onEditClick()">

@@ -9,7 +9,7 @@
     <app-need-card
       [need]="need"
       message="Add to Basket"
-      (needAdded)="addNeed(need)"
+      (needAdded)="addNeed(need, $event)"
       (needDeleted)="deleteNeed(need)"
       (needUpdated)="getNeeds()"
     />
