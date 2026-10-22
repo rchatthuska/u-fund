@@ -17,12 +17,14 @@ geometry: margin=1in
 
 ## Executive Summary
 
-This is a summary of the project.
+Cleaning the Lake of America is a web-based donation and volunteer coordination platform that connects community members with local organizations in need of support. The application allows helpers to browse, search for, and fund needs, while administrators manage and maintain those needs through a dedicated management interface. By providing a centralized system for tracking monetary, physical, and volunteer needs, the platform simplifies the process of matching available community resources with organizations that require assistance.
 
 ### Purpose
 
 > _**[Sprint 2 & 4]** Provide a very brief statement about the project and the most
 > important user group and user goals._
+
+Cleaning the Lake of America provides a centralized platform that enables community members to discover and support charitable needs submitted by local organizations. The primary users are helpers seeking opportunities to contribute and administrators who manage the needs catalog. The system's primary goals are to make needs easy to find, allow helpers to organize potential contributions through a funding basket, and provide administrators with efficient tools for maintaining accurate need information.
 
 ### Glossary and Acronyms
 
@@ -43,6 +45,8 @@ This section describes the features of the application.
 ### Definition of MVP
 
 > _**[Sprint 2 & 4]** Provide a simple description of the Minimum Viable Product._
+
+The Minimum Viable Product (MVP) for Cleaning the Lake of America provides the core functionality needed for community members to discover and support charitable needs while allowing administrators to manage the needs catalog. Helpers can browse and search available needs, add needs to a funding basket, and fulfill those needs. Administrators can create, edit, and delete needs through a dedicated management interface. The system also provides a login workflow for selecting a user role, although authentication and authorization are not yet implemented.
 
 ### MVP Features
 
