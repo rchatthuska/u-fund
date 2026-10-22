@@ -91,29 +91,3 @@ footer {
   scale: 1.1;
   letter-spacing: 2px;
 }
-
-.toast {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  max-width: min(28rem, calc(100vw - 2rem));
-  padding: 0.75rem 1rem;
-  border-left: 0.4rem solid var(--theme-green);
-  border-radius: 0.2rem;
-  background-color: white;
-  box-shadow: 0 0.2rem 0.8rem rgba(0, 0, 0, 0.2);
-}
-
-.toast-error {
-  border-left-color: rgb(192, 57, 43);
-}
-
-.toast button {
-  padding: 0 0.4rem;
-  font-size: 1.2rem;
-  line-height: 1;
-}
