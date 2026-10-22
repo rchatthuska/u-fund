@@ -23,6 +23,22 @@ public class FundingBasketController {
         this.fundingBasketService = fundingBasketService;
         this.authService = authService;
     }
+    @GetMapping
+    public  ResponseEntity<List<Need>> get(@RequestHeader (value = "Authorization", required = false)
+    String authorization){
+        try{
+            Optional<String>username = getHelper(authorization);
+
+            //401, not logged in as a helper
+            if (username. isEmpty()){
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();            
+            }
+            //200, the helper's basket(can be empty)
+            return ResponseEntity.ok(fundingBasketService.getBasket(username.get()));
+        } catch (Exception e){
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+    }
 
     @PostMapping("/{needId}")
     public ResponseEntity<Need> add(@RequestHeader(value = "Authorization", required = false)
@@ -45,7 +61,7 @@ public class FundingBasketController {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
             }
 
-            Optional<Need> addedBasket = fundingBasketService.addNeed(1, needId);
+            Optional<Need> addedBasket = fundingBasketService.addNeed(username.get(), needId);
 
             // 200, added need to basket
             if (addedBasket.isPresent()){
@@ -67,26 +83,62 @@ public class FundingBasketController {
         }
     }
 
-    @DeleteMapping("/{needId}")
-    public ResponseEntity<?> remove(@PathVariable long needId) {
-        if (needId <= 0) {
+    @DeleteMapping ("/{needId}")
+    public ResponseEntity<?> remove(@RequestHeader (value = "Authorization", required =false)
+    String authorization, @PathVariable long needId){
+        Optional <String> username = getHelper(authorization);
+
+        //401 not logged in as a helper
+        if(username.isEmpty()){
+            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);
+        }
+        if(needId <= 0){
             return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
         }
-
-        boolean removed = fundingBasketService.removeNeed(1, needId);
-
+        boolean removed = fundingBasketService.removeNeed(username.get(), needId);
         return removed
                 ? new ResponseEntity<>(HttpStatus.OK)
                 : new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 
     @GetMapping(params = "need")
-    public ResponseEntity<List<Need>> search(@RequestParam String need) {
-        if (need == null || need.trim().isEmpty()) {
-            return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
-        }
+    public  ResponseEntity<List<Need>> search(@RequestHeader (value = "Authorization", required = false)
+    String authorization, @RequestParam  String need){
+        
+            Optional<String>username = getHelper(authorization);
 
-        List<Need> results = fundingBasketService.searchBasket(1, need);
-        return new ResponseEntity<>(results, HttpStatus.OK);
+            //401, not logged in as a helper
+            if (username. isEmpty()){
+                return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);          
+            }
+            if(need == null || need.trim().isEmpty()){
+                return new ResponseEntity<>(HttpStatus.BAD_REQUEST);
+            }
+            List<Need> results = fundingBasketService.searchBasket(username.get(), need);
+            return new ResponseEntity<>(results, HttpStatus.OK);
+       
     }
+    /**
+     * Finds the helper who sent the request, using the login token in the
+     * "Authorization: Bearer token" header. Each helper's basket is stored
+     * under their username, so this decides whose basket is used.
+     *
+     * @param authorization value of the Authorization header
+     * @return the helper's username, or empty if the token is missing, unknown,
+     *         or belongs to the manager (managers do not have a basket)
+     */
+    private Optional<String> getHelper(String authorization){
+        String token = null;
+        if(authorization != null && authorization.startsWith("Bearer ")){
+            token = authorization.substring(7).trim();
+        }
+        Optional <String> username = authService.getUsername(token);
+        
+        if(username.isEmpty()
+            || !AuthService.HELPER_ROLE.equals(authService.getRole(username.get()))){
+            return Optional.empty();
+        }
+        return username;
+    }   
+
 }

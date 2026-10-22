@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -47,16 +48,38 @@ public class FundingBasketService {
     }
 
     /**
+     * Gets every {@linkplain Need need} in the helper's funding basket.
+     * Needs that were deleted from the cupboard are skipped.
+     *
+     * @param username The helper whose basket is being read
+     * @return The needs in the basket. Can be empty.
+     */
+    public List<Need> getBasket(String username){
+        synchronized (lock){
+            List<Need> results = new ArrayList<>();
+
+            for (long id : fundingBasketRepository.getBasket(username)) {
+                Optional<Need> need =  needRepository.findById(id);
+                if(need.isPresent()){
+                    results.add(need.get());
+                }
+            }
+            logger.info("Basket for helper {}: {}", username, results);
+            return results;
+        }
+    }
+
+    /**
      * Searches the helper's funding basket for {@linkplain Need needs}
      * whose names contain the given text (case-insensitive).
      *
-     * @param helperId The helper whose basket is being searched
+     * @param username The helper whose basket is being searched
      * @param text     The text to match against need names
      * @return A list of matching {@linkplain Need needs}. Can be empty.
      */
-    public List<Need> searchBasket(long helperId, String text) {
+    public List<Need> searchBasket(String username, String text) {
         synchronized (lock) {
-            var basketIds = fundingBasketRepository.getBasket(helperId);
+            var basketIds = fundingBasketRepository.getBasket(username);
 
             var results = basketIds.stream()
                     .map(id -> needRepository.findById(id).orElse(null))
@@ -64,7 +87,7 @@ public class FundingBasketService {
                     .filter(n -> n.getName().toLowerCase().contains(text.toLowerCase()))
                     .collect(Collectors.toList());
 
-            logger.info("Basket search for helper {} containing '{}': {}", helperId, text, results);
+            logger.info("Basket search for helper {} containing '{}': {}", username, text, results);
 
             return results;
         }
@@ -73,26 +96,26 @@ public class FundingBasketService {
     /**
      * Removes a {@linkplain Need need} from the helper's basket.
      *
-     * @param helperId The helper whose basket is being modified
+     * @param username The helper whose basket is being modified
      * @param needId   The id of the need to remove
      * @return true if the need existed and was removed<br/>
      *         false if the need did not exist in the basket
      */
-    public boolean removeNeed(long helperId, long needId) {
+    public boolean removeNeed(String username, long needId) {
         synchronized (lock) {
-            boolean removed = fundingBasketRepository.remove(helperId, needId);
+            boolean removed = fundingBasketRepository.remove(username, needId);
 
             if (removed) {
-                logger.info("Need {} removed from helper {}'s basket", needId, helperId);
+                logger.info("Need {} removed from helper {}'s basket", needId, username);
             } else {
-                logger.warn("Need {} not found in helper {}'s basket", needId, helperId);
+                logger.warn("Need {} not found in helper {}'s basket", needId, username);
             }
 
             return removed;
         }
     }
 
-    public Optional<Need> addNeed(long helperId, long needId){
+    public Optional<Need> addNeed(String username, long needId){
         synchronized (lock) {
             Optional<Need> foundNeed = needRepository.findById(needId);
             if (foundNeed.isEmpty()){
@@ -100,9 +123,9 @@ public class FundingBasketService {
                 return Optional.empty();
             }
 
-            if (fundingBasketRepository.contains(helperId, needId)){
+            if (fundingBasketRepository.contains(username, needId)){
                 logger.warn("Need {} already in helper {}'s basket", 
-                needId, helperId);
+                needId, username);
                 throw new IllegalStateException("Need already in basket");
             }
 
@@ -110,9 +133,9 @@ public class FundingBasketService {
                 throw new IllegalArgumentException("Need is not available to fund");
             }
 
-            fundingBasketRepository.add(helperId, needId);
+            fundingBasketRepository.add(username, needId);
             logger.info("Need {} added to helper {}'s basket", needId, 
-            helperId);
+            username);
             return foundNeed;
 
         }

@@ -62,12 +62,10 @@ public class CheckoutController {
         }
 
         try {
-            // Current placeholder ID used by the funding basket
-            long helperId = 1L;
-
-            // Attempt to check out the helper's basket
+            // Attempt to check out the logged in helper's basket
             CheckoutService.Result result =
-                    checkoutService.checkout(helperId);
+                    checkoutService.checkout(username.get());
+
 
             // Return 200 if the basket was already empty
             if (result == CheckoutService.Result.EMPTY) {
