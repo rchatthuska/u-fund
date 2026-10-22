@@ -22,7 +22,7 @@
           </svg>
         </button>
       }
-      @if (!deletable) {
+      @if (!deletable && !authService.isManager()) {
         <button (click)="onAddClick()" class="main-action-btn">{{ message }}</button>
       }
       @if (authService.isManager() || deletable) {
