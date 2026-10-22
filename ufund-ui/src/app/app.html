@@ -2,7 +2,7 @@
   <nav>
     <ul>
       <li routerLink="/">Home</li>
-      @if (authService.isLoggedIn()) {
+      @if (authService.isLoggedIn() && !authService.isManager()) {
         <li routerLink="/basket">Basket</li>
       }
     </ul>

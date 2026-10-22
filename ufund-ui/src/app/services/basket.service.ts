@@ -20,8 +20,8 @@ export class BasketService {
     return this.http.get<Need[]>(`http://localhost:8080/basket`);
   }
 
-  addNeed(need: Need): Observable<Need> {
-    return this.http.post<Need>(`http://localhost:8080/basket/${need.id}`, need, this.httpOptions);
+  addNeed(need: Need, amount: number): Observable<Need> {
+    return this.http.post<Need>(`http://localhost:8080/basket/${need.id}`, { "amount": amount }, this.httpOptions);
   }
 
   deleteNeed(id: number): Observable<void> {
