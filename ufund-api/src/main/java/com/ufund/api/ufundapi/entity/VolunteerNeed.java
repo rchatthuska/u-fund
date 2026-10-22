@@ -1,9 +1,9 @@
 package com.ufund.api.ufundapi.entity;
- 
-import com.fasterxml.jackson.annotation.JsonProperty;
- 
+
 import java.util.Objects;
- 
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 /**
  * Represents a need that is met with volunteer time, tracked as hours
  * required and hours already pledged
@@ -11,16 +11,17 @@ import java.util.Objects;
  * @author Team 1A
  */
 public class VolunteerNeed extends Need {
- 
-    // will be ignored in serialization / deserialization as static variables don't belong to instances
+
+    // will be ignored in serialization / deserialization as static variables don't
+    // belong to instances
     private static final String STRING_FORMAT = "VolunteerNeed [id=%d, name=%s, pledged=%d/%d hours]";
- 
+
     @JsonProperty("hoursRequired")
     private int hoursRequired;
- 
+
     @JsonProperty("hoursPledged")
     private int hoursPledged;
- 
+
     /**
      * Create a volunteer need with the given values
      *
@@ -35,7 +36,7 @@ public class VolunteerNeed extends Need {
         this.hoursRequired = hoursRequired;
         this.hoursPledged = hoursPledged;
     }
- 
+
     /**
      * Retrieves the total volunteer hours being requested
      *
@@ -44,7 +45,7 @@ public class VolunteerNeed extends Need {
     public int getHoursRequired() {
         return hoursRequired;
     }
- 
+
     /**
      * Sets the total volunteer hours being requested
      *
@@ -53,7 +54,7 @@ public class VolunteerNeed extends Need {
     public void setHoursRequired(int hoursRequired) {
         this.hoursRequired = hoursRequired;
     }
- 
+
     /**
      * Retrieves the hours pledged so far
      *
@@ -62,7 +63,7 @@ public class VolunteerNeed extends Need {
     public int getHoursPledged() {
         return hoursPledged;
     }
- 
+
     /**
      * Sets the hours pledged so far
      *
@@ -71,7 +72,7 @@ public class VolunteerNeed extends Need {
     public void setHoursPledged(int hoursPledged) {
         this.hoursPledged = hoursPledged;
     }
- 
+
     /**
      * {@inheritDoc}
      * <p>
@@ -81,7 +82,7 @@ public class VolunteerNeed extends Need {
     public boolean isFulfilled() {
         return hoursPledged >= hoursRequired;
     }
- 
+
     /**
      * {@inheritDoc}
      */
@@ -92,7 +93,7 @@ public class VolunteerNeed extends Need {
         VolunteerNeed that = (VolunteerNeed) o;
         return hoursRequired == that.hoursRequired && hoursPledged == that.hoursPledged;
     }
- 
+
     /**
      * {@inheritDoc}
      */
@@ -100,7 +101,7 @@ public class VolunteerNeed extends Need {
     public int hashCode() {
         return Objects.hash(super.hashCode(), hoursRequired, hoursPledged);
     }
- 
+
     /**
      * {@inheritDoc}
      */
@@ -108,5 +109,5 @@ public class VolunteerNeed extends Need {
     public String toString() {
         return String.format(STRING_FORMAT, getId(), getName(), hoursPledged, hoursRequired);
     }
- 
+
 }

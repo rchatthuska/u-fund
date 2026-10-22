@@ -1,9 +1,20 @@
 package com.ufund.api.ufundapi.controller;
 
-import com.ufund.api.ufundapi.entity.Need;
-import com.ufund.api.ufundapi.entity.PhysicalNeed;
-import com.ufund.api.ufundapi.service.AuthService;
-import com.ufund.api.ufundapi.service.FundingBasketService;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -11,13 +22,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import java.util.List;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
+import com.ufund.api.ufundapi.controller.exceptions.BadRequestException;
+import com.ufund.api.ufundapi.controller.exceptions.NotFoundException;
+import com.ufund.api.ufundapi.controller.exceptions.UnauthorizedException;
+import com.ufund.api.ufundapi.entity.BasketRequest;
+import com.ufund.api.ufundapi.entity.Need;
+import com.ufund.api.ufundapi.entity.PhysicalNeed;
+import com.ufund.api.ufundapi.service.AuthService;
+import com.ufund.api.ufundapi.service.FundingBasketService;
 
 /**
  * Test the Funding Basket Controller class
@@ -36,8 +48,8 @@ public class FundingBasketControllerTest {
     public void setUp() {
         fundingBasketService = mock(FundingBasketService.class);
         authService = mock(AuthService.class);
-        fundingBasketController = new FundingBasketController(fundingBasketService, 
-            authService);
+        fundingBasketController = new FundingBasketController(fundingBasketService,
+                authService);
 
         when(authService.getUsername("helper-token")).thenReturn(Optional.of("alice"));
         when(authService.getRole("alice")).thenReturn(AuthService.HELPER_ROLE);
@@ -52,22 +64,21 @@ public class FundingBasketControllerTest {
                 .thenReturn(List.of(need));
 
         // Invoke
-        ResponseEntity<List<Need>> response = fundingBasketController.search(AUTH_TOKEN, "crew");
+        ResponseEntity<?> response = fundingBasketController.search(AUTH_TOKEN, "crew");
 
         // Analyze
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(1, response.getBody().size());
+        assertEquals(1, ((List<?>) response.getBody()).size());
         verify(fundingBasketService).searchBasket("alice", "crew");
     }
 
     // By: Dylan Masters
     @Test
     public void search_emptyQuery_badRequest() {
-        // Invoke
-        ResponseEntity<List<Need>> response = fundingBasketController.search(AUTH_TOKEN, "   ");
-
-        // Analyze
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        // Invoke & Analyze
+        BadRequestException e = assertThrows(BadRequestException.class,
+                () -> fundingBasketController.search(AUTH_TOKEN, "   "));
+        assertEquals("Search text is required", e.getMessage());
         verify(fundingBasketService, never()).searchBasket(anyString(), anyString());
     }
 
@@ -79,11 +90,11 @@ public class FundingBasketControllerTest {
                 .thenReturn(List.of());
 
         // Invoke
-        ResponseEntity<List<Need>> response = fundingBasketController.search(AUTH_TOKEN, "zzz");
+        ResponseEntity<?> response = fundingBasketController.search(AUTH_TOKEN, "zzz");
 
         // Analyze
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertTrue(response.getBody().isEmpty());
+        assertTrue(((List<?>) response.getBody()).isEmpty());
         verify(fundingBasketService).searchBasket("alice", "zzz");
     }
 
@@ -105,11 +116,9 @@ public class FundingBasketControllerTest {
     // By: Dylan Masters
     @Test
     public void remove_invalidNeedId_badRequest() {
-        // Invoke
-        ResponseEntity<?> response = fundingBasketController.remove(AUTH_TOKEN, 0);
-
-        // Analyze
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        // Invoke & Analyze
+        BadRequestException e = assertThrows(BadRequestException.class,
+                () -> fundingBasketController.remove(AUTH_TOKEN, 0));
         verify(fundingBasketService, never()).removeNeed(anyString(), anyLong());
     }
 
@@ -120,117 +129,106 @@ public class FundingBasketControllerTest {
         when(fundingBasketService.removeNeed("alice", 999))
                 .thenReturn(false);
 
-        // Invoke
-        ResponseEntity<?> response = fundingBasketController.remove(AUTH_TOKEN, 999);
-
-        // Analyze
-        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        // Invoke & Analyze
+        NotFoundException e = assertThrows(NotFoundException.class,
+                () -> fundingBasketController.remove(AUTH_TOKEN, 999));
         verify(fundingBasketService).removeNeed("alice", 999);
     }
 
     // By: Adnan Heganovic
-    @Test 
-    public void add_success(){
-        Need need = new PhysicalNeed(1L, "Blankets", 
-        "Warm Blankets", 10, 0, 12.5);
+    @Test
+    public void add_success() {
+        Need need = new PhysicalNeed(1L, "Blankets",
+                "Warm Blankets", 10, 0, 12.5);
 
-        when(fundingBasketService.addNeed("alice", 1L)).thenReturn(Optional.of(need));
+        when(fundingBasketService.addNeed("alice", 1L, null)).thenReturn(Optional.of(need));
 
-        ResponseEntity<Need> response = fundingBasketController.add(AUTH_TOKEN, 
-            1L);
+        ResponseEntity<?> response = fundingBasketController.add(AUTH_TOKEN, 1L, null);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(need, response.getBody());
-        verify(fundingBasketService).addNeed("alice", 1L);
-    }
-
-    // By: Adnan Heganovic
-    @Test 
-    public void addNoAuthorization_Unauthorized(){
-        when(authService.getUsername(null)).thenReturn(Optional.empty());
-
-        ResponseEntity<Need> response = fundingBasketController.add(null, 1L);
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        verify(fundingBasketService, never()).addNeed(anyString(), anyLong());
-    }
-
-    // By: Adnan Heganovic
-    @Test 
-    public void addUnknownToken_Unauthorized(){
-        when(authService.getUsername("stupid-token")).thenReturn(Optional.empty());
-
-        ResponseEntity<Need> response = fundingBasketController.add("Bearer stupid-token", 1L);
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        verify(fundingBasketService, never()).addNeed(anyString(), anyLong());
-    }
-
-    // By: Adnan Heganovic
-    @Test 
-    public void addNotBearer_Unauthorized(){
-        when(authService.getUsername(null)).thenReturn(Optional.empty());
-
-        ResponseEntity<Need> response = fundingBasketController.add("helper-token", 1L);
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        verify(fundingBasketService, never()).addNeed(anyString(), anyLong());
-    }
-
-    // By: Adnan Heganovic
-    @Test 
-    public void addManagerLoggedIn_Unauthorized(){
-        when(authService.getUsername("admin-token")).thenReturn(Optional.of("admin"));
-        when(authService.getRole("admin")).thenReturn(AuthService.MANAGER_ROLE);
-
-        ResponseEntity<Need> response = fundingBasketController.add("Bearer admin-token", 1L);
-
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-        verify(fundingBasketService, never()).addNeed(anyString(), anyLong());
-    }
-
-    // By: Adnan Heganovic
-    @Test 
-    public void addNeedNotFound_notFound(){
-        when(fundingBasketService.addNeed("alice", 99L)).thenReturn(Optional.empty());
-
-        ResponseEntity<Need> response = fundingBasketController.add(AUTH_TOKEN, 99L);
-
-        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        verify(fundingBasketService).addNeed("alice", 99L);
-    }
-
-    // By: Adnan Heganovic
-    @Test 
-    public void addAlreadyInBasket_conflict(){
-        when(fundingBasketService.addNeed("alice", 1L)).thenThrow(new IllegalStateException());
-
-        ResponseEntity<Need> response = fundingBasketController.add(AUTH_TOKEN, 1L);
-
-        assertEquals(HttpStatus.CONFLICT, response.getStatusCode());
-        verify(fundingBasketService).addNeed("alice", 1L);
-    }
-
-    // By: Adnan Heganovic
-    @Test 
-    public void addNeedNotAvailable_badRequest(){
-        when(fundingBasketService.addNeed("alice", 1l)).thenThrow(new IllegalArgumentException());
-
-        ResponseEntity<Need> response = fundingBasketController.add(AUTH_TOKEN, 1L);
-
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        verify(fundingBasketService).addNeed("alice", 1L);
+        verify(fundingBasketService).addNeed("alice", 1L, null);
     }
 
     // By: Adnan Heganovic
     @Test
-    public void addInternalError_internalServerError(){
-        when(fundingBasketService.addNeed("alice", 1L)).thenThrow(new IllegalArgumentException());
+    public void addNoAuthorization_Unauthorized() {
+        when(authService.getUsername(null)).thenReturn(Optional.empty());
 
-        ResponseEntity<Need> response = fundingBasketController.add(AUTH_TOKEN, 1L);
+        UnauthorizedException e = assertThrows(UnauthorizedException.class,
+                () -> fundingBasketController.add(null, 1L, null));
+        verify(fundingBasketService, never()).addNeed(anyString(), anyLong(), any());
+    }
 
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        verify(fundingBasketService).addNeed("alice", 1L);
+    // By: Adnan Heganovic
+    @Test
+    public void addUnknownToken_Unauthorized() {
+        when(authService.getUsername("stupid-token")).thenReturn(Optional.empty());
+
+        UnauthorizedException e = assertThrows(UnauthorizedException.class,
+                () -> fundingBasketController.add("Bearer stupid-token", 1L, null));
+        verify(fundingBasketService, never()).addNeed(anyString(), anyLong(), any());
+    }
+
+    // By: Adnan Heganovic
+    @Test
+    public void addNotBearer_Unauthorized() {
+        when(authService.getUsername(null)).thenReturn(Optional.empty());
+
+        UnauthorizedException e = assertThrows(UnauthorizedException.class,
+                () -> fundingBasketController.add("helper-token", 1L, null));
+        verify(fundingBasketService, never()).addNeed(anyString(), anyLong(), any());
+    }
+
+    // By: Adnan Heganovic
+    @Test
+    public void addManagerLoggedIn_Unauthorized() {
+        when(authService.getUsername("admin-token")).thenReturn(Optional.of("admin"));
+        when(authService.getRole("admin")).thenReturn(AuthService.MANAGER_ROLE);
+
+        UnauthorizedException e = assertThrows(UnauthorizedException.class,
+                () -> fundingBasketController.add("Bearer admin-token", 1L, null));
+        verify(fundingBasketService, never()).addNeed(anyString(), anyLong(), any());
+    }
+
+    // By: Adnan Heganovic
+    @Test
+    public void addNeedNotFound_notFound() {
+        when(fundingBasketService.addNeed("alice", 99L, null)).thenReturn(Optional.empty());
+
+        NotFoundException e = assertThrows(NotFoundException.class,
+                () -> fundingBasketController.add(AUTH_TOKEN, 99L, null));
+        verify(fundingBasketService).addNeed("alice", 99L, null);
+    }
+
+    // By: Adnan Heganovic
+    @Test
+    public void addAlreadyInBasket_conflict() {
+        when(fundingBasketService.addNeed("alice", 1L, null)).thenThrow(new IllegalStateException());
+
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> fundingBasketController.add(AUTH_TOKEN, 1L, null));
+        verify(fundingBasketService).addNeed("alice", 1L, null);
+    }
+
+    // By: Adnan Heganovic
+    @Test
+    public void addNeedNotAvailable_badRequest() {
+        when(fundingBasketService.addNeed("alice", 1l, null)).thenThrow(new IllegalArgumentException());
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> fundingBasketController.add(AUTH_TOKEN, 1L, null));
+        verify(fundingBasketService).addNeed("alice", 1L, null);
+    }
+
+    // By: Adnan Heganovic
+    @Test
+    public void addInternalError_internalServerError() {
+        when(fundingBasketService.addNeed("alice", 1L, null)).thenThrow(new IllegalArgumentException());
+
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> fundingBasketController.add(AUTH_TOKEN, 1L, null));
+        verify(fundingBasketService).addNeed("alice", 1L, null);
     }
 
     // By: Rumesh Gus
@@ -241,7 +239,7 @@ public class FundingBasketControllerTest {
         when(fundingBasketService.getBasket("alice")).thenReturn(List.of(need));
 
         // Invoke
-        ResponseEntity<List<Need>> response = fundingBasketController.get(AUTH_TOKEN);
+        ResponseEntity<?> response = fundingBasketController.get(AUTH_TOKEN);
 
         // Analyze
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -252,11 +250,10 @@ public class FundingBasketControllerTest {
     // By: Rumesh Gus
     @Test
     public void get_noToken_unauthorized() {
-        // Invoke
-        ResponseEntity<List<Need>> response = fundingBasketController.get(null);
-
-        // Analyze
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        // Invoke & Analyze
+        UnauthorizedException e = assertThrows(UnauthorizedException.class,
+                () -> fundingBasketController.get(null));
+        assertEquals("Helper login required", e.getMessage());
         verify(fundingBasketService, never()).getBasket(anyString());
     }
 
@@ -267,11 +264,10 @@ public class FundingBasketControllerTest {
         when(authService.getUsername("admin-token")).thenReturn(Optional.of("admin"));
         when(authService.getRole("admin")).thenReturn(AuthService.MANAGER_ROLE);
 
-        // Invoke
-        ResponseEntity<List<Need>> response = fundingBasketController.get("Bearer admin-token");
-
-        // Analyze
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        // Invoke & Analyze
+        UnauthorizedException e = assertThrows(UnauthorizedException.class,
+                () -> fundingBasketController.get("Bearer admin-token"));
+        assertEquals("Helper login required", e.getMessage());
         verify(fundingBasketService, never()).getBasket(anyString());
     }
 
@@ -281,32 +277,29 @@ public class FundingBasketControllerTest {
         // Setup
         when(fundingBasketService.getBasket("alice")).thenThrow(new RuntimeException("boom"));
 
-        // Invoke
-        ResponseEntity<List<Need>> response = fundingBasketController.get(AUTH_TOKEN);
-
-        // Analyze
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        // Invoke & Analyze
+        RuntimeException e = assertThrows(RuntimeException.class,
+                () -> fundingBasketController.get(AUTH_TOKEN));
+        assertEquals("boom", e.getMessage());
     }
 
     // By: Rumesh Gus
     @Test
     public void remove_noToken_unauthorized() {
-        // Invoke
-        ResponseEntity<?> response = fundingBasketController.remove(null, 19);
-
-        // Analyze
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        // Invoke & Analyze
+        UnauthorizedException e = assertThrows(UnauthorizedException.class,
+                () -> fundingBasketController.remove(null, 19));
+        assertEquals("Helper login required", e.getMessage());
         verify(fundingBasketService, never()).removeNeed(anyString(), anyLong());
     }
 
     // By: Rumesh Gus
     @Test
     public void search_noToken_unauthorized() {
-        // Invoke
-        ResponseEntity<List<Need>> response = fundingBasketController.search(null, "crew");
-
-        // Analyze
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        // Invoke & Analyze
+        UnauthorizedException e = assertThrows(UnauthorizedException.class,
+                () -> fundingBasketController.search(null, "crew"));
+        assertEquals("Helper login required", e.getMessage());
         verify(fundingBasketService, never()).searchBasket(anyString(), anyString());
     }
 
@@ -317,14 +310,100 @@ public class FundingBasketControllerTest {
         when(authService.getUsername("bob-token")).thenReturn(Optional.of("bob"));
         when(authService.getRole("bob")).thenReturn(AuthService.HELPER_ROLE);
         Need need = mock(Need.class);
-        when(fundingBasketService.addNeed("bob", 5L)).thenReturn(Optional.of(need));
+        when(fundingBasketService.addNeed("bob", 5L, null)).thenReturn(Optional.of(need));
 
         // Invoke
-        ResponseEntity<Need> response = fundingBasketController.add("Bearer bob-token", 5L);
+        ResponseEntity<?> response = fundingBasketController.add("Bearer bob-token", 5L, null);
 
         // Analyze
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        verify(fundingBasketService).addNeed("bob", 5L);
-        verify(fundingBasketService, never()).addNeed(eq("alice"), anyLong());
+        verify(fundingBasketService).addNeed("bob", 5L, null);
+        verify(fundingBasketService, never()).addNeed(eq("alice"), anyLong(), any());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void add_withAmount_passesAmountToService() {
+        // Setup
+        Need need = mock(Need.class);
+        when(fundingBasketService.addNeed("alice", 15L, 5.0)).thenReturn(Optional.of(need));
+
+        // Invoke
+        ResponseEntity<?> response = fundingBasketController.add(AUTH_TOKEN, 15L, new BasketRequest(5.0));
+
+        // Analyze
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(fundingBasketService).addNeed("alice", 15L, 5.0);
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void add_tooMuch_badRequestWithMessage() {
+        // Setup
+        when(fundingBasketService.addNeed("alice", 15L, 50.0))
+                .thenThrow(new IllegalArgumentException("Only 20 more can be added for Trash Grabbers"));
+
+        // Invoke & Analyze
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> fundingBasketController.add(AUTH_TOKEN, 15L, new BasketRequest(50.0)));
+        assertEquals("Only 20 more can be added for Trash Grabbers", e.getMessage());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void add_internalError_messageInBody() {
+        when(fundingBasketService.addNeed("alice", 1L, null)).thenThrow(new RuntimeException("boom"));
+
+        RuntimeException e = assertThrows(RuntimeException.class,
+                () -> fundingBasketController.add(AUTH_TOKEN, 1L, null));
+        assertEquals("boom", e.getMessage());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void amounts_helperLoggedIn_ok() {
+        when(fundingBasketService.getAmounts("alice")).thenReturn(Map.of(15L, 5.0));
+
+        ResponseEntity<?> response = fundingBasketController.amounts(AUTH_TOKEN);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(Map.of(15L, 5.0), response.getBody());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void amounts_noToken_unauthorized() {
+        UnauthorizedException e = assertThrows(UnauthorizedException.class,
+                () -> fundingBasketController.amounts(null));
+        assertEquals("Helper login required", e.getMessage());
+        verify(fundingBasketService, never()).getAmounts(anyString());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void amounts_serviceFails_internalServerError() {
+        when(fundingBasketService.getAmounts("alice")).thenThrow(new RuntimeException("boom"));
+
+        RuntimeException e = assertThrows(RuntimeException.class,
+                () -> fundingBasketController.amounts(AUTH_TOKEN));
+        assertEquals("boom", e.getMessage());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void remove_notInBasket_notFoundWithMessage() {
+        when(fundingBasketService.removeNeed("alice", 999L)).thenReturn(false);
+
+        NotFoundException e = assertThrows(NotFoundException.class,
+                () -> fundingBasketController.remove(AUTH_TOKEN, 999));
+        assertEquals("Need is not in your basket", e.getMessage());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void get_noToken_unauthorizedWithMessage() {
+        UnauthorizedException e = assertThrows(UnauthorizedException.class,
+                () -> fundingBasketController.get(null));
+        assertEquals("Helper login required", e.getMessage());
     }
 }

@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, ElementRef, inject, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
+import { MessageService } from '../../services/message.service';
 
 @Component({
   imports: [FormsModule],
@@ -40,8 +41,9 @@ export class LoginModal {
           this.errorMessage = 'Invalid username or password';
         }
       },
-      error: () => {
-        this.errorMessage = 'Login failed. Please try again.';
+      error: (err) => {
+        // e.g. "Username is required" (400)
+        this.errorMessage = MessageService.errorText(err, 'Login failed. Please try again.');
       },
     });
   }

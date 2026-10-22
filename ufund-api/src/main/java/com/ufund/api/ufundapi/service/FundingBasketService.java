@@ -1,17 +1,19 @@
 package com.ufund.api.ufundapi.service;
 
-import com.ufund.api.ufundapi.entity.Need;
-import com.ufund.api.ufundapi.repository.FundingBasketRepository;
-import com.ufund.api.ufundapi.repository.NeedRepository;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.stream.Collectors;
-import java.util.Optional;
+import com.ufund.api.ufundapi.entity.Need;
+import com.ufund.api.ufundapi.repository.FundingBasketRepository;
+import com.ufund.api.ufundapi.repository.NeedRepository;
 
 /**
  * Contains business logic for the Funding Basket.
@@ -39,10 +41,11 @@ public class FundingBasketService {
      *
      * @param fundingBasketRepository {@link FundingBasketRepository} to interact
      *                                with basket storage
-     * @param needRepository          {@link NeedRepository} to retrieve full Need objects
+     * @param needRepository          {@link NeedRepository} to retrieve full Need
+     *                                objects
      */
     public FundingBasketService(FundingBasketRepository fundingBasketRepository,
-                                NeedRepository needRepository) {
+            NeedRepository needRepository) {
         this.fundingBasketRepository = fundingBasketRepository;
         this.needRepository = needRepository;
     }
@@ -54,18 +57,30 @@ public class FundingBasketService {
      * @param username The helper whose basket is being read
      * @return The needs in the basket. Can be empty.
      */
-    public List<Need> getBasket(String username){
-        synchronized (lock){
+    public List<Need> getBasket(String username) {
+        synchronized (lock) {
             List<Need> results = new ArrayList<>();
 
             for (long id : fundingBasketRepository.getBasket(username)) {
-                Optional<Need> need =  needRepository.findById(id);
-                if(need.isPresent()){
+                Optional<Need> need = needRepository.findById(id);
+                if (need.isPresent()) {
                     results.add(need.get());
                 }
             }
             logger.info("Basket for helper {}: {}", username, results);
             return results;
+        }
+    }
+
+    /**
+     * Gets how much the helper wants to give to each need in their basket.
+     *
+     * @param username The helper whose basket is being read
+     * @return Map of need ID to amount (items, dollars or hours). Can be empty.
+     */
+    public Map<Long, Double> getAmounts(String username) {
+        synchronized (lock) {
+            return fundingBasketRepository.getAmounts(username);
         }
     }
 
@@ -115,27 +130,64 @@ public class FundingBasketService {
         }
     }
 
-    public Optional<Need> addNeed(String username, long needId){
+    /**
+     * Adds a {@linkplain Need need} to the helper's basket, or adds more to it
+     * if it is already there. The total in the basket can never be more than
+     * what the need still requires.
+     *
+     * @param username The helper whose basket is being changed
+     * @param needId   The need being added
+     * @param amount   Items, dollars or hours to give. If null, whatever is
+     *                 still needed is added.
+     * @return The need, or empty if it does not exist
+     * @throws IllegalArgumentException if the amount is not allowed, the need is
+     *                                  fully funded, or the amount is more than
+     *                                  needed
+     * @throws IllegalStateException    if no amount was given and the basket
+     *                                  already
+     *                                  covers everything still needed
+     */
+    public Optional<Need> addNeed(String username, long needId, Double amount) {
         synchronized (lock) {
             Optional<Need> foundNeed = needRepository.findById(needId);
-            if (foundNeed.isEmpty()){
+            if (foundNeed.isEmpty()) {
                 logger.warn("Need not found: {}", needId);
                 return Optional.empty();
             }
 
-            if (fundingBasketRepository.contains(username, needId)){
-                logger.warn("Need {} already in helper {}'s basket", 
-                needId, username);
-                throw new IllegalStateException("Need already in basket");
+            Need need = foundNeed.get();
+            if (need.isFulfilled()) {
+                throw new IllegalArgumentException(need.getName() + " is already fully funded");
             }
 
-            if (foundNeed.get().isFulfilled()){
-                throw new IllegalArgumentException("Need is not available to fund");
+            double inBasket = fundingBasketRepository.getAmounts(username).getOrDefault(needId, 0.0);
+            double left = NeedFunding.remaining(need) - inBasket;
+
+            // No amount means "everything that is still needed"
+            if (amount == null) {
+                if (left <= NeedFunding.EPSILON) {
+                    logger.warn("Need {} already fully covered by helper {}'s basket",
+                            needId, username);
+                    throw new IllegalStateException("Your basket already covers everything still needed for "
+                            + need.getName());
+                }
+                amount = left;
             }
 
-            fundingBasketRepository.add(username, needId);
-            logger.info("Need {} added to helper {}'s basket", needId, 
-            username);
+            if (amount <= 0) {
+                throw new IllegalArgumentException("Amount must be more than 0");
+            }
+            if (!NeedFunding.isValidAmount(need, amount)) {
+                throw new IllegalArgumentException("Amount for " + need.getName() + " must be a whole number");
+            }
+            if (amount > left + NeedFunding.EPSILON) {
+                throw new IllegalArgumentException("Only " + NeedFunding.describe(need, Math.max(0, left))
+                        + " more can be added for " + need.getName());
+            }
+
+            fundingBasketRepository.add(username, needId, inBasket + amount);
+            logger.info("Added {} of need {} to helper {}'s basket", amount, needId,
+                    username);
             return foundNeed;
 
         }

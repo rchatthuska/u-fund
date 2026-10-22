@@ -1,19 +1,32 @@
 package com.ufund.api.ufundapi.service;
 
-import com.ufund.api.ufundapi.entity.Need;
-import com.ufund.api.ufundapi.entity.PhysicalNeed;
-import com.ufund.api.ufundapi.repository.FundingBasketRepository;
-import com.ufund.api.ufundapi.repository.NeedRepository;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.*;
+import com.ufund.api.ufundapi.entity.MonetaryNeed;
+import com.ufund.api.ufundapi.entity.Need;
+import com.ufund.api.ufundapi.entity.PhysicalNeed;
+import com.ufund.api.ufundapi.entity.VolunteerNeed;
+import com.ufund.api.ufundapi.repository.FundingBasketRepository;
+import com.ufund.api.ufundapi.repository.NeedRepository;
 
 /**
  * Test the Funding Basket Service class
@@ -33,7 +46,6 @@ public class FundingBasketServiceTest {
         needRepository = mock(NeedRepository.class);
         fundingBasketService = new FundingBasketService(fundingBasketRepository, needRepository);
     }
-
 
     // By: Dylan Masters
     @Test
@@ -127,65 +139,171 @@ public class FundingBasketServiceTest {
     }
 
     // By: Adnan Heganovic
-    @Test 
-    public void addNeed_ValidNeed_success(){
+    @Test
+    public void addNeed_ValidNeed_success() {
         Need need = new PhysicalNeed(1L, "Blankets", "Warm Blankets", 10, 0, 12.5);
 
         when(needRepository.findById(1L)).thenReturn(Optional.of(need));
-        when(fundingBasketRepository.contains("alice", 1L)).thenReturn(false);
 
-        Optional<Need> result = fundingBasketService.addNeed("alice", 1L);
+        Optional<Need> result = fundingBasketService.addNeed("alice", 1L, null);
 
+        // No amount means everything still needed
         assertTrue(result.isPresent());
         assertEquals(need, result.get());
-        verify(fundingBasketRepository).add("alice", 1L);
+        verify(fundingBasketRepository).add("alice", 1L, 10.0);
     }
 
     // By: Adnan Heganovic
-    @Test 
-    public void addNeed_NeedNotFound_empty(){
+    @Test
+    public void addNeed_NeedNotFound_empty() {
         when(needRepository.findById(99L)).thenReturn(Optional.empty());
 
-        Optional<Need> result = fundingBasketService.addNeed("alice", 99L);
+        Optional<Need> result = fundingBasketService.addNeed("alice", 99L, null);
 
         assertTrue(result.isEmpty());
-        verify(fundingBasketRepository, never()).add(anyString(), anyLong());
+        verify(fundingBasketRepository, never()).add(anyString(), anyLong(), anyDouble());
     }
 
     // By: Adnan Heganovic
-    @Test 
-    public void addNeed_AlreadyInBasket_throwsException(){
+    @Test
+    public void addNeed_AlreadyInBasket_throwsException() {
         Need need = new PhysicalNeed(1L, "Blankets", "Warm Blankets", 10, 0, 12.5);
 
         when(needRepository.findById(1L)).thenReturn(Optional.of(need));
-        when(fundingBasketRepository.contains("alice", 1L)).thenReturn(true);
+        when(fundingBasketRepository.getAmounts("alice")).thenReturn(Map.of(1L, 10.0));
 
-        assertThrows(IllegalStateException.class, () -> fundingBasketService.addNeed("alice", 1L));
-        verify(fundingBasketRepository, never()).add(anyString(), anyLong());
+        // The basket already covers all 10 still needed
+        assertThrows(IllegalStateException.class, () -> fundingBasketService.addNeed("alice", 1L, null));
+        verify(fundingBasketRepository, never()).add(anyString(), anyLong(), anyDouble());
     }
 
     // By: Adnan Heganovic
-    @Test 
-    public void addNeed_FulfilledNeed_throwsException(){
+    @Test
+    public void addNeed_FulfilledNeed_throwsException() {
         Need need = new PhysicalNeed(1L, "Blankets", "Warm Blankets", 10, 10, 12.5);
 
         when(needRepository.findById(1L)).thenReturn(Optional.of(need));
-        when(fundingBasketRepository.contains("alice", 1L)).thenReturn(false);
 
-        assertThrows(IllegalArgumentException.class, () -> fundingBasketService.addNeed("alice", 1L));
-        verify(fundingBasketRepository, never()).add(anyString(), anyLong());
+        assertThrows(IllegalArgumentException.class, () -> fundingBasketService.addNeed("alice", 1L, null));
+        verify(fundingBasketRepository, never()).add(anyString(), anyLong(), anyDouble());
     }
 
     // By: Adnan Heganovic
-    @Test 
-    public void addNeed_RepositoryFails_throwsException(){
+    @Test
+    public void addNeed_RepositoryFails_throwsException() {
         Need need = new PhysicalNeed(1L, "Blankets", "Warm Blankets", 10, 0, 12.5);
 
         when(needRepository.findById(1L)).thenReturn(Optional.of(need));
-        when(fundingBasketRepository.contains("alice", 1L)).thenReturn(false);
-        doThrow(new RuntimeException()).when(fundingBasketRepository).add("alice", 1L);
+        doThrow(new RuntimeException()).when(fundingBasketRepository).add("alice", 1L, 10.0);
 
-        assertThrows(RuntimeException.class, () -> fundingBasketService.addNeed("alice", 1L));
+        assertThrows(RuntimeException.class, () -> fundingBasketService.addNeed("alice", 1L, null));
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void addNeed_partialAmount_addsOnlyThatAmount() {
+        // Setup: 30 needed, 10 already provided, so 20 left
+        Need need = new PhysicalNeed(15L, "Trash Grabbers", "Grabbers", 30, 10, 11.99);
+        when(needRepository.findById(15L)).thenReturn(Optional.of(need));
+
+        // Invoke
+        fundingBasketService.addNeed("alice", 15L, 5.0);
+
+        // Analyze
+        verify(fundingBasketRepository).add("alice", 15L, 5.0);
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void addNeed_againAddsToBasketAmount() {
+        // Setup: 20 left, 5 already in the basket
+        Need need = new PhysicalNeed(15L, "Trash Grabbers", "Grabbers", 30, 10, 11.99);
+        when(needRepository.findById(15L)).thenReturn(Optional.of(need));
+        when(fundingBasketRepository.getAmounts("alice")).thenReturn(Map.of(15L, 5.0));
+
+        // Invoke
+        fundingBasketService.addNeed("alice", 15L, 7.0);
+
+        // Analyze
+        verify(fundingBasketRepository).add("alice", 15L, 12.0);
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void addNeed_noAmount_addsWhatIsLeftAfterBasket() {
+        // Setup: 20 left, 5 already in the basket
+        Need need = new PhysicalNeed(15L, "Trash Grabbers", "Grabbers", 30, 10, 11.99);
+        when(needRepository.findById(15L)).thenReturn(Optional.of(need));
+        when(fundingBasketRepository.getAmounts("alice")).thenReturn(Map.of(15L, 5.0));
+
+        // Invoke
+        fundingBasketService.addNeed("alice", 15L, null);
+
+        // Analyze
+        verify(fundingBasketRepository).add("alice", 15L, 20.0);
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void addNeed_moreThanNeeded_throwsWithMessage() {
+        // Setup: 20 left, 5 already in the basket, so only 15 more allowed
+        Need need = new PhysicalNeed(15L, "Trash Grabbers", "Grabbers", 30, 10, 11.99);
+        when(needRepository.findById(15L)).thenReturn(Optional.of(need));
+        when(fundingBasketRepository.getAmounts("alice")).thenReturn(Map.of(15L, 5.0));
+
+        // Invoke
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> fundingBasketService.addNeed("alice", 15L, 16.0));
+
+        // Analyze
+        assertEquals("Only 15 more can be added for Trash Grabbers", e.getMessage());
+        verify(fundingBasketRepository, never()).add(anyString(), anyLong(), anyDouble());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void addNeed_zeroOrNegativeAmount_throws() {
+        Need need = new PhysicalNeed(15L, "Trash Grabbers", "Grabbers", 30, 0, 11.99);
+        when(needRepository.findById(15L)).thenReturn(Optional.of(need));
+
+        assertThrows(IllegalArgumentException.class, () -> fundingBasketService.addNeed("alice", 15L, 0.0));
+        assertThrows(IllegalArgumentException.class, () -> fundingBasketService.addNeed("alice", 15L, -3.0));
+        verify(fundingBasketRepository, never()).add(anyString(), anyLong(), anyDouble());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void addNeed_fractionOfItemOrHour_throws() {
+        Need items = new PhysicalNeed(15L, "Trash Grabbers", "Grabbers", 30, 0, 11.99);
+        Need hours = new VolunteerNeed(19L, "Cleanup Crew", "Volunteers", 40, 0);
+        when(needRepository.findById(15L)).thenReturn(Optional.of(items));
+        when(needRepository.findById(19L)).thenReturn(Optional.of(hours));
+
+        assertThrows(IllegalArgumentException.class, () -> fundingBasketService.addNeed("alice", 15L, 2.5));
+        assertThrows(IllegalArgumentException.class, () -> fundingBasketService.addNeed("alice", 19L, 1.5));
+        verify(fundingBasketRepository, never()).add(anyString(), anyLong(), anyDouble());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void addNeed_moneyWithCents_allowed() {
+        // Setup: $600 target, $100 funded
+        Need need = new MonetaryNeed(17L, "Test Kits", "Kits", 600.0, 100.0);
+        when(needRepository.findById(17L)).thenReturn(Optional.of(need));
+
+        // Invoke
+        fundingBasketService.addNeed("alice", 17L, 25.50);
+
+        // Analyze
+        verify(fundingBasketRepository).add("alice", 17L, 25.50);
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void getAmounts_returnsRepositoryAmounts() {
+        when(fundingBasketRepository.getAmounts("alice")).thenReturn(Map.of(15L, 5.0));
+
+        assertEquals(Map.of(15L, 5.0), fundingBasketService.getAmounts("alice"));
     }
 
     // By: Rumesh Gus

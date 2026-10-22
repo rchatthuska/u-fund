@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { NeedService } from '../../services/need.service';
 import { FormsModule } from '@angular/forms';
+import { MessageService } from '../../services/message.service';
 import { Need, NeedBase } from '../../needs';
 
 @Component({
@@ -239,10 +240,14 @@ export class NeedManagementModal {
         this.needSaved.emit();
         this.close();
       },
-      error: () => {
-        this.fieldErrors['submit'] = this.isEditMode
-          ? 'Failed to update need. Please try again.'
-          : 'Failed to create need. Please try again.';
+      error: (err) => {
+        // e.g. 'A need named "Blankets" already exists' (409)
+        this.fieldErrors['submit'] = MessageService.errorText(
+          err,
+          this.isEditMode
+            ? 'Failed to update need. Please try again.'
+            : 'Failed to create need. Please try again.',
+        );
       },
     });
   }

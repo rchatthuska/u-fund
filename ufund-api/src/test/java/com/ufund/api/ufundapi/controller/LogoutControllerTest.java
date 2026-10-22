@@ -1,14 +1,16 @@
-
 package com.ufund.api.ufundapi.controller;
 
-import com.ufund.api.ufundapi.service.AuthService;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import com.ufund.api.ufundapi.service.AuthService;
 
 /**
  * Tests the logout controller and its HTTP responses.
@@ -37,8 +39,7 @@ class LogoutControllerTest {
         // Simulate a successful logout
         when(authService.logout("abc")).thenReturn(true);
 
-        ResponseEntity<String> response =
-                controller.logout("Bearer abc");
+        ResponseEntity<String> response = controller.logout("Bearer abc");
 
         // Check that the token was logged out
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -64,8 +65,7 @@ class LogoutControllerTest {
         // Simulate a token that does not exist
         when(authService.logout("invalid")).thenReturn(false);
 
-        ResponseEntity<String> response =
-                controller.logout("Bearer invalid");
+        ResponseEntity<String> response = controller.logout("Bearer invalid");
 
         assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
     }
@@ -80,11 +80,9 @@ class LogoutControllerTest {
                 .thenReturn(true)
                 .thenReturn(false);
 
-        ResponseEntity<String> first =
-                controller.logout("Bearer abc");
+        ResponseEntity<String> first = controller.logout("Bearer abc");
 
-        ResponseEntity<String> second =
-                controller.logout("Bearer abc");
+        ResponseEntity<String> second = controller.logout("Bearer abc");
 
         // Check that the token is rejected after logout
         assertEquals(HttpStatus.OK, first.getStatusCode());

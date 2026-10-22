@@ -1,11 +1,11 @@
 package com.ufund.api.ufundapi.entity;
 
+import java.util.Objects;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-
-import java.util.Objects;
 
 /**
  * Represents a Need entity in the organization's cupboard.
@@ -24,7 +24,8 @@ import java.util.Objects;
 })
 public abstract class Need {
 
-    // will be ignored in serialization / deserialization as static variables don't belong to instances
+    // will be ignored in serialization / deserialization as static variables don't
+    // belong to instances
     private static final String STRING_FORMAT = "Need [id=%d, name=%s]";
 
     @JsonProperty("id")
@@ -78,7 +79,8 @@ public abstract class Need {
     }
 
     /**
-     * Sets the name of the need - necessary for JSON object to Java object deserialization
+     * Sets the name of the need - necessary for JSON object to Java object
+     * deserialization
      *
      * @param name The name of the need
      */

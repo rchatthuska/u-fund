@@ -2,6 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Need } from '../needs';
+import { ApiMessage } from './message.service';
 
 @Service()
 export class BasketService {
@@ -31,7 +32,7 @@ export class BasketService {
     return this.http.get<Need[]>(`http://localhost:8080/basket?name=${query}`, this.httpOptions);
   }
 
-  checkoutNeeds(): Observable<void> {
-    return this.http.post<void>(`http://localhost:8080/basket/checkout`, this.httpOptions);
+  checkoutNeeds(): Observable<ApiMessage> {
+    return this.http.post<ApiMessage>(`http://localhost:8080/basket/checkout`, null, this.httpOptions);
   }
 }

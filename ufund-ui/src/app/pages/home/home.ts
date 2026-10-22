@@ -5,6 +5,7 @@ import { NeedService } from '../../services/need.service';
 import { BasketService } from '../../services/basket.service';
 import { AuthService } from '../../services/auth.service';
 import { AppService } from '../../services/app.service';
+import { MessageService } from '../../services/message.service';
 import { distinctUntilChanged, Subject } from 'rxjs';
 import { Need } from '../../needs';
 
@@ -26,6 +27,7 @@ export class Home {
 
   private needService: NeedService = inject(NeedService);
   private basketService: BasketService = inject(BasketService);
+  private messages: MessageService = inject(MessageService);
   protected needs: WritableSignal<Need[]> = signal<Need[]>([]);
   private searchText = new Subject<string>();
 
@@ -35,7 +37,10 @@ export class Home {
   }
 
   getNeeds(): void {
-    this.needService.getNeeds().subscribe((needs) => this.needs.set(needs));
+    this.needService.getNeeds().subscribe({
+      next: (needs) => this.needs.set(needs),
+      error: (err) => this.messages.error(err, 'Could not load needs'),
+    });
   }
 
   ngOnInit(): void {
@@ -50,16 +55,32 @@ export class Home {
   }
 
   deleteNeed(need: Need): void {
-    this.needService.deleteNeed(need.id).subscribe(() => this.getNeeds());
+    this.needService.deleteNeed(need.id).subscribe({
+      next: () => {
+        this.messages.success(`Deleted ${need.name}`);
+        this.getNeeds();
+      },
+      error: (err) => this.messages.error(err, `Could not delete ${need.name}`),
+    });
   }
 
   addNeed(need: Need): void {
-    this.basketService.addNeed(need).subscribe(() => this.getNeeds());
+    this.basketService.addNeed(need).subscribe({
+      next: () => {
+        this.messages.success(`Added ${need.name} to your basket`);
+        this.getNeeds();
+      },
+      // e.g. "Your basket already covers everything still needed for ..." (409)
+      error: (err) => this.messages.error(err, `Could not add ${need.name} to your basket`),
+    });
   }
 
   search(query: string): void {
     query = query.trim();
-    this.needService.searchNeeds(query).subscribe((needs) => this.needs.set(needs));
+    this.needService.searchNeeds(query).subscribe({
+      next: (needs) => this.needs.set(needs),
+      error: (err) => this.messages.error(err, 'Could not search needs'),
+    });
   }
 
   onCreateNeed(): void {

@@ -1,9 +1,12 @@
 
 package com.ufund.api.ufundapi.controller;
 
-import com.ufund.api.ufundapi.service.AuthService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ufund.api.ufundapi.service.AuthService;
 
 /**
  * Handles REST API requests for logging users out.
@@ -32,8 +35,7 @@ public class LogoutController {
      */
     @PostMapping("/logout")
     public ResponseEntity<String> logout(
-            @RequestHeader(value = "Authorization", required = false)
-            String authorization) {
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
 
         // Get the token from the request header
         String token = extractToken(authorization);
