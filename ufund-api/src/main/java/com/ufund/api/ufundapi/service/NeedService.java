@@ -1,13 +1,14 @@
 package com.ufund.api.ufundapi.service;
 
-import com.ufund.api.ufundapi.entity.Need;
-import com.ufund.api.ufundapi.repository.NeedRepository;
+import java.util.List;
+import java.util.Optional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Optional;
+import com.ufund.api.ufundapi.entity.Need;
+import com.ufund.api.ufundapi.repository.NeedRepository;
 
 /**
  * Contains business logic of the server.
@@ -66,7 +67,8 @@ public class NeedService {
      * Find a {@linkplain Need Need} by a given id.
      *
      * @param id identifier of a {@linkplain Need need}
-     * @return an Optional of a {@linkplain Need need} if a need with such id exists<br/>
+     * @return an Optional of a {@linkplain Need need} if a need with such id
+     *         exists<br/>
      *         an empty Optional if a need with such id doesn't exist
      */
     public Optional<Need> get(long id) {
@@ -76,8 +78,9 @@ public class NeedService {
     /**
      * Find all within the cupboard.
      *
-     * @return a list of {@linkplain Need needs}. Can be empty if there are no matching needs.
-     * If the parameter is empty, returns the whole cupboard
+     * @return a list of {@linkplain Need needs}. Can be empty if there are no
+     *         matching needs.
+     *         If the parameter is empty, returns the whole cupboard
      */
     public List<Need> list() {
         synchronized (lock) {
@@ -93,8 +96,9 @@ public class NeedService {
      * Find all within the cupboard that contain the text.
      *
      * @param text name filtering criteria for needs
-     * @return a list of {@linkplain Need needs}. Can be empty if there are no matching needs.
-     * If the parameter is empty, returns the whole cupboard
+     * @return a list of {@linkplain Need needs}. Can be empty if there are no
+     *         matching needs.
+     *         If the parameter is empty, returns the whole cupboard
      */
     public List<Need> search(String text) {
         synchronized (lock) {
@@ -111,10 +115,12 @@ public class NeedService {
      *
      * @param id   need's identifier
      * @param need need's new values
-     * @return an Optional of a {@linkplain Need need} if the need with the given id exists
-     * and was updated successfully<br/>
-     * an empty Optional if a {@linkplain Need need} with such id didn't exist
-     * <p>
+     * @return an Optional of a {@linkplain Need need} if the need with the given id
+     *         exists
+     *         and was updated successfully<br/>
+     *         an empty Optional if a {@linkplain Need need} with such id didn't
+     *         exist
+     *         <p>
      */
     public Optional<Need> update(Long id, Need need) {
         synchronized (lock) {
@@ -123,11 +129,10 @@ public class NeedService {
                 logger.warn("Need not found: {}", id);
                 return Optional.empty();
             }
-    
+
             Need needToReturn = needRepository.update(id, need);
             logger.info("Need updated: {}", needToReturn);
             return Optional.of(needToReturn);
-
 
         }
     }

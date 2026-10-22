@@ -7,7 +7,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  * <p>
  * Other fields are ignored, so the UI can still send the whole need.
  *
- * @param amount items, dollars or hours to give; null means whatever is still needed
+ * @param amount items, dollars or hours to give; null means whatever is still
+ *               needed
  *
  * @author Team 1A
  */

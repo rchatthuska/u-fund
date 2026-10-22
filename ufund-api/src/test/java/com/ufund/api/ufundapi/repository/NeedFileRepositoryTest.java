@@ -1,20 +1,27 @@
 package com.ufund.api.ufundapi.repository;
 
-import com.ufund.api.ufundapi.entity.MonetaryNeed;
-import com.ufund.api.ufundapi.entity.Need;
-import com.ufund.api.ufundapi.entity.PhysicalNeed;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import tools.jackson.databind.ObjectMapper;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import com.ufund.api.ufundapi.entity.MonetaryNeed;
+import com.ufund.api.ufundapi.entity.Need;
+import com.ufund.api.ufundapi.entity.PhysicalNeed;
+
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Test the Need File Repository class against a real temporary file,
@@ -39,12 +46,13 @@ public class NeedFileRepositoryTest {
     public void setupNeedsFile() throws Exception {
         needsFile = tempDir.resolve("needs.json");
         objectMapper = new ObjectMapper();
-        Files.writeString(needsFile, """
-                [
-                  {"type":"physical","id":0,"name":"Blankets","description":"Warm blankets","quantityRequired":20,"quantityProvided":0,"unitPrice":15.0},
-                  {"type":"physical","id":1,"name":"Canned Food","description":"Non-perishable food","quantityRequired":50,"quantityProvided":10,"unitPrice":2.5}
-                ]
-                """);
+        Files.writeString(needsFile,
+                """
+                        [
+                          {"type":"physical","id":0,"name":"Blankets","description":"Warm blankets","quantityRequired":20,"quantityProvided":0,"unitPrice":15.0},
+                          {"type":"physical","id":1,"name":"Canned Food","description":"Non-perishable food","quantityRequired":50,"quantityProvided":10,"unitPrice":2.5}
+                        ]
+                        """);
     }
 
     /**
@@ -261,7 +269,7 @@ public class NeedFileRepositoryTest {
         assertTrue(restarted.findById(0).isEmpty());
         assertEquals(1, restarted.findAll().size());
     }
-    
+
     // Tests that funding a physical need is saved correctly
     @Test
     public void checkout_physicalNeedFundingSurvivesRestart() {
@@ -276,8 +284,7 @@ public class NeedFileRepositoryTest {
         NeedFileRepository restarted = newRepository();
 
         // Analyze
-        PhysicalNeed result =
-                (PhysicalNeed) restarted.findById(0L).orElseThrow();
+        PhysicalNeed result = (PhysicalNeed) restarted.findById(0L).orElseThrow();
 
         assertEquals(20, result.getQuantityProvided());
         assertTrue(result.isFulfilled());
@@ -297,8 +304,7 @@ public class NeedFileRepositoryTest {
         NeedFileRepository restarted = newRepository();
 
         // Analyze
-        PhysicalNeed result =
-                (PhysicalNeed) restarted.findById(0L).orElseThrow();
+        PhysicalNeed result = (PhysicalNeed) restarted.findById(0L).orElseThrow();
 
         assertEquals(10, result.getQuantityProvided());
         assertFalse(result.isFulfilled());

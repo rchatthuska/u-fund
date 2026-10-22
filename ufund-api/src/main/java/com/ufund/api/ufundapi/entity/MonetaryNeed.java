@@ -1,8 +1,8 @@
 package com.ufund.api.ufundapi.entity;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import java.util.Objects;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Represents a need that is met with money, tracked as a target amount and
@@ -12,7 +12,8 @@ import java.util.Objects;
  */
 public class MonetaryNeed extends Need {
 
-    // will be ignored in serialization / deserialization as static variables don't belong to instances
+    // will be ignored in serialization / deserialization as static variables don't
+    // belong to instances
     private static final String STRING_FORMAT = "MonetaryNeed [id=%d, name=%s, funded=%.2f/%.2f]";
 
     @JsonProperty("targetAmount")

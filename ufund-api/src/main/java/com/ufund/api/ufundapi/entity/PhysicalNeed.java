@@ -1,8 +1,8 @@
 package com.ufund.api.ufundapi.entity;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
 import java.util.Objects;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Represents a need for physical items that helpers buy, tracked as a
@@ -12,7 +12,8 @@ import java.util.Objects;
  */
 public class PhysicalNeed extends Need {
 
-    // will be ignored in serialization / deserialization as static variables don't belong to instances
+    // will be ignored in serialization / deserialization as static variables don't
+    // belong to instances
     private static final String STRING_FORMAT = "PhysicalNeed [id=%d, name=%s, provided=%d/%d]";
 
     @JsonProperty("quantityRequired")
@@ -35,7 +36,7 @@ public class PhysicalNeed extends Need {
      * @param unitPrice        The price of a single item
      */
     public PhysicalNeed(Long id, String name, String description,
-                        int quantityRequired, int quantityProvided, double unitPrice) {
+            int quantityRequired, int quantityProvided, double unitPrice) {
         super(id, name, description);
         this.quantityRequired = quantityRequired;
         this.quantityProvided = quantityProvided;
@@ -99,7 +100,8 @@ public class PhysicalNeed extends Need {
     /**
      * {@inheritDoc}
      * <p>
-     * A physical need is fulfilled once the provided quantity reaches the requirement.
+     * A physical need is fulfilled once the provided quantity reaches the
+     * requirement.
      */
     @Override
     public boolean isFulfilled() {

@@ -1,23 +1,32 @@
 package com.ufund.api.ufundapi.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
 import com.ufund.api.ufundapi.entity.MonetaryNeed;
 import com.ufund.api.ufundapi.entity.Need;
 import com.ufund.api.ufundapi.entity.PhysicalNeed;
 import com.ufund.api.ufundapi.entity.VolunteerNeed;
 import com.ufund.api.ufundapi.repository.FundingBasketRepository;
 import com.ufund.api.ufundapi.repository.NeedRepository;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyDouble;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.*;
 
 /**
  * Test the Funding Basket Service class
@@ -37,7 +46,6 @@ public class FundingBasketServiceTest {
         needRepository = mock(NeedRepository.class);
         fundingBasketService = new FundingBasketService(fundingBasketRepository, needRepository);
     }
-
 
     // By: Dylan Masters
     @Test
@@ -131,8 +139,8 @@ public class FundingBasketServiceTest {
     }
 
     // By: Adnan Heganovic
-    @Test 
-    public void addNeed_ValidNeed_success(){
+    @Test
+    public void addNeed_ValidNeed_success() {
         Need need = new PhysicalNeed(1L, "Blankets", "Warm Blankets", 10, 0, 12.5);
 
         when(needRepository.findById(1L)).thenReturn(Optional.of(need));
@@ -146,8 +154,8 @@ public class FundingBasketServiceTest {
     }
 
     // By: Adnan Heganovic
-    @Test 
-    public void addNeed_NeedNotFound_empty(){
+    @Test
+    public void addNeed_NeedNotFound_empty() {
         when(needRepository.findById(99L)).thenReturn(Optional.empty());
 
         Optional<Need> result = fundingBasketService.addNeed("alice", 99L, null);
@@ -157,8 +165,8 @@ public class FundingBasketServiceTest {
     }
 
     // By: Adnan Heganovic
-    @Test 
-    public void addNeed_AlreadyInBasket_throwsException(){
+    @Test
+    public void addNeed_AlreadyInBasket_throwsException() {
         Need need = new PhysicalNeed(1L, "Blankets", "Warm Blankets", 10, 0, 12.5);
 
         when(needRepository.findById(1L)).thenReturn(Optional.of(need));
@@ -170,8 +178,8 @@ public class FundingBasketServiceTest {
     }
 
     // By: Adnan Heganovic
-    @Test 
-    public void addNeed_FulfilledNeed_throwsException(){
+    @Test
+    public void addNeed_FulfilledNeed_throwsException() {
         Need need = new PhysicalNeed(1L, "Blankets", "Warm Blankets", 10, 10, 12.5);
 
         when(needRepository.findById(1L)).thenReturn(Optional.of(need));
@@ -181,8 +189,8 @@ public class FundingBasketServiceTest {
     }
 
     // By: Adnan Heganovic
-    @Test 
-    public void addNeed_RepositoryFails_throwsException(){
+    @Test
+    public void addNeed_RepositoryFails_throwsException() {
         Need need = new PhysicalNeed(1L, "Blankets", "Warm Blankets", 10, 0, 12.5);
 
         when(needRepository.findById(1L)).thenReturn(Optional.of(need));

@@ -1,17 +1,21 @@
 package com.ufund.api.ufundapi.repository;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import tools.jackson.databind.ObjectMapper;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Test the Funding Basket File Repository class against a real temporary file,
@@ -35,10 +39,10 @@ public class FundingBasketFileRepositoryTest {
 
         // Write initial JSON basket data
         Files.writeString(basketFile, """
-            {
-              "alice": {"15": 1, "16": 2, "17": 3}
-            }
-        """);
+                    {
+                      "alice": {"15": 1, "16": 2, "17": 3}
+                    }
+                """);
     }
 
     /**

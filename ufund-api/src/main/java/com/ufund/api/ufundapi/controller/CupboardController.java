@@ -1,23 +1,31 @@
 package com.ufund.api.ufundapi.controller;
 
+import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.ufund.api.ufundapi.controller.exceptions.BadRequestException;
+import com.ufund.api.ufundapi.controller.exceptions.ConflictException;
+import com.ufund.api.ufundapi.controller.exceptions.NotFoundException;
 import com.ufund.api.ufundapi.entity.Need;
 import com.ufund.api.ufundapi.service.AuthService;
 import com.ufund.api.ufundapi.service.NeedService;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Optional;
-
-import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 /**
  * Handles REST API requests for the Need resource
- * <p>
- * {@literal @}RestController Spring annotation identifies this class as a REST
- * API
- * request handler to the Spring framework
  *
  * @author Team 1A
  */
@@ -32,9 +40,7 @@ public class CupboardController {
      * Creates a REST API controller to respond to requests
      *
      * @param needService {@link NeedService service class} to interact with the
-     *                    business
-     *                    logic for needs.<br/>
-     *                    This dependency is found and injected by Spring Framework
+     *                    business logic for needs.
      * @param authService service used to check if the caller is the manager
      */
     public CupboardController(NeedService needService, AuthService authService) {
@@ -46,109 +52,66 @@ public class CupboardController {
      * Creates a {@linkplain Need Need} with the provided need object
      *
      * @param need {@link Need Need} to create
-     * @return ResponseEntity with created {@link Need Need} object and HTTP status
-     *         of CREATED<br/>
-     *         ResponseEntity with HTTP status of BAD_REQUEST if the name is missing
-     *         or empty<br/>
-     *         ResponseEntity with HTTP status of CONFLICT if a {@link Need Need}
-     *         with that name already exists<br/>
-     *         ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of
-     *         internal issues
+     * @return CREATED with the created {@link Need Need}
      */
     @PostMapping(consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> create(@RequestBody Need need) {
-        try {
-            if (need.getName() == null || need.getName().isBlank()) {
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiMessage.of("Need name is required"));
-            }
-
-            Optional<Need> created = needService.create(need);
-
-            if (created.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.CONFLICT)
-                        .body(ApiMessage.of("A need named \"" + need.getName() + "\" already exists"));
-            }
-
-            return ResponseEntity.status(HttpStatus.CREATED).body(created.get());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiMessage.of("Could not create need"));
+    public ResponseEntity<Need> create(@RequestBody Need need) {
+        if (need.getName() == null || need.getName().isBlank()) {
+            throw new BadRequestException("Need name is required");
         }
+
+        Need created = needService.create(need)
+                .orElseThrow(() -> new ConflictException(
+                        "A need named \"" + need.getName() + "\" already exists"));
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     /**
      * Responds to the GET request for a {@linkplain Need Need} with the given id
      *
      * @param id The id used to locate the {@link Need Need}
-     * @return ResponseEntity with a {@link Need Need} object and HTTP status of OK
-     *         if found<br/>
-     *         ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
-     *         ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of
-     *         internal issues
+     * @return OK with the {@link Need Need} if found
      */
     @GetMapping(value = "/{id}", produces = APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> get(@PathVariable long id) {
-        try {
-            Optional<Need> need = needService.get(id);
-            if (need.isEmpty()) {
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiMessage.of("Need not found"));
-            }
-            return ResponseEntity.ok(need.get());
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiMessage.of("Could not load need"));
-        }
+    public ResponseEntity<Need> get(@PathVariable long id) {
+        Need need = needService.get(id)
+                .orElseThrow(() -> new NotFoundException("Need not found"));
+
+        return ResponseEntity.ok(need);
     }
 
     /**
      * Handles GET requests to list all {@linkplain Need Needs}.
      * Fulfilled needs are only shown to the manager.
-     * <p>
-     * Example: Get all needs in the cupboard.
-     * {@snippet :
-     * GET http://localhost:8080/cupboard
-     *}
      *
      * @param authorization token from the Authorization header (optional)
-     * @return ResponseEntity with a list of {@link Need need} objects (maybe empty) and
-     * HTTP status of 800 OK, or ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
+     * @return OK with a list of {@link Need need} objects (maybe empty)
      */
-
     @GetMapping(produces = APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> list(
+    public ResponseEntity<List<Need>> list(
             @RequestHeader(value = "Authorization", required = false) String authorization) {
-        try {
-            var needs = hideFulfilledFromHelpers(authorization, needService.list());
-            return new ResponseEntity<>(needs, HttpStatus.OK);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiMessage.of("Could not load needs"));
-        }
+        List<Need> needs = hideFulfilledFromHelpers(authorization, needService.list());
+
+        return ResponseEntity.ok(needs);
     }
 
-
     /**
-     * Handles GET requests to list a subset of all {@linkplain Need Needs} in the cupboard matching the string,
-     * case-insensitive. Fulfilled needs are only shown to the manager.
-     * <p>
-     * E.g.: Find all needs that contain the text "Bl":
-     * {@snippet :
-     * GET http://localhost:8080/cupboard?name=Bl
-     *}
+     * Handles GET requests to list a subset of all {@linkplain Need Needs} in the
+     * cupboard matching the string, case-insensitive.
+     * Fulfilled needs are only shown to the manager.
      *
      * @param authorization token from the Authorization header (optional)
-     * @param name Text parameter which contains the text used to find the {@link Need Needs}.
-     * @return ResponseEntity Status 200 OK comes with a list of needs matching the string (possibly empty), while
-     * ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of internal issues
+     * @param name          Text parameter which contains the text used to find the
+     *                      {@link Need Needs}.
+     * @return OK with a list of needs matching the string (possibly empty)
      */
-
     @GetMapping(produces = APPLICATION_JSON_VALUE, params = "name")
-    public ResponseEntity<?> search(
+    public ResponseEntity<List<Need>> search(
             @RequestHeader(value = "Authorization", required = false) String authorization,
             @RequestParam String name) {
-        try {
-            var needs = hideFulfilledFromHelpers(authorization, needService.search(name));
-            return new ResponseEntity<>(needs, HttpStatus.OK);
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiMessage.of("Could not search needs"));
-        }
+        List<Need> needs = hideFulfilledFromHelpers(authorization, needService.search(name));
+        return ResponseEntity.ok(needs);
     }
 
     /**
@@ -157,71 +120,38 @@ public class CupboardController {
      *
      * @param id   id of the {@link Need Need} to update
      * @param need {@link Need Need} containing the new values
-     * @return ResponseEntity with updated {@link Need Need} object and HTTP status
-     *         of OK if updated<br/>
-     *         ResponseEntity with HTTP status of BAD_REQUEST if the name is missing
-     *         or empty<br/>
-     *         ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
-     *         ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of
-     *         internal issues
-     *
+     * @return OK with the updated {@link Need Need}
      */
     @PutMapping(value = "/{id}", consumes = APPLICATION_JSON_VALUE, produces = APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> update(@PathVariable long id, @RequestBody Need need) {
-        try{
-            // empty name, will yield 400 error code
-            if (need.getName() == null || need.getName().isBlank())
-                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiMessage.of("Need name is required"));
-
-            Optional<Need> updateNeed = needService.update(id, need);
-
-            // update success, will yield 200 
-            if (updateNeed.isPresent())
-                return ResponseEntity.ok(updateNeed.get());
-            // id not exist, will yield 404 error code
-            else
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiMessage.of("Need not found"));
-
-        } catch (IllegalArgumentException e) {
-            // mismatch with type of needs, will yield 400 error code
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(ApiMessage.of("The type of a need cannot be changed"));
-        } catch (Exception e) {
-            // other weird errors, handles 500 error code
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiMessage.of("Could not update need"));
+    public ResponseEntity<Need> update(@PathVariable long id, @RequestBody Need need) {
+        if (need.getName() == null || need.getName().isBlank()) {
+            throw new BadRequestException("Need name is required");
         }
+
+        Need updated = needService.update(id, need)
+                .orElseThrow(() -> new NotFoundException("Need not found"));
+
+        return ResponseEntity.ok(updated);
     }
 
     /**
      * Deletes a {@linkplain Need Need} with the given id
      *
      * @param id id of the {@link Need Need} to be deleted
-     * @return ResponseEntity HTTP status of OK if deleted<br/>
-     *         ResponseEntity with HTTP status of NOT_FOUND if not found<br/>
-     *         ResponseEntity with HTTP status of INTERNAL_SERVER_ERROR in case of
-     *         internal issues
-     *
+     * @return OK if deleted
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> delete(@PathVariable long id) {
-        try {
-            if (needService.delete(id)) {
-                return ResponseEntity.ok().build();
-            }
-
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiMessage.of("Need not found"));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiMessage.of("Could not delete need"));
+    public ResponseEntity<Void> delete(@PathVariable long id) {
+        if (!needService.delete(id)) {
+            throw new NotFoundException("Need not found");
         }
+
+        return ResponseEntity.ok().build();
     }
 
     /**
      * Removes fulfilled needs unless the caller is logged in as the manager.
      * Helpers and logged out users only see needs that still need funding.
-     *
-     * @param authorization value of the Authorization header
-     * @param needs the needs to filter
-     * @return all needs for the manager, otherwise only unfulfilled needs
      */
     private List<Need> hideFulfilledFromHelpers(String authorization, List<Need> needs) {
         String token = null;
@@ -229,7 +159,7 @@ public class CupboardController {
             token = authorization.substring(7).trim();
         }
 
-        Optional<String> username = authService.getUsername(token);
+        var username = authService.getUsername(token);
         if (username.isPresent()
                 && AuthService.MANAGER_ROLE.equals(authService.getRole(username.get()))) {
             return needs;

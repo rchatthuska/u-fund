@@ -1,16 +1,17 @@
 
 package com.ufund.api.ufundapi.service;
 
-import com.ufund.api.ufundapi.entity.Need;
-import com.ufund.api.ufundapi.repository.FundingBasketRepository;
-import com.ufund.api.ufundapi.repository.NeedRepository;
-import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+
+import org.springframework.stereotype.Service;
+
+import com.ufund.api.ufundapi.entity.Need;
+import com.ufund.api.ufundapi.repository.FundingBasketRepository;
+import com.ufund.api.ufundapi.repository.NeedRepository;
 
 /**
  * Handles checking out a helper's funding basket
@@ -42,10 +43,10 @@ public class CheckoutService {
      * Creates the checkout service with the basket and need repositories.
      *
      * @param baskets repository containing helper baskets
-     * @param needs repository containing cupboard needs
+     * @param needs   repository containing cupboard needs
      */
     public CheckoutService(FundingBasketRepository baskets,
-                           NeedRepository needs) {
+            NeedRepository needs) {
         this.baskets = baskets;
         this.needs = needs;
     }
@@ -79,8 +80,7 @@ public class CheckoutService {
 
             // Find the need in the cupboard
             Need need = needs.findById(id)
-                    .orElseThrow(() ->
-                            new UnfundableException("Need not found: " + id));
+                    .orElseThrow(() -> new UnfundableException("Need not found: " + id));
 
             // Do not allow needs that are already fulfilled
             if (need.isFulfilled()) {

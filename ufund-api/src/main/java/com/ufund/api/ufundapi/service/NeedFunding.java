@@ -43,7 +43,7 @@ final class NeedFunding {
      * Checks if an amount is allowed for this kind of need.
      * Items and hours must be whole numbers, dollars can have cents.
      *
-     * @param need the need being funded
+     * @param need   the need being funded
      * @param amount the amount to check
      * @return true if the amount can be used for this need
      */
@@ -57,7 +57,7 @@ final class NeedFunding {
     /**
      * Creates a copy of a need with the amount added to its funding.
      *
-     * @param need the need being funded
+     * @param need   the need being funded
      * @param amount the items, dollars or hours being given
      * @return a new version of the need with the funding added
      */
@@ -86,9 +86,10 @@ final class NeedFunding {
     }
 
     /**
-     * Writes an amount the way a user would read it, e.g. "10", "$12.50" or "5 hours".
+     * Writes an amount the way a user would read it, e.g. "10", "$12.50" or "5
+     * hours".
      *
-     * @param need the need the amount is for
+     * @param need   the need the amount is for
      * @param amount the amount to describe
      * @return the amount as text
      */

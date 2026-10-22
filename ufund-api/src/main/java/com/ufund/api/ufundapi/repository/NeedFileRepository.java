@@ -1,31 +1,30 @@
 package com.ufund.api.ufundapi.repository;
 
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.*;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Repository;
 
 import com.ufund.api.ufundapi.entity.Need;
-import org.springframework.stereotype.Repository;
+
 import tools.jackson.databind.ObjectMapper;
-
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.HashMap;
-import java.util.Set;
-import java.util.HashSet;
-import java.nio.file.Path;
-import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
-import java.nio.file.AtomicMoveNotSupportedException;
-
 
 /**
  * Implements the functionality for JSON file-based persistence for Needs
  * <p>
- * {@literal @}Repository Spring annotation instantiates a single instance of this
+ * {@literal @}Repository Spring annotation instantiates a single instance of
+ * this
  * class and injects the instance into other classes as needed
  *
  * @author Team 1A
@@ -40,7 +39,8 @@ public class NeedFileRepository implements NeedRepository {
     private final Map<Long, Need> needs;
 
     /**
-     * Provides conversion between Need objects and JSON text format written to the file
+     * Provides conversion between Need objects and JSON text format written to the
+     * file
      */
     private final ObjectMapper objectMapper;
 
@@ -57,8 +57,10 @@ public class NeedFileRepository implements NeedRepository {
     /**
      * Creates a Need File Repository used to access a data storage
      *
-     * @param filename     Filename to read from and write to, injected from application.properties
-     * @param objectMapper Instance of a class providing serialization and deserialization functionality
+     * @param filename     Filename to read from and write to, injected from
+     *                     application.properties
+     * @param objectMapper Instance of a class providing serialization and
+     *                     deserialization functionality
      */
     public NeedFileRepository(@Value("${ufund.file}") String filename, ObjectMapper objectMapper) {
         this.path = Path.of(filename);
@@ -84,11 +86,13 @@ public class NeedFileRepository implements NeedRepository {
     }
 
     /**
-     * Saves the {@linkplain Need needs} from the map into the file as an array of JSON objects
+     * Saves the {@linkplain Need needs} from the map into the file as an array of
+     * JSON objects
      * <p>
      */
     private void save() {
-        tools.jackson.databind.type.CollectionType listType = objectMapper.getTypeFactory().constructCollectionType(List.class, Need.class);
+        tools.jackson.databind.type.CollectionType listType = objectMapper.getTypeFactory()
+                .constructCollectionType(List.class, Need.class);
         List<Need> list = new ArrayList<>(needs.values());
         objectMapper.writerFor(listType).writeValue(path, list);
     }
@@ -142,7 +146,7 @@ public class NeedFileRepository implements NeedRepository {
     /**
      * {@inheritDoc}
      * <p>
-    */
+     */
     @Override
     public Optional<Need> findByName(String name) {
         return needs.values().stream().filter(n -> n.getName().equalsIgnoreCase(name)).findFirst();
@@ -163,15 +167,15 @@ public class NeedFileRepository implements NeedRepository {
     @Override
     public Need update(long id, Need need) {
         Optional<Need> found = findById(id);
-        
+
         // need cannot be updated, doesnt exist, 404
-        if (found.isEmpty()){ 
+        if (found.isEmpty()) {
             return null;
         }
 
         // need mismatch, 400
         Need existingNeed = found.get();
-        if (!existingNeed.getClass().equals(need.getClass())){ // 
+        if (!existingNeed.getClass().equals(need.getClass())) { //
             throw new IllegalArgumentException("Cannot mix different needs");
         }
 
@@ -281,6 +285,5 @@ public class NeedFileRepository implements NeedRepository {
             }
         }
     }
-
 
 }

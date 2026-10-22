@@ -1,19 +1,28 @@
-
 package com.ufund.api.ufundapi.service;
 
-import com.ufund.api.ufundapi.entity.*;
-import com.ufund.api.ufundapi.repository.FundingBasketRepository;
-import com.ufund.api.ufundapi.repository.NeedRepository;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.ufund.api.ufundapi.entity.MonetaryNeed;
+import com.ufund.api.ufundapi.entity.PhysicalNeed;
+import com.ufund.api.ufundapi.entity.VolunteerNeed;
+import com.ufund.api.ufundapi.repository.FundingBasketRepository;
+import com.ufund.api.ufundapi.repository.NeedRepository;
 
 /**
  * Tests the checkout service and how it handles funding needs.

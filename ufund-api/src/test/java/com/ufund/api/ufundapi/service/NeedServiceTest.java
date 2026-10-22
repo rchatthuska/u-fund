@@ -1,17 +1,21 @@
 package com.ufund.api.ufundapi.service;
 
-import com.ufund.api.ufundapi.entity.Need;
-import com.ufund.api.ufundapi.repository.NeedFileRepository;
-import com.ufund.api.ufundapi.repository.NeedRepository;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-import tools.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
-
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -21,14 +25,18 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.IntStream;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import com.ufund.api.ufundapi.entity.MonetaryNeed;
+import com.ufund.api.ufundapi.entity.Need;
 import com.ufund.api.ufundapi.entity.PhysicalNeed;
 import com.ufund.api.ufundapi.entity.VolunteerNeed;
+import com.ufund.api.ufundapi.repository.NeedFileRepository;
+import com.ufund.api.ufundapi.repository.NeedRepository;
+
+import tools.jackson.databind.ObjectMapper;
 
 class NeedServiceTest {
 
@@ -68,7 +76,6 @@ class NeedServiceTest {
 
         verify(needRepository).findAll();
     }
-
 
     // By: Thomas Wilson
     @Test
@@ -296,7 +303,7 @@ class NeedServiceTest {
         verify(needRepository).update(1L, monetary);
     }
 
-        // Unit Testing (individual) – Dylan
+    // Unit Testing (individual) – Dylan
     // I wrote tests for NeedService.create()
 
     @Test
@@ -333,53 +340,53 @@ class NeedServiceTest {
     }
 
     @Test
-public void create_concurrency_success(@TempDir Path tempDir) throws Exception {
-    Path path = tempDir.resolve("needs.json");
-    Files.writeString(path, "[]");
+    public void create_concurrency_success(@TempDir Path tempDir) throws Exception {
+        Path path = tempDir.resolve("needs.json");
+        Files.writeString(path, "[]");
 
-    // Anonymous subclass to override findByName() instead of using Mockito.spy()
-    NeedFileRepository repository = new NeedFileRepository(path.toString(), new ObjectMapper()) {
-        @Override
-        public Optional<Need> findByName(String name) {
-            Optional<Need> result = super.findByName(name);
-            try {
-                Thread.sleep(100); // force race condition
-            } catch (InterruptedException ignored) {}
-            return result;
+        // Anonymous subclass to override findByName() instead of using Mockito.spy()
+        NeedFileRepository repository = new NeedFileRepository(path.toString(), new ObjectMapper()) {
+            @Override
+            public Optional<Need> findByName(String name) {
+                Optional<Need> result = super.findByName(name);
+                try {
+                    Thread.sleep(100); // force race condition
+                } catch (InterruptedException ignored) {
+                }
+                return result;
+            }
+        };
+
+        needService = new NeedService(repository);
+
+        int threads = 100;
+
+        try (ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor()) {
+            CountDownLatch ready = new CountDownLatch(threads);
+            CountDownLatch start = new CountDownLatch(1);
+            List<Future<Optional<Need>>> results = new ArrayList<>();
+
+            IntStream.range(0, threads).forEach(i -> {
+                results.add(executorService.submit(() -> {
+                    ready.countDown();
+                    start.await();
+                    return needService.create(
+                            new PhysicalNeed(null, "Blankets", "d", 10, 0, 12.5));
+                }));
+            });
+
+            ready.await();
+            start.countDown();
+
+            long created = 0L;
+            for (Future<Optional<Need>> future : results)
+                created += future.get().isPresent() ? 1 : 0;
+
+            assertEquals(1, created);
+        } catch (Exception e) {
+            fail(e);
         }
-    };
-
-    needService = new NeedService(repository);
-
-    int threads = 100;
-
-    try (ExecutorService executorService = Executors.newVirtualThreadPerTaskExecutor()) {
-        CountDownLatch ready = new CountDownLatch(threads);
-        CountDownLatch start = new CountDownLatch(1);
-        List<Future<Optional<Need>>> results = new ArrayList<>();
-
-        IntStream.range(0, threads).forEach(i -> {
-            results.add(executorService.submit(() -> {
-                ready.countDown();
-                start.await();
-                return needService.create(
-                        new PhysicalNeed(null, "Blankets", "d", 10, 0, 12.5)
-                );
-            }));
-        });
-
-        ready.await();
-        start.countDown();
-
-        long created = 0L;
-        for (Future<Optional<Need>> future : results)
-            created += future.get().isPresent() ? 1 : 0;
-
-        assertEquals(1, created);
-    } catch (Exception e) {
-        fail(e);
     }
-}
 
     // Tests that a fulfilled need can be identified - Ethan Wilson
     @Test
@@ -437,5 +444,4 @@ public void create_concurrency_success(@TempDir Path tempDir) throws Exception {
         verify(needRepository).findById(99L);
     }
 
-    
 }

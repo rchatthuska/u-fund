@@ -1,18 +1,23 @@
-
 package com.ufund.api.ufundapi.controller;
 
-import com.ufund.api.ufundapi.service.AuthService;
-import com.ufund.api.ufundapi.service.CheckoutService;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import java.util.Map;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import com.ufund.api.ufundapi.controller.exceptions.UnauthorizedException;
+import com.ufund.api.ufundapi.service.AuthService;
+import com.ufund.api.ufundapi.service.CheckoutService;
 
 /**
  * Tests the checkout controller and its HTTP responses.
@@ -47,8 +52,7 @@ class CheckoutControllerTest {
         when(checkoutService.checkout("helper"))
                 .thenReturn(CheckoutService.Result.SUCCESS);
 
-        ResponseEntity<?> response =
-                controller.checkout("Bearer abc");
+        ResponseEntity<?> response = controller.checkout("Bearer abc");
 
         // Make sure checkout was called and returned 200
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -66,12 +70,11 @@ class CheckoutControllerTest {
         when(checkoutService.checkout("helper"))
                 .thenReturn(CheckoutService.Result.EMPTY);
 
-        ResponseEntity<?> response =
-                controller.checkout("Bearer abc");
+        ResponseEntity<?> response = controller.checkout("Bearer abc");
 
         // Check the response for an empty basket
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(Map.of("message", "Basket is empty"), response.getBody());
+        assertEquals(new Message("Basket is empty"), response.getBody());
     }
 
     /**
@@ -79,10 +82,11 @@ class CheckoutControllerTest {
      */
     @Test
     void checkout_missingLoginReturns401() {
-        ResponseEntity<?> response = controller.checkout(null);
+        UnauthorizedException exception = assertThrows(UnauthorizedException.class,
+                () -> controller.checkout(null));
+        assertEquals("Login required", exception.getMessage());
 
         // Checkout should not run without a login
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
         verifyNoInteractions(checkoutService);
     }
 
@@ -96,11 +100,11 @@ class CheckoutControllerTest {
                 .thenReturn(Optional.of("admin"));
         when(authService.getRole("admin")).thenReturn("manager");
 
-        ResponseEntity<?> response =
-                controller.checkout("Bearer abc");
+        UnauthorizedException exception = assertThrows(UnauthorizedException.class,
+                () -> controller.checkout("Bearer abc"));
+        assertEquals("Helper login required", exception.getMessage());
 
         // Manager should not be allowed to check out
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
         verifyNoInteractions(checkoutService);
     }
 
@@ -118,12 +122,11 @@ class CheckoutControllerTest {
                 .thenThrow(new CheckoutService.UnfundableException(
                         "Need not found: 99"));
 
-        ResponseEntity<?> response =
-                controller.checkout("Bearer abc");
+        CheckoutService.UnfundableException exception = assertThrows(CheckoutService.UnfundableException.class,
+                () -> controller.checkout("Bearer abc"));
 
         // Check that the response identifies the missing need
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertTrue(response.getBody().toString().contains("99"));
+        assertTrue(exception.getMessage().contains("99"));
     }
 
     /**
@@ -139,11 +142,9 @@ class CheckoutControllerTest {
         when(checkoutService.checkout("helper"))
                 .thenThrow(new RuntimeException("Save error"));
 
-        ResponseEntity<?> response =
-                controller.checkout("Bearer abc");
-
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR,
-                response.getStatusCode());
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                () -> controller.checkout("Bearer abc"));
+        assertEquals("Save error", exception.getMessage());
     }
 
     /**
@@ -158,9 +159,8 @@ class CheckoutControllerTest {
         when(checkoutService.checkout("helper"))
                 .thenReturn(CheckoutService.Result.SUCCESS);
 
-        ResponseEntity<?> response =
-                controller.checkout("Bearer abc");
+        ResponseEntity<?> response = controller.checkout("Bearer abc");
 
-        assertEquals(Map.of("message", "Checkout completed"), response.getBody());
+        assertEquals(new Message("Checkout completed"), response.getBody());
     }
 }

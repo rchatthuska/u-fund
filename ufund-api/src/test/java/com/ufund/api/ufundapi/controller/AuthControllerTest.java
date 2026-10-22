@@ -1,19 +1,23 @@
 package com.ufund.api.ufundapi.controller;
 
-import com.ufund.api.ufundapi.entity.LoginRequest;
-import com.ufund.api.ufundapi.entity.LoginResponse;
-import com.ufund.api.ufundapi.service.AuthService;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
-import java.util.Map;
-import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import com.ufund.api.ufundapi.controller.exceptions.BadRequestException;
+import com.ufund.api.ufundapi.entity.LoginRequest;
+import com.ufund.api.ufundapi.entity.LoginResponse;
+import com.ufund.api.ufundapi.service.AuthService;
 
 /**
  * Test the Auth Controller class
@@ -54,12 +58,10 @@ public class AuthControllerTest {
         // Setup
         when(authService.login("")).thenReturn(Optional.empty());
 
-        // Invoke
-        ResponseEntity<?> response = authController.login(new LoginRequest("", "pw"));
-
-        // Analyze
-        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
-        assertEquals(Map.of("message", "Username is required"), response.getBody());
+        // Invoke & Analyze
+        BadRequestException e = assertThrows(BadRequestException.class,
+                () -> authController.login(new LoginRequest("", "pw")));
+        assertEquals("Username is required", e.getMessage());
     }
 
     // By: Rumesh Gus
@@ -68,10 +70,9 @@ public class AuthControllerTest {
         // Setup
         when(authService.login("rumesh")).thenThrow(new RuntimeException("boom"));
 
-        // Invoke
-        ResponseEntity<?> response = authController.login(new LoginRequest("rumesh", "pw"));
-
-        // Analyze
-        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, response.getStatusCode());
+        // Invoke & Analyze
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                () -> authController.login(new LoginRequest("rumesh", "pw")));
+        assertEquals("boom", exception.getMessage());
     }
 }

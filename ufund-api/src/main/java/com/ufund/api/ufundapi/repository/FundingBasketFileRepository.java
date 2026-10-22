@@ -1,16 +1,17 @@
 package com.ufund.api.ufundapi.repository;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Repository;
-import tools.jackson.databind.ObjectMapper;
-
-import java.nio.file.Path;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Repository;
+
+import tools.jackson.databind.ObjectMapper;
 
 @Repository
 public class FundingBasketFileRepository implements FundingBasketRepository {
@@ -21,7 +22,7 @@ public class FundingBasketFileRepository implements FundingBasketRepository {
     private final Path path;
 
     public FundingBasketFileRepository(@Value("${ufund.basket.file}") String filename,
-                                       ObjectMapper objectMapper) {
+            ObjectMapper objectMapper) {
         this.path = Path.of(filename);
         this.objectMapper = objectMapper;
         this.baskets = load();
@@ -47,8 +48,8 @@ public class FundingBasketFileRepository implements FundingBasketRepository {
 
         Map<String, LinkedHashMap<Long, Double>> loaded = objectMapper.readValue(
                 path.toFile(),
-                new tools.jackson.core.type.TypeReference<Map<String, LinkedHashMap<Long, Double>>>() {}
-        );
+                new tools.jackson.core.type.TypeReference<Map<String, LinkedHashMap<Long, Double>>>() {
+                });
         return new HashMap<>(loaded);
     }
 
@@ -86,7 +87,6 @@ public class FundingBasketFileRepository implements FundingBasketRepository {
                 baskets.getOrDefault(username, Map.of()));
     }
 
-
     // Check if basket contains need
     @Override
     public synchronized boolean contains(String username, long needId) {
@@ -120,6 +120,7 @@ public class FundingBasketFileRepository implements FundingBasketRepository {
 
         return removed;
     }
+
     /**
      * Clears a helper's basket after checkout.
      *
