@@ -1,11 +1,11 @@
 import { NeedManagementModal } from '../../components/need-management-modal/need-management-modal';
 import { Component, inject, signal, ViewChild, WritableSignal } from '@angular/core';
 import { NeedCard } from '../../components/need-card/need-card';
-import { NeedService } from '../../services/need.service';
+import { MessageService } from '../../services/message.service';
 import { BasketService } from '../../services/basket.service';
 import { AuthService } from '../../services/auth.service';
+import { NeedService } from '../../services/need.service';
 import { AppService } from '../../services/app.service';
-import { MessageService } from '../../services/message.service';
 import { distinctUntilChanged, Subject } from 'rxjs';
 import { Need } from '../../needs';
 
@@ -29,6 +29,7 @@ export class Home {
   private basketService: BasketService = inject(BasketService);
   private messages: MessageService = inject(MessageService);
   protected needs: WritableSignal<Need[]> = signal<Need[]>([]);
+  protected amounts: WritableSignal<Record<number, number>> = signal<Record<number, number>>({});
   private searchText = new Subject<string>();
 
   onInput(event: Event) {
@@ -43,8 +44,16 @@ export class Home {
     });
   }
 
+  getAmounts(): void {
+    this.basketService.getAmounts().subscribe({
+      next: (amounts) => this.amounts.set(amounts),
+      error: (err) => this.messages.error(err, 'Could not load basket amounts'),
+    });
+  }
+
   ngOnInit(): void {
     this.getNeeds();
+    this.getAmounts();
     this.searchText.pipe(distinctUntilChanged()).subscribe((value) => {
       if (value.trim().length > 0) {
         this.search(value);
@@ -69,8 +78,8 @@ export class Home {
       next: () => {
         this.messages.success(`Added ${need.name} to your basket`);
         this.getNeeds();
+        this.getAmounts();
       },
-      // e.g. "Your basket already covers everything still needed for ..." (409)
       error: (err) => this.messages.error(err, `Could not add ${need.name} to your basket`),
     });
   }

@@ -1,9 +1,9 @@
-import { NeedManagementModal } from '../need-management-modal/need-management-modal';
 import { Component, EventEmitter, input, Input, Output, ViewChild, computed } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { NeedManagementModal } from '../need-management-modal/need-management-modal';
 import { ConfirmModal } from '../confirm-modal/confirm-modal';
 import { NeedDetails } from '../need-details/need-details';
 import { AuthService } from '../../services/auth.service';
+import { FormsModule } from '@angular/forms';
 import { Need, amount } from '../../needs';
 
 @Component({
@@ -21,14 +21,28 @@ export class NeedCard {
   @Output() needAdded = new EventEmitter<number>();
   @Input() deletable: boolean | undefined;
   @Input() message: string | undefined;
+  @Input() basketAmount: number | undefined;
+  @Input() editable: boolean | undefined;
 
   amountSelected: number = 0;
 
   need = input.required<Need>();
 
-  max = computed(() => amount(this.need()));
+  max = computed(() => {
+    const needAmount = amount(this.need());
+    if (this.basketAmount !== undefined) {
+      return needAmount - this.basketAmount;
+    }
+    return needAmount;
+  });
 
   constructor(public authService: AuthService) {}
+
+  ngOnInit(): void {
+    if (this.basketAmount !== undefined) {
+      this.amountSelected = this.basketAmount;
+    }
+  }
 
   onDeleteClick(): void {
     this.deleteModal.open(`Are you sure you want to delete "${this.need().name}"?`, () => {

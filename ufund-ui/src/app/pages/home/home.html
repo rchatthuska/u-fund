@@ -8,6 +8,7 @@
   @for (need of needs(); track need.id) {
     <app-need-card
       [need]="need"
+      [basketAmount]="amounts()[need.id]"
       message="Add to Basket"
       (needAdded)="addNeed(need, $event)"
       (needDeleted)="deleteNeed(need)"

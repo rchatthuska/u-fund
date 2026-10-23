@@ -1,5 +1,5 @@
 .need-card {
-  height: 14rem;
+  height: 15rem;
   background-color: rgb(230, 230, 230);
   padding: 1rem;
   border-top: 0.2rem solid;
@@ -29,6 +29,13 @@
 .need-name.clickable:hover {
   color: var(--theme-teal);
   text-decoration: underline;
+}
+
+.basket-amount {
+  font-size: 0.9rem;
+  color: var(--theme-teal);
+  font-weight: 500;
+  margin-top: 0.5rem;
 }
 
 .card-actions {

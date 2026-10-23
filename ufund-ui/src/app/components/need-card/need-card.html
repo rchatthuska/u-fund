@@ -3,10 +3,13 @@
     <p class="need-name clickable" (click)="onNameClick()">{{ need().name }}</p>
     <hr />
     <p>{{ need().description }}</p>
+    @if (basketAmount !== undefined) {
+      <p class="basket-amount">In your basket: {{ basketAmount }}</p>
+    }
   </div>
   <div>
     @if (authService.isLoggedIn()) {
-      @if (!deletable && !authService.isManager()) {
+      @if ((!deletable || editable) && !authService.isManager()) {
         <div class="slider-container">
           <input
             type="range"
@@ -36,7 +39,7 @@
             </svg>
           </button>
         }
-        @if (!deletable && !authService.isManager()) {
+        @if ((!deletable || editable) && !authService.isManager()) {
           <button (click)="onAddClick()" class="main-action-btn">{{ message }}</button>
         }
         @if (authService.isManager() || deletable) {
