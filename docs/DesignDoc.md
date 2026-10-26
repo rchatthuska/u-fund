@@ -79,20 +79,21 @@ This section describes the application architecture.
 ### Summary
 
 The following Tiers/Layers diagram shows a high-level view of the webapp's architecture.
-
 **NOTE**: detailed diagrams are required in later sections of this document.
 
 ![The Tiers & Layers of the Architecture](architecture-tiers-and-layers.png)
 
-The web application is built using the **Presentation**(frontend), **Application**(backend), **Data** tiered architecture.
+The web application is built using the **Presentation** (frontend), **Application** (backend) and **Data** tiers.
 
-The Presentation (frontend) is a client-side SPA built with Angular, using HTML, CSS, and TypeScript to deliver the user interface and handle all user interactions.
+The **Presentation tier** is a client-side single-page application (SPA) built with Angular, HTML, CSS and TypeScript. Its _pages_ (Home and Basket) are made of reusable _view components_ such as the need card, the login modal and the toast messages. Components never call the backend directly. They use _client services_ (`NeedService`, `BasketService`, `AuthService`), which send HTTP requests to the REST API. An _interceptor_ adds the logged-in user's token to every request as an `Authorization: Bearer` header, and a _route guard_ keeps logged-out users away from the basket page.
 
-The Application (backend) tier exposes RESTful APIs, implements business logic, and uses repositories/DAOs to interact with the underlying Data tier for persistence.
+The **Application tier** is a Spring Boot REST API written in Java, organized into three layers:
 
-The Data contains the mechanisms responsible for storing, retrieving, and managing the application’s data using low-level storage systems.
+- The **API layer** contains the REST controllers. Each controller receives HTTP requests, passes the work to a service, and returns a typed `ResponseEntity`. Errors are not handled in each controller. Controllers throw custom exceptions, and a single `ErrorHandler` (`@RestControllerAdvice`) turns them into the right status code with a JSON body such as `{"message": "Need not found"}`.
+- The **Business layer** contains the services, which hold the application's rules: for example, a need cannot be added to a basket beyond what is still needed, and checkout funds only what each helper chose. It also contains the model classes: the abstract `Need` and its subclasses `PhysicalNeed`, `MonetaryNeed` and `VolunteerNeed`.
+- The **Persistence layer** contains the repositories. Each repository is defined by an interface, and its file-based implementation is the only code that knows how the data is stored.
 
-Both the Application and Data tiers are implemented using Java and the Spring Framework, with details of their internal components provided below.
+The **Data tier** stores the application's data in two JSON files: `needs.json` for the cupboard and `fundingbasket.json` for every helper's funding basket. The repositories load each file into memory when the server starts and write it back after every change (see [Data Tier](#data-tier)).
 
 ### Overview of User Interface
 
@@ -149,7 +150,7 @@ The API layer is responsible for handling incoming HTTP requests and returning r
 - `POST /cupboard`: Creates a new Need (400 if name is blank, 409 if name already exists)
 - `GET /cupboard/{id}`: Retrieves a Need by ID (404 if not found)
 - `GET /cupboard`: Lists all Needs. Fulfilled Needs are included only when the caller is authenticated as the manager
-  (confirmed from the Bearer token). Helpers and logged-out users see unfulfilled needs
+   (confirmed from the Bearer token). Helpers and logged-out users see unfulfilled needs
 - `GET /cupboard?name=...`: Searches unfulfilled Needs by name substring (case-insensitive)
 - `PUT /cupboard/{id}`: Updates an existing Need (400 on type mismatch, 404 if not found)
 - `DELETE /cupboard/{id}`: Deletes a Need (404 if not found)
@@ -157,7 +158,6 @@ The API layer is responsible for handling incoming HTTP requests and returning r
 The controller delegates all operations to `NeedService` and handles HTTP status code responses. It performs input validation (blank name checks) before delegating to the business layer.
 
 **FundingBasketController**: A Spring '@RestController' mapped to '/basket' that exposes 5 endpoints for helper basket management.
-
 Callers must be logged in as a helper in order for these endpoints to function properly (otherwise 401):
 
 - `GET /basket`: Lists the Needs in the helper's basket
@@ -166,21 +166,23 @@ Callers must be logged in as a helper in order for these endpoints to function p
 - `DELETE /basket/{needId}`: Removes Need from helper's basket (400 if ID is invalid, 404 if Need is not in basket)
 - `GET /basket?name=...`: Searches the helper's basket by name substring (400 if search text is blank)
 
-**AuthController**: A Spring @RestController that exposes one endppint for logging in:
+**AuthController**: A Spring `@RestController` that logs users in. It exposes one endpoint:
 
-- `POST /login`: Logs a user in with username from request body and returns LoginResponse containing token and role (400 if username is blank)
+- `POST /login`: Takes a `LoginRequest` body (`{"username": ..., "password": ...}`) and returns 200 with a `LoginResponse` (`{"token": ..., "role": ..., "username": ...}`). A blank or missing username throws a `BadRequestException`, which the `ErrorHandler` returns as 400 `{"message": "Username is required"}`.
+
+Following the MVP's minimal authentication, the password is not checked: any non-blank username logs in, and `admin` logs in as the U-Fund manager. The controller only translates between HTTP and `AuthService`. The UI then sends the returned token on every later request as an `Authorization: Bearer` header, and the basket and checkout controllers ask `AuthService` which user that token belongs to.
 
 **LogoutController**: A Spring @RestController that exposes one endpoint for logging out:
 
 - `POST /logout`: Logs a user out by removing session token from Authorization header (401 if the user is not logged in)
 
-**CheckoutController**: A Spring @RestController mapped to /basket that exposes one endpoint for checking out
+**CheckoutController**: A Spring @RestController mapped to /basket that exposes one endpoint for checking out 
 a funding basket. Caller must be logged in as helper role for endpoint to function (otherwise 401):
 
 - `POST /basket/checkout`: Checks out helper's basket and returns a Message ("Checkout completed" or "Basket is empty"
-  if nothing to checkout). Returns 400 if Need in basket can no longer be funded.
-
-**Message**: Assists CheckoutController and is a record in the Controller package.
+   if nothing to checkout). Returns 400 if Need in basket can no longer be funded.
+ 
+**Message**: Assists CheckoutController and is a record in the Controller package. 
 
 **ErrorHandler**: A Spring @RestControllerAdvice that converts expections thrown by the controllers into a Message
 response with the following matching status codes:
@@ -212,19 +214,19 @@ The Business layer contains the application's core logic, sitting between the AP
 **FundingBasketService**: A Spring @Service responsible for all Funding Basket business logic:
 
 - `getBasket(String username)`: Retrieves the Need objects for all IDs in helper's basket, skips Needs that have been declared from cupboard
-- `getAmounts(String username)`: Returns map of Need ID to amount of items, dollars, or hours the helper wants to give
+- `getAmounts(String username)`: Returns map of Need ID to amount of items, dollars, or hours the helper wants to give 
 - `searchBasket(long helperId, String text)`: Retrieves Need objects for all IDs in the helper’s basket and filters them by name
 - `removeNeed(long helperId, long needId)`: Removes a need from the basket and returns whether the removal succeeded
-- `addNeed(String username, long needId, Double amount)`: Adds Need to basket or adds more to Need if present in basket
-  Returns an empty Optional if Need does not exist. Throws IllegalArgumentException for an invalid amount or fully funded Need
-  Throws IllegalStateException if basket already covers everything still needed
+- `addNeed(String username, long needId, Double amount)`: Adds Need to basket or adds more to Need if present in basket 
+   Returns an empty Optional if Need does not exist. Throws IllegalArgumentException for an invalid amount or fully funded Need
+   Throws IllegalStateException if basket already covers everything still needed
 
 **CheckoutService**: A Spring @Service that checks out a helper's basket and updates Needs in cupboard:
 
 - `checkout(String username)`: Funds every need in Helper's basket with the amount the helper chose and then empties basket.
-  Returns Result.EMPTY if basket has no Needs and Result.SUCCESS if basket has Needs. If a Need cannot be funded, then a
-  UnfundableException is thrown (thrown if Need is not found, already fulfilled, no amount chosen, is in basket twice, chosen amount
-  is more than Need still requires.)
+   Returns Result.EMPTY if basket has no Needs and Result.SUCCESS if basket has Needs. If a Need cannot be funded, then a
+   UnfundableException is thrown (thrown if Need is not found, already fulfilled, no amount chosen, is in basket twice, chosen amount
+   is more than Need still requires.)
 
 **AuthService**: A Spring @Service that handles logging users in and out and remembers who owns each session token.
 
@@ -241,6 +243,15 @@ and CheckoutService to properly fund each Need (physical, monetary, volunteer):
 - `fundedCopy(Need, double)`: Returns new copy of Need with amount added to its funding (monetary funding is capped at target)
 - `describe(Need, double)`: Formats an amount as text.
 
+**AuthService**: A Spring `@Service` that logs users in and out and remembers who owns each session token. It provides:
+
+- `login(String username)`: Rejects a blank username (returns an empty `Optional`). Otherwise it trims the name, creates a random UUID token, stores `token → username`, and returns a `LoginResponse` with the token and role.
+- `getUsername(String token)`: Returns the username that owns a token, or an empty `Optional` if the token is missing or unknown. The basket and checkout controllers use it to find out whose basket to use.
+- `getRole(String username)`: Returns `"manager"` for `admin` and `"helper"` for everyone else.
+- `logout(String token)`: Removes the token so it can no longer be used, and returns whether it was logged in.
+
+Sessions are kept in a `ConcurrentHashMap`, because Spring handles several requests at the same time on different threads. They are held in memory only, so restarting the server logs everyone out; funding baskets are stored separately and are kept.
+
 ![Business Layer class diagram](business-layer.png)
 
 #### Persistence Layer
@@ -256,33 +267,51 @@ The Persistence layer provides data access abstraction, isolating the business l
 - `findByNameContaining(String text)`: Finds Needs whose names contain the given text
 - `update(long id, Need)`: Updates an existing Need (throws IllegalArgumentException on type mismatch)
 - `delete(long id)`: Deletes a Need by ID
-- `updateAllAtomically(List<Need>)`: Updates multiple Needs together, so all of the updates are saved or none are
+- `updateAllAtomically(List<Need>)`: Updates multiple Needs together, so all of the updates are saved or none are 
 
 **NeedFileRepository**: A Spring `@Repository` that implements `NeedRepository` using JSON file-based persistence.
-
 updateAllAtomically validates each update, writes to a temp file, and moves it to the original so any failed saves
 leave the data unchanged.
 
-**FundingBasketRepository**: Defines persistence operations for Funding Basket storage:
+**FundingBasketRepository**: An interface defining the persistence contract for funding baskets. Each basket belongs to one helper and is identified by their username:
 
-- `getBasket(long helperId)`: Returns the list of Need IDs in the helper’s basket
-- `getAmounts(String username)`: Returns a map of Need ID to amount
-- `contains(long helperId, long needId)`: Checks if a Need is in the basket
-- `add(long helperId, long needId, double amount)`: Adds a Need to the basket with given amount or replaces amount if Need exists
-- `remove(long helperId, long needId)`: Removes a Need and returns whether removal succeeded
-- `clear(String username)`: Removes all Needs from helper's basket
+- `getBasket(String username)`: Returns a copy of the Need IDs in the helper's basket (empty if they have none)
+- `getAmounts(String username)`: Returns a copy of the amount chosen for each Need in the basket
+- `contains(String username, long needId)`: Checks if a Need is in the basket
+- `add(String username, long needId, double amount)`: Adds a Need with an amount, or replaces its amount if it is already in the basket
+- `remove(String username, long needId)`: Removes a Need and returns whether it was in the basket
+- `clear(String username)`: Empties the basket after checkout
+
+**FundingBasketFileRepository**: A Spring `@Repository` that implements `FundingBasketRepository` with a JSON file (see [Data Tier](#data-tier)). It keeps every basket in memory as a `Map<String, Map<Long, Double>>` (username → Need ID → amount) and saves the file after every change, so baskets persist across logouts and server restarts. All methods are `synchronized` so that simultaneous requests cannot corrupt the map or the file, and the read methods return copies so callers cannot change a basket without it being saved.
 
 ![Persistence Layer class diagram](persistence-layer.png)
 
 ### Data Tier
 
-The Data tier is responsible for storing and retrieving the application's persistent data. In Sprint 1, we use a simple JSON file as the storage mechanism.
+The Data tier stores the application's persistent data in two JSON files in `ufund-api/data/`. Their locations are set in `application.properties` (`ufund.file` and `ufund.basket.file`), so tests can point the repositories at temporary files instead. Only the persistence layer reads or writes these files; no other layer knows the data is stored in JSON.
 
-All Need data is stored as a JSON array in a single file. Each Need object includes a `"type"` field (`"monetary"`, `"physical"`, or `"volunteer"`) to support deserialization of the abstract `Need` class.
+| File                 | Repository                    | What it stores                |
+| -------------------- | ----------------------------- | ----------------------------- |
+| `needs.json`         | `NeedFileRepository`          | The cupboard: every Need      |
+| `fundingbasket.json` | `FundingBasketFileRepository` | Every helper's funding basket |
 
-At startup, the entire file is loaded into memory as a `Map<Long, Need>` for fast lookups. On every mutation (create, update, delete), the full dataset is serialized back to the file.
+**Cupboard (`needs.json`).** All Needs are stored as one JSON array. Each Need has a `"type"` field (`"physical"`, `"monetary"` or `"volunteer"`), so Jackson knows which subclass of the abstract `Need` class to create when the file is read:
 
-Funding Basket data is stored in a JSON file mapping helper IDs to lists of Need IDs. The repository loads this map into memory at startup and writes back to disk on every add/remove operation.
+```json
+[{"type":"physical","id":16,"name":"Work Gloves","quantityRequired":50,"quantityProvided":0,"unitPrice":4.5}, ...]
+```
+
+When the server starts, the whole file is loaded into memory as a `Map<Long, Need>` for fast lookups by ID, and the next free ID is worked out from the highest existing one. After every change (create, update or delete), the whole map is written back to the file. Checkout updates several Needs at once, so it uses `updateAllAtomically`: the new data is first written to a temporary file, which then replaces `needs.json` in one step. Either every Need in the checkout is saved, or none are, and the file is never left half-written.
+
+**Funding baskets (`fundingbasket.json`).** Each helper's basket is stored under their **username**, as a map from Need ID to the amount that helper chose to fund:
+
+```json
+{"alice": {"16": 10.0, "19": 40.0}, "bob": {"17": 250.0}}
+```
+
+The repository loads the file into memory when the server starts and writes it back after every add, remove or checkout, so a helper's basket is still there after they log out or the server restarts. A Need can only appear once in a basket; adding it again replaces its amount. If the file does not exist yet, every helper starts with an empty basket and the file is created on the first change. If the file is broken, or still uses the old Sprint 1 format (a list of Need IDs), the server refuses to start instead of treating it as empty. This way a damaged file can never be overwritten and every helper's basket lost.
+
+**Login sessions are not stored.** `AuthService` keeps the mapping from session token to username in memory only. After a server restart, every user has to log in again, but their funding baskets are kept.
 
 ## OO Design Principles
 
@@ -298,9 +327,8 @@ Funding Basket data is stored in a JSON file mapping helper IDs to lists of Need
 LogoutController each handle their respective requests in their own classes. This is also seen within the service package,
 where we have authentication in AuthService and checkout functionality in CheckoutService.
 
-**Low Coupling**: Inside of the Service package, they are disconnected from the Controller package and
+**Low Coupling**: Inside of the Service package, they are disconnected from the Controller package and 
 only take in values like username's, needId's and never ResponseEntity (used in the controller package).
-
 Another example would be how Service's throw exceptions and leaving the ErrorHandler and Controller
 to figure out what the HTTP response is.
 
@@ -308,7 +336,7 @@ to figure out what the HTTP response is.
 
 > _**[Sprint 4]** With the results from the Static Code Analysis exercise,
 > **Identify 3-4** areas within your code that have been flagged by the Static Code
-> Analysis Tool (SonarQube) and provide your analysis and recommendations.
+> Analysis Tool (SonarQube) and provide your analysis and recommendations.  
 > Include any relevant screenshot(s) with each area._
 
 > _**[Sprint 4]** Discuss **future** refactoring and other design improvements your team would explore if the team had additional time._
@@ -324,10 +352,9 @@ to figure out what the HTTP response is.
 > acceptance criteria tests, the number that have some acceptance
 > criteria tests failing, and the number of user stories that
 > have not had any testing yet. Highlight the issues found during
-> acceptance testing and if there are any concerns._
+> acceptance testing and if there are any concerns.
 
 Sprint 2's 13 stories have been tested and complete. No apparent issues found.
-
 See Acceptance Test Plan.xlsx under etc folder. _
 
 ### Unit Testing and Code Coverage
@@ -340,9 +367,9 @@ See Acceptance Test Plan.xlsx under etc folder. _
 > _**[Sprint 2, 3 & 4]** **Include images of your code coverage report.** If there are any anomalies, discuss
 > those._
 
-Code Coverage is showing at 86% coverage. The reason it is lower is due to missed instructions of
+Code Coverage is showing at 86% coverage. The reason it is lower is due to missed instructions of 
 non-important methods such hashCode() as in the Need Entity. The user stories for this section are primarily
-covered.
+covered. 
 
 ![Code Coverage](code_coverage.png)
 
@@ -351,5 +378,4 @@ Checkout and Logout Unit Testing: Added tests for CheckoutController, CheckoutSe
 ## Ongoing Rationale
 
 - **2026/09/29: Sprint 1**: Implemented a 3-tier REST API for Need CRUD operations. Chose JSON file-based persistence for simplicity and ease of debugging during early development. Designed a polymorphic Need hierarchy (Monetary, Physical, Volunteer) to support different fulfillment types. Applied Dependency Inversion by having NeedService depend on the NeedRepository interface, enabling future storage swaps without business logic changes.
-
 - **2026/10/22: Sprint 2 - Checkout and Logout**: Implemented backend checkout and logout functionality. Checkout uses separate controller, service, and repository layers to process a helper’s funding basket, update the selected Needs, and clear the basket after a successful checkout. Added methods to save multiple Need updates together and clear the Funding Basket. Wrote unit tests for the checkout and logout controllers and checkout service. After integrating the latest main branch changes, all 116 tests passed.

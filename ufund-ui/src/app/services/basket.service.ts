@@ -1,8 +1,8 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
+import { ApiMessage } from './message.service';
 import { Observable } from 'rxjs';
 import { Need } from '../needs';
-import { ApiMessage } from './message.service';
 
 @Service()
 export class BasketService {
@@ -20,8 +20,12 @@ export class BasketService {
     return this.http.get<Need[]>(`http://localhost:8080/basket`);
   }
 
-  addNeed(need: Need): Observable<Need> {
-    return this.http.post<Need>(`http://localhost:8080/basket/${need.id}`, need, this.httpOptions);
+  getAmounts(): Observable<Record<number, number>> {
+    return this.http.get<Record<number, number>>(`http://localhost:8080/basket/amounts`);
+  }
+
+  addNeed(need: Need, amount: number): Observable<Need> {
+    return this.http.post<Need>(`http://localhost:8080/basket/${need.id}`, { "amount": amount }, this.httpOptions);
   }
 
   deleteNeed(id: number): Observable<void> {

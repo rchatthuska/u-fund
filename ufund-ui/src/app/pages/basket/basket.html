@@ -7,7 +7,10 @@
   @for (need of needs(); track need.id) {
     <app-need-card
       [need]="need"
-      message="Fund Need"
+      [basketAmount]="amounts()[need.id]"
+      [editable]="true"
+      message="Update"
+      (needAdded)="updateAmount(need, $event)"
       (needDeleted)="deleteNeed(need)"
       (needUpdated)="getNeeds()"
       [deletable]="true"
