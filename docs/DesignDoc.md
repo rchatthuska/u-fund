@@ -62,7 +62,11 @@ This section describes the application domain.
 
 Funding Basket: Represents a helper’s temporary collection of Needs they intend to fund. Each helper has a basket modeled as a list of Need IDs. The Funding Basket interacts with the Need domain entity but does not modify Need objects directly.
 
-![Domain Model](domain-model-placeholder.png)
+The main domain entities are Needs and Funding Baskets. A Need represents something that helpers can contribute toward. There are three types of Needs: MonetaryNeed, PhysicalNeed, and VolunteerNeed. Each type tracks its own requirements and how much has already been provided.
+
+Each helper has a Funding Basket that stores the IDs of the Needs they want to fund along with the amount they want to contribute. The same Need can appear in multiple helpers' baskets. The Funding Basket does not directly modify Need objects. During checkout, the selected Needs are updated with the helper's contributions, and the basket is cleared after a successful checkout.
+
+![Domain Model](domain-model.png)
 
 > _**[Sprint 2 & 4]** Provide a high-level overview of the domain for this application. You
 > can discuss the more important domain entities and their relationship
@@ -369,7 +373,9 @@ covered.
 
 ![Code Coverage](code_coverage.png)
 
+Checkout and Logout Unit Testing: Added tests for CheckoutController, CheckoutService, and LogoutController to check successful requests, invalid requests, and error handling. After merging the latest main branch changes, mvn clean test completed successfully with 116 tests run, 0 failures, 0 errors, and 0 skipped.
+
 ## Ongoing Rationale
 
 - **2026/09/29: Sprint 1**: Implemented a 3-tier REST API for Need CRUD operations. Chose JSON file-based persistence for simplicity and ease of debugging during early development. Designed a polymorphic Need hierarchy (Monetary, Physical, Volunteer) to support different fulfillment types. Applied Dependency Inversion by having NeedService depend on the NeedRepository interface, enabling future storage swaps without business logic changes.
-
+- **2026/10/22: Sprint 2 - Checkout and Logout**: Implemented backend checkout and logout functionality. Checkout uses separate controller, service, and repository layers to process a helper’s funding basket, update the selected Needs, and clear the basket after a successful checkout. Added methods to save multiple Need updates together and clear the Funding Basket. Wrote unit tests for the checkout and logout controllers and checkout service. After integrating the latest main branch changes, all 116 tests passed.
