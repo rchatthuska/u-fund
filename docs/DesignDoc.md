@@ -79,15 +79,17 @@ The following Tiers/Layers diagram shows a high-level view of the webapp's archi
 
 ![The Tiers & Layers of the Architecture](architecture-tiers-and-layers.png)
 
-The web application is built using the **Presentation**(frontend), **Application**(backend), **Data** tiered architecture.
+The web application is built using the **Presentation** (frontend), **Application** (backend) and **Data** tiers.
 
-The Presentation (frontend) is a client‑side SPA built with Angular, using HTML, CSS, and TypeScript to deliver the user interface and handle all user interactions.
+The **Presentation tier** is a client-side single-page application (SPA) built with Angular, HTML, CSS and TypeScript. Its _pages_ (Home and Basket) are made of reusable _view components_ such as the need card, the login modal and the toast messages. Components never call the backend directly. They use _client services_ (`NeedService`, `BasketService`, `AuthService`), which send HTTP requests to the REST API. An _interceptor_ adds the logged-in user's token to every request as an `Authorization: Bearer` header, and a _route guard_ keeps logged-out users away from the basket page.
 
-The Application (backend) tier exposes RESTful APIs, implements business logic, and uses repositories/DAOs to interact with the underlying Data tier for persistence.
+The **Application tier** is a Spring Boot REST API written in Java, organized into three layers:
 
-The Data contains the mechanisms responsible for storing, retrieving, and managing the application’s data using low‑level storage systems.
+- The **API layer** contains the REST controllers. Each controller receives HTTP requests, passes the work to a service, and returns a typed `ResponseEntity`. Errors are not handled in each controller. Controllers throw custom exceptions, and a single `ErrorHandler` (`@RestControllerAdvice`) turns them into the right status code with a JSON body such as `{"message": "Need not found"}`.
+- The **Business layer** contains the services, which hold the application's rules: for example, a need cannot be added to a basket beyond what is still needed, and checkout funds only what each helper chose. It also contains the model classes: the abstract `Need` and its subclasses `PhysicalNeed`, `MonetaryNeed` and `VolunteerNeed`.
+- The **Persistence layer** contains the repositories. Each repository is defined by an interface, and its file-based implementation is the only code that knows how the data is stored.
 
-Both the Application and Data tiers are implemented using Java and the Spring Framework, with details of their internal components provided below.
+The **Data tier** stores the application's data in two JSON files: `needs.json` for the cupboard and `fundingbasket.json` for every helper's funding basket. The repositories load each file into memory when the server starts and write it back after every change (see [Data Tier](#data-tier)).
 
 ### Overview of User Interface
 
@@ -150,6 +152,12 @@ The API layer is responsible for handling incoming HTTP requests and returning r
 
 The controller delegates all operations to `NeedService` and handles HTTP status code responses. It performs input validation (blank name checks) before delegating to the business layer.
 
+**AuthController**: A Spring `@RestController` that logs users in. It exposes one endpoint:
+
+- `POST /login`: Takes a `LoginRequest` body (`{"username": ..., "password": ...}`) and returns 200 with a `LoginResponse` (`{"token": ..., "role": ..., "username": ...}`). A blank or missing username throws a `BadRequestException`, which the `ErrorHandler` returns as 400 `{"message": "Username is required"}`.
+
+Following the MVP's minimal authentication, the password is not checked: any non-blank username logs in, and `admin` logs in as the U-Fund manager. The controller only translates between HTTP and `AuthService`. The UI then sends the returned token on every later request as an `Authorization: Bearer` header, and the basket and checkout controllers ask `AuthService` which user that token belongs to.
+
 ![API Layer class diagram](api-layer.png)
 
 #### Business Layer
@@ -170,6 +178,15 @@ The Business layer contains the application's core logic, sitting between the AP
 - `searchBasket(long helperId, String text)`: Retrieves Need objects for all IDs in the helper’s basket and filters them by name.
 - `removeNeed(long helperId, long needId)`: Removes a need from the basket and returns whether the removal succeeded.
 
+**AuthService**: A Spring `@Service` that logs users in and out and remembers who owns each session token. It provides:
+
+- `login(String username)`: Rejects a blank username (returns an empty `Optional`). Otherwise it trims the name, creates a random UUID token, stores `token → username`, and returns a `LoginResponse` with the token and role.
+- `getUsername(String token)`: Returns the username that owns a token, or an empty `Optional` if the token is missing or unknown. The basket and checkout controllers use it to find out whose basket to use.
+- `getRole(String username)`: Returns `"manager"` for `admin` and `"helper"` for everyone else.
+- `logout(String token)`: Removes the token so it can no longer be used, and returns whether it was logged in.
+
+Sessions are kept in a `ConcurrentHashMap`, because Spring handles several requests at the same time on different threads. They are held in memory only, so restarting the server logs everyone out; funding baskets are stored separately and are kept.
+
 ![Business Layer class diagram](business-layer.png)
 
 #### Persistence Layer
@@ -188,27 +205,45 @@ The Persistence layer provides data access abstraction, isolating the business l
 
 **NeedFileRepository**: A Spring `@Repository` that implements `NeedRepository` using JSON file-based persistence.
 
-**FundingBasketRepository**: Defines persistence operations for Funding Basket storage:
+**FundingBasketRepository**: An interface defining the persistence contract for funding baskets. Each basket belongs to one helper and is identified by their username:
 
-- `getBasket(long helperId)`: Returns the list of Need IDs in the helper’s basket.
+- `getBasket(String username)`: Returns a copy of the Need IDs in the helper's basket (empty if they have none)
+- `getAmounts(String username)`: Returns a copy of the amount chosen for each Need in the basket
+- `contains(String username, long needId)`: Checks if a Need is in the basket
+- `add(String username, long needId, double amount)`: Adds a Need with an amount, or replaces its amount if it is already in the basket
+- `remove(String username, long needId)`: Removes a Need and returns whether it was in the basket
+- `clear(String username)`: Empties the basket after checkout
 
-- `contains(long helperId, long needId)`: Checks if a need is in the basket.
-
-- `add(long helperId, long needId)`: Adds a need to the basket.
-
-- `remove(long helperId, long needId)`: Removes a need and returns whether removal succeeded.
+**FundingBasketFileRepository**: A Spring `@Repository` that implements `FundingBasketRepository` with a JSON file (see [Data Tier](#data-tier)). It keeps every basket in memory as a `Map<String, Map<Long, Double>>` (username → Need ID → amount) and saves the file after every change, so baskets persist across logouts and server restarts. All methods are `synchronized` so that simultaneous requests cannot corrupt the map or the file, and the read methods return copies so callers cannot change a basket without it being saved.
 
 ![Persistence Layer class diagram](persistence-layer.png)
 
 ### Data Tier
 
-The Data tier is responsible for storing and retrieving the application's persistent data. In Sprint 1, we use a simple JSON file as the storage mechanism.
+The Data tier stores the application's persistent data in two JSON files in `ufund-api/data/`. Their locations are set in `application.properties` (`ufund.file` and `ufund.basket.file`), so tests can point the repositories at temporary files instead. Only the persistence layer reads or writes these files; no other layer knows the data is stored in JSON.
 
-All Need data is stored as a JSON array in a single file. Each Need object includes a `"type"` field (`"monetary"`, `"physical"`, or `"volunteer"`) to support deserialization of the abstract `Need` class.
+| File                 | Repository                    | What it stores                |
+| -------------------- | ----------------------------- | ----------------------------- |
+| `needs.json`         | `NeedFileRepository`          | The cupboard: every Need      |
+| `fundingbasket.json` | `FundingBasketFileRepository` | Every helper's funding basket |
 
-At startup, the entire file is loaded into memory as a `Map<Long, Need>` for fast lookups. On every mutation (create, update, delete), the full dataset is serialized back to the file.
+**Cupboard (`needs.json`).** All Needs are stored as one JSON array. Each Need has a `"type"` field (`"physical"`, `"monetary"` or `"volunteer"`), so Jackson knows which subclass of the abstract `Need` class to create when the file is read:
 
-Funding Basket data is stored in a JSON file mapping helper IDs to lists of Need IDs. The repository loads this map into memory at startup and writes back to disk on every add/remove operation.
+```json
+[{"type":"physical","id":16,"name":"Work Gloves","quantityRequired":50,"quantityProvided":0,"unitPrice":4.5}, ...]
+```
+
+When the server starts, the whole file is loaded into memory as a `Map<Long, Need>` for fast lookups by ID, and the next free ID is worked out from the highest existing one. After every change (create, update or delete), the whole map is written back to the file. Checkout updates several Needs at once, so it uses `updateAllAtomically`: the new data is first written to a temporary file, which then replaces `needs.json` in one step. Either every Need in the checkout is saved, or none are, and the file is never left half-written.
+
+**Funding baskets (`fundingbasket.json`).** Each helper's basket is stored under their **username**, as a map from Need ID to the amount that helper chose to fund:
+
+```json
+{"alice": {"16": 10.0, "19": 40.0}, "bob": {"17": 250.0}}
+```
+
+The repository loads the file into memory when the server starts and writes it back after every add, remove or checkout, so a helper's basket is still there after they log out or the server restarts. A Need can only appear once in a basket; adding it again replaces its amount. If the file does not exist yet, every helper starts with an empty basket and the file is created on the first change. If the file is broken, or still uses the old Sprint 1 format (a list of Need IDs), the server refuses to start instead of treating it as empty. This way a damaged file can never be overwritten and every helper's basket lost.
+
+**Login sessions are not stored.** `AuthService` keeps the mapping from session token to username in memory only. After a server restart, every user has to log in again, but their funding baskets are kept.
 
 ## OO Design Principles
 
@@ -253,3 +288,5 @@ Funding Basket data is stored in a JSON file mapping helper IDs to lists of Need
 ## Ongoing Rationale
 
 - **2026/09/29: Sprint 1**: Implemented a 3-tier REST API for Need CRUD operations. Chose JSON file-based persistence for simplicity and ease of debugging during early development. Designed a polymorphic Need hierarchy (Monetary, Physical, Volunteer) to support different fulfillment types. Applied Dependency Inversion by having NeedService depend on the NeedRepository interface, enabling future storage swaps without business logic changes.
+- **2026/10/23: Sprint 2 (Login)**: Implemented minimal authentication as required by the MVP: any non-blank username logs in, and `admin` is the U-Fund manager. `POST /login` returns a random UUID session token, which the UI sends as an `Authorization: Bearer` header. Sessions are kept in memory in a `ConcurrentHashMap` (safe for simultaneous requests) instead of a file, because they only need to last while the server runs; the trade-off is that users must log in again after a restart. Password checking was left as a possible future enhancement.
+- **2026/10/23: Sprint 2 (Persist Basket)**: Changed funding baskets from a shared placeholder (`helperId = 1`) to one basket per helper, keyed by the username from the login token, so each helper's basket is private and survives logout and restarts. The basket is saved after every change. The file repository throws on a broken file instead of returning an empty basket, so a damaged file can never be overwritten and every helper's data lost.
