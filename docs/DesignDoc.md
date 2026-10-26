@@ -285,6 +285,17 @@ Funding Basket data is stored in a JSON file mapping helper IDs to lists of Need
 
 **Open/Closed**: The Need entity hierarchy demonstrates this: adding a new type of need requires only creating a new subclass of the abstract `Need` class and registering it in the `@JsonSubTypes` annotation. Each subclass independently implements `isFulfilled()` with its own fulfillment logic, while the controller, service, and repository layers continue to work with the abstract `Need` type without modification. Additionally, dependency injection allows the persistence mechanism to be extended or replaced by implementing the `NeedRepository` interface, without changing the business logic in `NeedService`.
 
+**Sprint 2**
+
+**Single Responisbility**: CupboardController, FundingBasketController, CheckoutController, AuthController, and
+LogoutController each handle their respective requests in their own classes. This is also seen within the service package,
+where we have authentication in AuthService and checkout functionality in CheckoutService.
+
+**Low Coupling**: Inside of the Service package, they are disconnected from the Controller package and 
+only take in values like username's, needId's and never ResponseEntity (used in the controller package).
+Another example would be how Service's throw exceptions and leaving the ErrorHandler and Controller
+to figure out what the HTTP response is.
+
 ## Static Code Analysis/Future Design Improvements
 
 > _**[Sprint 4]** With the results from the Static Code Analysis exercise,
@@ -305,7 +316,10 @@ Funding Basket data is stored in a JSON file mapping helper IDs to lists of Need
 > acceptance criteria tests, the number that have some acceptance
 > criteria tests failing, and the number of user stories that
 > have not had any testing yet. Highlight the issues found during
-> acceptance testing and if there are any concerns._
+> acceptance testing and if there are any concerns.
+
+Sprint 2's 13 stories have been tested and complete. No apparent issues found.
+See Acceptance Test Plan.xlsx under etc folder. _
 
 ### Unit Testing and Code Coverage
 
@@ -316,6 +330,12 @@ Funding Basket data is stored in a JSON file mapping helper IDs to lists of Need
 
 > _**[Sprint 2, 3 & 4]** **Include images of your code coverage report.** If there are any anomalies, discuss
 > those._
+
+Code Coverage is showing at 86% coverage. The reason it is lower is due to missed instructions of 
+non-important methods such hashCode() as in the Need Entity. The user stories for this section are primarily
+covered. 
+
+![Code Coverage](code_coverage.png)
 
 ## Ongoing Rationale
 
