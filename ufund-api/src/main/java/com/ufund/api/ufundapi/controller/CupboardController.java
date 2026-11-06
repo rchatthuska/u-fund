@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.ufund.api.ufundapi.controller.exceptions.BadRequestException;
 import com.ufund.api.ufundapi.controller.exceptions.ConflictException;
 import com.ufund.api.ufundapi.controller.exceptions.NotFoundException;
+import com.ufund.api.ufundapi.controller.exceptions.UnauthorizedException;
 import com.ufund.api.ufundapi.entity.Need;
 import com.ufund.api.ufundapi.service.AuthService;
 import com.ufund.api.ufundapi.service.NeedService;
@@ -141,7 +142,20 @@ public class CupboardController {
      * @return OK if deleted
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable long id) {
+    public ResponseEntity<Void> delete(@RequestHeader(value = "Authorization", required = false) String authorization,
+            @PathVariable long id) {
+
+        String token = null;
+        if (authorization != null && authorization.startsWith("Bearer ")) {
+            token = authorization.substring(7).trim();
+        }
+
+        var username = authService.getUsername(token);
+        if (username.isPresent()
+                && AuthService.MANAGER_ROLE.equals(authService.getRole(username.get()))) {
+            throw new UnauthorizedException("you cant do that........");
+        }
+
         if (!needService.delete(id)) {
             throw new NotFoundException("Need not found");
         }
