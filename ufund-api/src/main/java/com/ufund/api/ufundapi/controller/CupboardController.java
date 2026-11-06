@@ -151,8 +151,7 @@ public class CupboardController {
         }
 
         var username = authService.getUsername(token);
-        if (username.isPresent()
-                && AuthService.MANAGER_ROLE.equals(authService.getRole(username.get()))) {
+        if (!username.isPresent() || !AuthService.MANAGER_ROLE.equals(authService.getRole(username.get()))) {
             throw new UnauthorizedException("you cant do that........");
         }
 
