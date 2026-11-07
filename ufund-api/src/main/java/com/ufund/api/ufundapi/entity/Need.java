@@ -37,6 +37,9 @@ public abstract class Need {
     @JsonProperty("description")
     private String description;
 
+    @JsonProperty("headerImageUrl")
+    private String headerImageUrl;
+
     /**
      * Create a need with the given id, name and description
      *
@@ -106,6 +109,14 @@ public abstract class Need {
         this.description = description;
     }
 
+    public String getHeaderImageUrl() {
+        return headerImageUrl;
+    }
+
+    public void setHeaderImageUrl(String headerImageUrl) {
+        this.headerImageUrl = headerImageUrl;
+    }
+
     /**
      * Tells whether this need has been fully met
      *
@@ -124,7 +135,8 @@ public abstract class Need {
         Need need = (Need) o;
         return Objects.equals(id, need.id)
                 && Objects.equals(name, need.name)
-                && Objects.equals(description, need.description);
+                && Objects.equals(description, need.description)
+                && Objects.equals(headerImageUrl, need.headerImageUrl);
     }
 
     /**
@@ -132,7 +144,7 @@ public abstract class Need {
      */
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, description);
+        return Objects.hash(id, name, description, headerImageUrl);
     }
 
     /**

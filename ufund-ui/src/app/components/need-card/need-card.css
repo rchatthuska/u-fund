@@ -1,24 +1,48 @@
 .need-card {
-  height: 15rem;
+  height: 18rem;
   background-color: rgb(230, 230, 230);
-  padding: 1rem;
-  border-top: 0.2rem solid;
   border-radius: 0.2rem;
+  border-top: 0.2rem solid;
   border-top-color: var(--theme-teal);
   transition: 300ms;
   width: 25dvw;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
 }
 
 .need-card:hover {
   background-color: rgb(230, 230, 230, 0.7);
 }
 
+.need-card-header {
+  height: 5rem;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: var(--theme-teal);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.5rem 1rem;
+}
+
+.need-card-body {
+  flex: 1;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
 .need-name {
   font-size: 1.2rem;
   font-weight: 500;
+  color: white;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  margin: 0;
 }
 
 .need-name.clickable {
@@ -27,7 +51,6 @@
 }
 
 .need-name.clickable:hover {
-  color: var(--theme-teal);
   text-decoration: underline;
 }
 

@@ -37,6 +37,32 @@
       </div>
 
       <div class="form-group">
+        <label for="header-image">Header Image (optional)</label>
+        <div class="image-upload-area">
+          @if (headerImagePreview) {
+            <div class="image-preview">
+              <img [src]="headerImagePreview" alt="Header preview" />
+              <button type="button" class="remove-image-btn" (click)="removeImage()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          }
+          <label class="upload-btn">
+            <input
+              type="file"
+              id="header-image"
+              accept="image/*"
+              (change)="onFileSelected($event)"
+              class="file-input-hidden"
+            />
+            {{ headerImagePreview ? 'Change Image' : 'Upload Image' }}
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group">
         <label for="need-type">Type</label>
         <select
           id="need-type"
