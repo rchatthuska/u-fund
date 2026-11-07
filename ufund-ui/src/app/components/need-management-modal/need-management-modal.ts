@@ -29,6 +29,8 @@ export class NeedManagementModal {
   name = '';
   description = '';
   type: 'monetary' | 'volunteer' | 'physical' = 'monetary';
+  headerImageUrl: string | null = null;
+  headerImagePreview: string | null = null;
 
   // Monetary fields
   targetAmount = 0;
@@ -140,6 +142,8 @@ export class NeedManagementModal {
       this.name = need.name;
       this.description = need.description;
       this.type = need.type;
+      this.headerImageUrl = need.headerImageUrl || null;
+      this.headerImagePreview = need.headerImageUrl || null;
 
       if (need.type === 'monetary') {
         this.targetAmount = need.targetAmount;
@@ -166,6 +170,8 @@ export class NeedManagementModal {
       this.quantityRequired = 0;
       this.quantityProvided = 0;
       this.unitPrice = 0;
+      this.headerImageUrl = null;
+      this.headerImagePreview = null;
     }
 
     this.cdr.detectChanges();
@@ -195,6 +201,25 @@ export class NeedManagementModal {
     this.clearFieldError(field);
   }
 
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files[0]) {
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const base64 = e.target?.result as string;
+        this.headerImageUrl = base64;
+        this.headerImagePreview = base64;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  removeImage(): void {
+    this.headerImageUrl = null;
+    this.headerImagePreview = null;
+  }
+
   submit(): void {
     if (!this.validate()) {
       return;
@@ -206,6 +231,9 @@ export class NeedManagementModal {
       name: this.name.trim(),
       description: this.description.trim(),
     };
+    if (this.headerImageUrl) {
+      base.headerImageUrl = this.headerImageUrl;
+    }
 
     if (this.type === 'monetary') {
       need = {

@@ -4,6 +4,7 @@ export interface NeedBase {
   id: number;
   name: string;
   description: string;
+  headerImageUrl?: string;
 }
 
 export interface MonetaryNeed extends NeedBase {
