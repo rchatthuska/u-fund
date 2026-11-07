@@ -17,7 +17,7 @@
       <p class="basket-amount">In your basket: {{ basketAmount }}</p>
     }
     @if (authService.isLoggedIn()) {
-      @if ((!deletable || editable) && !authService.isManager()) {
+      @if (!deletable && !authService.isManager()) {
         <div class="slider-container">
           <input
             type="range"
@@ -47,7 +47,7 @@
             </svg>
           </button>
         }
-        @if ((!deletable || editable) && !authService.isManager()) {
+        @if (!deletable && !authService.isManager()) {
           <button (click)="onAddClick()" class="main-action-btn">{{ message }}</button>
         }
         @if (authService.isManager() || deletable) {
