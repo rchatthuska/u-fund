@@ -121,4 +121,14 @@ export class AuthService {
       this.router.navigate(['/']);
     }
   }
+
+  changePassword(username: string, password: string) {
+    return this.http.post(
+      `${environment.apiUrl}/forgot`,
+      {
+        username,
+        password,
+      }
+    );
+  }
 }
