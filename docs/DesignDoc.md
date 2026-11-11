@@ -319,7 +319,13 @@ The repository loads the file into memory when the server starts and writes it b
 
 **Dependency Inversion**: The business layer (`NeedService`) depends on the `NeedRepository` interface rather than the concrete `NeedFileRepository` implementation. This inverts the typical dependency direction: instead of high-level business logic depending on low-level storage details, both depend on an abstraction. This separates the service from the storage mechanism, enabling the persistence layer to be swapped without modifying any business logic.
 
+![Dependency Injection](ioc-diagram.png)
+![Dependency Injection](ioc-code.png)
+
 **Open/Closed**: The Need entity hierarchy demonstrates this: adding a new type of need requires only creating a new subclass of the abstract `Need` class and registering it in the `@JsonSubTypes` annotation. Each subclass independently implements `isFulfilled()` with its own fulfillment logic, while the controller, service, and repository layers continue to work with the abstract `Need` type without modification. Additionally, dependency injection allows the persistence mechanism to be extended or replaced by implementing the `NeedRepository` interface, without changing the business logic in `NeedService`.
+
+![Open/Closed](open-close-picture.png)
+![Open/Closed](open-close-code.png)
 
 **Sprint 2**
 
@@ -327,10 +333,18 @@ The repository loads the file into memory when the server starts and writes it b
 LogoutController each handle their respective requests in their own classes. This is also seen within the service package,
 where we have authentication in AuthService and checkout functionality in CheckoutService.
 
+![Single Responsibility](single-responsibility-picture.png)
+![Single Responsibility](single-responsibility-code.png)
+
 **Low Coupling**: Inside of the Service package, they are disconnected from the Controller package and 
 only take in values like username's, needId's and never ResponseEntity (used in the controller package).
 Another example would be how Service's throw exceptions and leaving the ErrorHandler and Controller
 to figure out what the HTTP response is.
+
+![Low Coupeling](low-coupeling-picture.png)
+![Low Coupeling](low-coupeling-code1.png)
+![Low Coupeling](low-coupeling-code2.png)
+
 
 ## Static Code Analysis/Future Design Improvements
 
