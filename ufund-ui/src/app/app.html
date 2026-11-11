@@ -8,9 +8,25 @@
     </ul>
     <div>
       @if (authService.isLoggedIn()) {
-        <button (click)="authService.logout().subscribe()" class="logout-button">Log Out</button>
+        <button
+          (click)="changePasswordModal.open()"
+          class="login-button"
+        >
+          Change Password
+        </button>
+        <button
+          (click)="authService.logout().subscribe()"
+          class="logout-button"
+        >
+          Log Out
+        </button>
       } @else {
-        <button (click)="loginModal.open()" class="login-button">Log In</button>
+        <button
+          (click)="loginModal.open()"
+          class="login-button"
+        >
+          Log In
+        </button>
       }
     </div>
   </nav>
@@ -21,7 +37,10 @@
 <main>
   <router-outlet />
 </main>
-<app-login-modal #loginModal></app-login-modal>
+<app-login-modal
+  #loginModal
+  (forgotPassword)="changePasswordModal.open()"
+></app-login-modal><app-change-password-modal #changePasswordModal></app-change-password-modal>
 <app-toast />
 <footer>
   <p>Cleaning the Lake of America</p>
