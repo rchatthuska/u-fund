@@ -1,9 +1,11 @@
 import { Component, EventEmitter, input, Input, Output, ViewChild, computed } from '@angular/core';
 import { NeedManagementModal } from '../need-management-modal/need-management-modal';
+import { inject } from '@angular/core';
 import { ConfirmModal } from '../confirm-modal/confirm-modal';
 import { NeedDetails } from '../need-details/need-details';
 import { AuthService } from '../../services/auth.service';
 import { FormsModule } from '@angular/forms';
+import { MessageService } from '../../services/message.service';
 import { Need, amount } from '../../needs';
 
 @Component({
@@ -23,6 +25,8 @@ export class NeedCard {
   @Input() message: string | undefined;
   @Input() basketAmount: number | undefined;
   @Input() editable: boolean | undefined;
+
+  private messages: MessageService = inject(MessageService)
 
   amountSelected: number = 0;
 
@@ -60,5 +64,14 @@ export class NeedCard {
 
   onEditClick(): void {
     this.editModal.open(this.need());
+  }
+
+  async onLinkCopy(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/need/${this.need().id}`);
+      this.messages.success("Copied link to clipboard");
+    } catch (error) {
+      this.messages.error(null, "Failed to copy link to clipboard");
+    }
   }
 }

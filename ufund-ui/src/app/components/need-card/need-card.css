@@ -133,3 +133,31 @@ input[type='range']::-moz-range-thumb {
 input[type='range']:focus::-moz-range-thumb {
   box-shadow: 0 0 0 3px rgb(54, 101, 107, 0.04);
 }
+
+.need-card-clickable-header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.need-card-clickable-header svg {
+  color: white;
+  max-height: 1rem;
+  max-width: 1rem;
+  height: 100%;
+  width: 100%;
+}
+
+.need-card-clickable-header button {
+  color: white;
+  max-height: 1rem;
+  max-width: 1rem;
+  height: 100%;
+  width: 100%;
+}
+
+.need-card-clickable-header button:hover {
+  background: gray;
+}
