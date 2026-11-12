@@ -1,0 +1,76 @@
+@startuml Dependency Inversion Principle
+!theme plain
+skinparam backgroundColor #FEFEFE
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam nodesep 60
+skinparam ranksep 40
+
+' Title and styling
+title **Dependency Inversion Principle**\n<size:14>High-level modules should not depend on low-level modules.\nBoth should depend on abstractions.
+
+' Colors
+skinparam class {
+    BackgroundColor<<Interface>> #E3F2FD
+    BorderColor<<Interface>> #1976D2
+    BackgroundColor<<Service>> #FFF3E0
+    BorderColor<<Service>> #F57C00
+    BackgroundColor<<Repository>> #E8F5E9
+    BorderColor<<Repository>> #388E3C
+    BackgroundColor<<Implementation>> #FCE4EC
+    BorderColor<<Implementation>> #C2185B
+}
+
+' High-level Business Layer
+package "Business Layer (High-level)" <<Service>> as BL {
+    class NeedService <<@Service>> {
+        -NeedRepository needRepository
+        +create(Need) : Need
+        +get(long id) : Optional<Need>
+        +list() : List<Need>
+        +search(String) : List<Need>
+        +update(Long, Need) : Optional<Need>
+        +delete(Long) : boolean
+    }
+}
+
+' Abstraction Layer
+package "Abstraction Layer" <<Interface>> as AL {
+    interface NeedRepository {
+        +create(Need) : Need
+        +findById(long) : Optional<Need>
+        +findAll() : List<Need>
+        +findByName(String) : Optional<Need>
+        +findByNameContaining(String) : List<Need>
+        +update(long, Need) : Optional<Need>
+        +delete(long) : boolean
+        +updateAllAtomically(List<Need>) : boolean
+    }
+}
+
+' Low-level Persistence Layer
+package "Persistence Layer (Low-level)" <<Implementation>> as PL {
+    class NeedFileRepository <<@Repository>> {
+        -Map<Long, Need> needs
+        -long nextId
+        -String filename
+        +create(Need) : Need
+        +findById(long) : Optional<Need>
+        +findAll() : List<Need>
+        +findByName(String) : Optional<Need>
+        +findByNameContaining(String) : List<Need>
+        +update(long, Need) : Optional<Need>
+        +delete(long) : boolean
+        +updateAllAtomically(List<Need>) : boolean
+        -save() : void
+        -load() : void
+    }
+}
+
+
+' Relationships
+NeedService --> NeedRepository : depends on
+NeedRepository <|.. NeedFileRepository : implements
+
+@enduml
