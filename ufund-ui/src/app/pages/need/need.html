@@ -38,7 +38,11 @@
     </div>
 
     <button (click)="addNeed()" class="main-action-btn">Add to Basket</button>
+
+    <app-supporter-list [id]="need.id" />
   </div>
+
+
 } @else {
   <p>Loading...</p>
 }

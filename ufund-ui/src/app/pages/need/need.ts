@@ -16,9 +16,10 @@ import { BasketService } from '../../services/basket.service';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Need, amount } from '../../needs';
+import { SupporterList } from '../../components/supporter-list/supporter-list';
 
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, SupporterList],
   selector: 'app-need',
   styleUrl: './need.css',
   templateUrl: './need.html',
