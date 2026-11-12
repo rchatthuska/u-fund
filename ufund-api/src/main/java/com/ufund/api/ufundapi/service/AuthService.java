@@ -1,18 +1,22 @@
 package com.ufund.api.ufundapi.service;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.ufund.api.ufundapi.entity.LoginResponse;
+import com.ufund.api.ufundapi.entity.User;
+import com.ufund.api.ufundapi.repository.UserRepository;
 
 /**
- * Handles logging users in and out, and remembers who owns each session token
+ * Handles creating accounts, logging users in with a password, and checking
+ * the JWT they send back with each request
  *
  * @author Team 1A
  */
@@ -26,43 +30,96 @@ public class AuthService {
     public static final String MANAGER_ROLE = "manager";
     public static final String HELPER_ROLE = "helper";
 
-    // token -> username for everyone currently logged in
-    private final Map<String, String> sessions = new ConcurrentHashMap<>();
-
-    /**
-     * Logs a user in and creates a new session token for them
-     *
-     * @param username the name the user typed
-     * @return the token and role, or empty if the username is blank
-     */
-
-    public Optional<LoginResponse> login(String username) {
-        if (username == null || username.isBlank()) {
-            logger.warn("Login rejected: blank username");
-            return Optional.empty();
-        }
-
-        String name = username.trim();
-        String token = UUID.randomUUID().toString();
-        sessions.put(token, name);
-
-        LoginResponse response = new LoginResponse(token, getRole(name), name);
-        logger.info("User logged in:{} ({})", name, response.role());
-        return Optional.of(response);
-
+    /** What happened when someone tried to log in */
+    public enum Outcome {
+        /** A new account was made and logged in */
+        CREATED,
+        /** An existing account was logged in */
+        LOGGED_IN,
+        /** The account exists but the password was wrong */
+        WRONG_PASSWORD,
+        /** The username or password was blank */
+        MISSING_FIELDS
     }
 
     /**
-     * Finds the user that owns a session token
+     * The result of a login attempt
+     *
+     * @param outcome  what happened
+     * @param response the token and role, or null if the login failed
+     */
+    public record LoginResult(Outcome outcome, LoginResponse response) {
+    }
+
+    private final UserRepository userRepository;
+    private final PasswordHasher passwordHasher;
+    private final JwtService jwtService;
+
+    // token ID -> when that token expires, for tokens that were logged out
+    private final Map<String, Long> loggedOut = new ConcurrentHashMap<>();
+
+    public AuthService(UserRepository userRepository, PasswordHasher passwordHasher,
+            JwtService jwtService, @Value("${ufund.admin.password}") String adminPassword) {
+        this.userRepository = userRepository;
+        this.passwordHasher = passwordHasher;
+        this.jwtService = jwtService;
+        createAdminIfMissing(adminPassword);
+    }
+
+    // Makes sure the manager account exists before anyone can claim it
+    private void createAdminIfMissing(String adminPassword) {
+        if (userRepository.get(MANAGER_USERNAME).isEmpty()) {
+            String salt = passwordHasher.newSalt();
+            userRepository.create(new User(MANAGER_USERNAME, passwordHasher.hash(adminPassword, salt), salt));
+            logger.info("Created the admin account");
+        }
+    }
+
+    /**
+     * Logs a user in, creating their account the first time they log in
+     *
+     * @param username the name the user typed
+     * @param password the password the user typed
+     * @return what happened, with the token and role if the login worked
+     */
+    public LoginResult login(String username, String password) {
+        if (username == null || username.isBlank() || password == null || password.isBlank()) {
+            logger.warn("Login rejected: blank username or password");
+            return new LoginResult(Outcome.MISSING_FIELDS, null);
+        }
+
+        String name = username.trim();
+        Optional<User> existing = userRepository.get(name);
+        Outcome outcome;
+
+        if (existing.isEmpty()) {
+            String salt = passwordHasher.newSalt();
+            userRepository.create(new User(name, passwordHasher.hash(password, salt), salt));
+            outcome = Outcome.CREATED;
+        } else if (passwordHasher.matches(password, existing.get().salt(), existing.get().passwordHash())) {
+            outcome = Outcome.LOGGED_IN;
+        } else {
+            logger.warn("Login rejected: wrong password for {}", name);
+            return new LoginResult(Outcome.WRONG_PASSWORD, null);
+        }
+
+        String role = getRole(name);
+        LoginResponse response = new LoginResponse(jwtService.create(name, role), role, name);
+        logger.info("User logged in:{} ({})", name, role);
+        return new LoginResult(outcome, response);
+    }
+
+    /**
+     * Finds the user that owns a token
      *
      * @param token the token from the Authorization header
-     * @return the username, or empty if the token is unknown or missing
+     * @return the username, or empty if the token is missing, fake, expired,
+     *         or logged out
      */
     public Optional<String> getUsername(String token) {
-        if (token == null) {
-            return Optional.empty();
-        }
-        return Optional.ofNullable(sessions.get(token));
+        return jwtService.verify(token)
+                .filter(claims -> !loggedOut.containsKey(claims.id()))
+                .map(JwtService.Claims::username);
     }
 
     /**
@@ -78,18 +135,21 @@ public class AuthService {
     /**
      * Ends a session so its token can no longer be used
      *
-     * @param token the token to remove
+     * @param token the token to block
      * @return true if the token was logged in, false otherwise
      */
     public boolean logout(String token) {
-        if (token == null) {
+        Optional<JwtService.Claims> claims = jwtService.verify(token);
+        if (claims.isEmpty() || loggedOut.containsKey(claims.get().id())) {
             return false;
         }
-        String username = sessions.remove(token);
-        if (username == null) {
-            return false;
-        }
-        logger.info("User Logged out:{}", username);
+
+        // Forget blocked tokens that have expired anyway, so the map stays small
+        long now = Instant.now().getEpochSecond();
+        loggedOut.values().removeIf(expiresAt -> expiresAt <= now);
+
+        loggedOut.put(claims.get().id(), claims.get().expiresAt());
+        logger.info("User Logged out:{}", claims.get().username());
         return true;
     }
 }
