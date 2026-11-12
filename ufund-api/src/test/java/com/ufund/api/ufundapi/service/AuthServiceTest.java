@@ -4,7 +4,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.Optional;
 
@@ -12,7 +20,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import com.ufund.api.ufundapi.entity.LoginResponse;
+import com.ufund.api.ufundapi.entity.User;
+import com.ufund.api.ufundapi.repository.UserRepository;
+import com.ufund.api.ufundapi.service.AuthService.LoginResult;
+import com.ufund.api.ufundapi.service.AuthService.Outcome;
+
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Test the Auth Service class
@@ -22,78 +35,166 @@ import com.ufund.api.ufundapi.entity.LoginResponse;
 @Tag("Service-tier")
 public class AuthServiceTest {
 
+    private static final String SECRET = "test-secret-that-is-at-least-32-characters";
+    private static final String ADMIN_PASSWORD = "adminpw";
+
+    private UserRepository userRepository;
+    private PasswordHasher passwordHasher;
     private AuthService authService;
 
     @BeforeEach
     public void setUp() {
-        authService = new AuthService();
+        userRepository = mock(UserRepository.class);
+        // By default no accounts exist and saving always works
+        when(userRepository.get(anyString())).thenReturn(Optional.empty());
+        when(userRepository.create(any(User.class))).thenReturn(true);
+
+        passwordHasher = new PasswordHasher();
+        JwtService jwtService = new JwtService(SECRET, 60, new ObjectMapper());
+        authService = new AuthService(userRepository, passwordHasher, jwtService, ADMIN_PASSWORD);
+    }
+
+    // Pretends an account is already saved with the given password
+    private void givenAccount(String username, String password) {
+        String salt = passwordHasher.newSalt();
+        when(userRepository.get(username))
+                .thenReturn(Optional.of(new User(username, passwordHasher.hash(password, salt), salt)));
     }
 
     // By: Rumesh Gus
     @Test
-    public void login_validUsername_returnsToken() {
+    public void constructor_noAdmin_createsAdminWithPassword() {
+        // Analyze (setUp already built the service)
+        verify(userRepository).create(argThat(user -> user.username().equals("admin")
+                && passwordHasher.matches(ADMIN_PASSWORD, user.salt(), user.passwordHash())));
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void constructor_adminExists_notCreatedAgain() {
+        // Setup
+        UserRepository repo = mock(UserRepository.class);
+        String salt = passwordHasher.newSalt();
+        when(repo.get("admin")).thenReturn(
+                Optional.of(new User("admin", passwordHasher.hash(ADMIN_PASSWORD, salt), salt)));
+
         // Invoke
-        Optional<LoginResponse> response = authService.login("rumesh");
+        new AuthService(repo, passwordHasher, new JwtService(SECRET, 60, new ObjectMapper()), ADMIN_PASSWORD);
 
         // Analyze
-        assertTrue(response.isPresent());
-        assertNotNull(response.get().token());
-        assertFalse(response.get().token().isBlank());
-        assertEquals("rumesh", response.get().username());
+        verify(repo, never()).create(any(User.class));
     }
 
     // By: Rumesh Gus
     @Test
-    public void login_admin_isManager() {
+    public void login_newUser_accountCreated() {
         // Invoke
-        LoginResponse response = authService.login("admin").get();
+        LoginResult result = authService.login("rumesh", "pw123");
 
         // Analyze
-        assertEquals("manager", response.role());
+        assertEquals(Outcome.CREATED, result.outcome());
+        assertNotNull(result.response().token());
+        assertEquals("rumesh", result.response().username());
+        assertEquals("helper", result.response().role());
+        // The password is saved hashed, never as plain text
+        verify(userRepository).create(argThat(user -> user.username().equals("rumesh")
+                && !user.passwordHash().equals("pw123")
+                && passwordHasher.matches("pw123", user.salt(), user.passwordHash())));
     }
 
     // By: Rumesh Gus
     @Test
-    public void login_otherUser_isHelper() {
+    public void login_correctPassword_loggedIn() {
+        // Setup
+        givenAccount("rumesh", "pw123");
+
         // Invoke
-        LoginResponse response = authService.login("rumesh").get();
+        LoginResult result = authService.login("rumesh", "pw123");
 
         // Analyze
-        assertEquals("helper", response.role());
+        assertEquals(Outcome.LOGGED_IN, result.outcome());
+        assertEquals("helper", result.response().role());
+        verify(userRepository, never()).create(argThat(user -> user.username().equals("rumesh")));
     }
 
     // By: Rumesh Gus
     @Test
-    public void login_blankUsername_empty() {
+    public void login_wrongPassword_rejected() {
+        // Setup
+        givenAccount("rumesh", "pw123");
+
+        // Invoke
+        LoginResult result = authService.login("rumesh", "wrong");
+
+        // Analyze
+        assertEquals(Outcome.WRONG_PASSWORD, result.outcome());
+        assertNull(result.response());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void login_adminCorrectPassword_isManager() {
+        // Setup
+        givenAccount("admin", ADMIN_PASSWORD);
+
+        // Invoke
+        LoginResult result = authService.login("admin", ADMIN_PASSWORD);
+
+        // Analyze
+        assertEquals(Outcome.LOGGED_IN, result.outcome());
+        assertEquals("manager", result.response().role());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void login_adminWrongPassword_rejected() {
+        // Setup
+        givenAccount("admin", ADMIN_PASSWORD);
+
         // Invoke & Analyze
-        assertTrue(authService.login("").isEmpty());
-        assertTrue(authService.login("   ").isEmpty());
+        assertEquals(Outcome.WRONG_PASSWORD, authService.login("admin", "guess").outcome());
     }
 
     // By: Rumesh Gus
     @Test
-    public void login_nullUsername_empty() {
+    public void login_blankUsername_missingFields() {
         // Invoke & Analyze
-        assertTrue(authService.login(null).isEmpty());
+        assertEquals(Outcome.MISSING_FIELDS, authService.login("", "pw123").outcome());
+        assertEquals(Outcome.MISSING_FIELDS, authService.login("   ", "pw123").outcome());
+        assertEquals(Outcome.MISSING_FIELDS, authService.login(null, "pw123").outcome());
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void login_blankPassword_missingFields() {
+        // Invoke & Analyze
+        assertEquals(Outcome.MISSING_FIELDS, authService.login("rumesh", "").outcome());
+        assertEquals(Outcome.MISSING_FIELDS, authService.login("rumesh", null).outcome());
     }
 
     // By: Rumesh Gus
     @Test
     public void login_usernameWithSpaces_trimmed() {
+        // Setup
+        givenAccount("admin", ADMIN_PASSWORD);
+
         // Invoke
-        LoginResponse response = authService.login("  admin  ").get();
+        LoginResult result = authService.login("  admin  ", ADMIN_PASSWORD);
 
         // Analyze
-        assertEquals("admin", response.username());
-        assertEquals("manager", response.role());
+        assertEquals("admin", result.response().username());
+        assertEquals("manager", result.response().role());
     }
 
     // By: Rumesh Gus
     @Test
     public void login_twice_differentTokens() {
+        // Setup
+        givenAccount("rumesh", "pw123");
+
         // Invoke
-        String first = authService.login("rumesh").get().token();
-        String second = authService.login("rumesh").get().token();
+        String first = authService.login("rumesh", "pw123").response().token();
+        String second = authService.login("rumesh", "pw123").response().token();
 
         // Analyze
         assertNotEquals(first, second);
@@ -103,18 +204,15 @@ public class AuthServiceTest {
     @Test
     public void getUsername_validToken_returnsUsername() {
         // Setup
-        String token = authService.login("rumesh").get().token();
+        String token = authService.login("rumesh", "pw123").response().token();
 
-        // Invoke
-        Optional<String> username = authService.getUsername(token);
-
-        // Analyze
-        assertEquals(Optional.of("rumesh"), username);
+        // Invoke & Analyze
+        assertEquals(Optional.of("rumesh"), authService.getUsername(token));
     }
 
     // By: Rumesh Gus
     @Test
-    public void getUsername_unknownToken_empty() {
+    public void getUsername_fakeToken_empty() {
         // Invoke & Analyze
         assertTrue(authService.getUsername("not-a-real-token").isEmpty());
     }
@@ -128,9 +226,9 @@ public class AuthServiceTest {
 
     // By: Rumesh Gus
     @Test
-    public void logout_validToken_sessionRemoved() {
+    public void logout_validToken_tokenBlocked() {
         // Setup
-        String token = authService.login("rumesh").get().token();
+        String token = authService.login("rumesh", "pw123").response().token();
 
         // Invoke
         boolean result = authService.logout(token);
@@ -142,7 +240,34 @@ public class AuthServiceTest {
 
     // By: Rumesh Gus
     @Test
-    public void logout_unknownToken_false() {
+    public void logout_sameTokenTwice_secondFalse() {
+        // Setup
+        String token = authService.login("rumesh", "pw123").response().token();
+        authService.logout(token);
+
+        // Invoke & Analyze
+        assertFalse(authService.logout(token));
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void logout_oneToken_otherTokenStillWorks() {
+        // Setup
+        givenAccount("rumesh", "pw123");
+        String laptop = authService.login("rumesh", "pw123").response().token();
+        String phone = authService.login("rumesh", "pw123").response().token();
+
+        // Invoke
+        authService.logout(laptop);
+
+        // Analyze
+        assertTrue(authService.getUsername(laptop).isEmpty());
+        assertEquals(Optional.of("rumesh"), authService.getUsername(phone));
+    }
+
+    // By: Rumesh Gus
+    @Test
+    public void logout_fakeToken_false() {
         // Invoke & Analyze
         assertFalse(authService.logout("not-a-real-token"));
     }
