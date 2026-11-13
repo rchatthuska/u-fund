@@ -1,0 +1,48 @@
+@if (need(); as need) {
+  <div id="main">
+    <img class="need-card-header" [src]="need.headerImageUrl" />
+
+    <h1>{{ need.name }}</h1>
+    <hr />
+    <div class="details-section">
+      <p><strong>Description:</strong> {{ need.description }}</p>
+    </div>
+
+    <div class="details-section">
+      <p><strong>Type:</strong> {{ need.type }}</p>
+      @if (need.type === 'monetary') {
+        <p><strong>Target Amount:</strong> ${{ need.targetAmount }}</p>
+        <p><strong>Amount Funded:</strong> ${{ need.amountFunded }}</p>
+      }
+      @if (need.type === 'volunteer') {
+        <p><strong>Hours Required:</strong> {{ need.hoursRequired }}</p>
+        <p><strong>Hours Pledged:</strong> {{ need.hoursPledged }}</p>
+      }
+      @if (need.type === 'physical') {
+        <p><strong>Quantity Required:</strong> {{ need.quantityRequired }}</p>
+        <p><strong>Quantity Provided:</strong> {{ need.quantityProvided }}</p>
+        <p><strong>Unit Price:</strong> ${{ need.unitPrice }}</p>
+      }
+    </div>
+
+    <div class="slider-container">
+      <input
+        type="range"
+        id="volume"
+        [(ngModel)]="amountSelected"
+        name="volume"
+        min="0"
+        max="{{ max() }}"
+      />
+      <p>{{ amountSelected }}</p>
+    </div>
+
+    <button (click)="addNeed()" class="main-action-btn">Add to Basket</button>
+
+    <app-supporter-list [id]="need.id" />
+  </div>
+
+
+} @else {
+  <p>Loading...</p>
+}

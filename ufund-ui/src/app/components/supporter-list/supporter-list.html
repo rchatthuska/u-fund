@@ -1,0 +1,9 @@
+
+<h3>Supporters:</h3>
+<ul>
+  @for (item of data | keyvalue; track item.key) {
+    <li>{{ item.key }}: {{ item.value }}</li>
+  } @empty {
+    <li>Be the first</li>
+  }
+</ul>

@@ -1,0 +1,15 @@
+#main {
+  max-width: 40rem;
+  margin: auto;
+  width: 100%;
+}
+
+.need-card-header {
+  max-width: 100%;
+  height: 10rem;
+  width: 100%;
+}
+
+#volume {
+  width: 100%;
+}
