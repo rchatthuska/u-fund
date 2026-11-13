@@ -1,6 +1,8 @@
 @if (need(); as need) {
   <div id="main">
-    <img class="need-card-header" [src]="need.headerImageUrl" />
+    @if (need.headerImageUrl != undefined) {
+      <img class="need-card-header" [src]="need.headerImageUrl" />
+    }
 
     <h1>{{ need.name }}</h1>
     <hr />
@@ -41,8 +43,6 @@
 
     <app-supporter-list [id]="need.id" />
   </div>
-
-
 } @else {
   <p>Loading...</p>
 }

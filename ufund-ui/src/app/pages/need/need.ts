@@ -1,22 +1,12 @@
-import {
-  signal,
-  inject,
-  Component,
-  EventEmitter,
-  input,
-  Input,
-  Output,
-  ViewChild,
-  computed,
-} from '@angular/core';
-import { NeedService } from '../../services/need.service';
-import { AuthService } from '../../services/auth.service';
+import { SupporterList } from '../../components/supporter-list/supporter-list';
+import { signal, inject, Component, Input, computed } from '@angular/core';
 import { MessageService } from '../../services/message.service';
 import { BasketService } from '../../services/basket.service';
-import { FormsModule } from '@angular/forms';
+import { NeedService } from '../../services/need.service';
 import { ActivatedRoute } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { Need, amount } from '../../needs';
-import { SupporterList } from '../../components/supporter-list/supporter-list';
+import { AppService } from '../../services/app.service';
 
 @Component({
   imports: [FormsModule, SupporterList],
@@ -29,8 +19,11 @@ export class NeedPage {
   private needService = inject(NeedService);
   private basketService = inject(BasketService);
   private messages: MessageService = inject(MessageService);
-  private authService = inject(AuthService);
   @Input() basketAmount: number | undefined;
+
+  constructor(private app: AppService) {
+    this.app.setImage(false);
+  }
 
   need = signal<Need | null>(null);
   amountSelected: number = 0;
