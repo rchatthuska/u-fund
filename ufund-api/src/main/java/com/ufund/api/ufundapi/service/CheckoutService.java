@@ -9,7 +9,9 @@ import java.util.Set;
 
 import org.springframework.stereotype.Service;
 
+import com.ufund.api.ufundapi.entity.Donation;
 import com.ufund.api.ufundapi.entity.Need;
+import com.ufund.api.ufundapi.repository.DonationRepository;
 import com.ufund.api.ufundapi.repository.FundingBasketRepository;
 import com.ufund.api.ufundapi.repository.NeedRepository;
 
@@ -38,17 +40,20 @@ public class CheckoutService {
 
     private final FundingBasketRepository baskets;
     private final NeedRepository needs;
+    private final DonationRepository donations;
 
     /**
-     * Creates the checkout service with the basket and need repositories.
+     * Creates the checkout service with the basket, need, and donation repositories.
      *
-     * @param baskets repository containing helper baskets
-     * @param needs   repository containing cupboard needs
+     * @param baskets   repository containing helper baskets
+     * @param needs     repository containing cupboard needs
+     * @param donations repostiory containing records of Donations to needs
      */
     public CheckoutService(FundingBasketRepository baskets,
-            NeedRepository needs) {
+            NeedRepository needs, DonationRepository donations) {
         this.baskets = baskets;
         this.needs = needs;
+        this.donations = donations;
     }
 
     /**
@@ -70,6 +75,7 @@ public class CheckoutService {
         }
 
         List<Need> updatedNeeds = new ArrayList<>();
+        List<Donation> newDonations = new ArrayList<>();
         Set<Long> seen = new HashSet<>();
 
         // Check each need before making any changes
@@ -102,10 +108,16 @@ public class CheckoutService {
 
             // Create the updated version of the need
             updatedNeeds.add(NeedFunding.fundedCopy(need, amount));
+            newDonations.add(new Donation(id, username, amount));
         }
 
         // Save all updated needs together
         needs.updateAllAtomically(updatedNeeds);
+
+        // Record donors to need now that we are checking out
+        for (Donation donation : newDonations){
+            donations.add(donation);
+        }
 
         // Empty the basket after the needs are saved
         baskets.clear(username);

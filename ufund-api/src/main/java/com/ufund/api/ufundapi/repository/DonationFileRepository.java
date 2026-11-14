@@ -16,6 +16,7 @@ import tools.jackson.databind.ObjectMapper;
  * Implements JSON file-based persistence for Donations
  * @author Team 1A
  */
+@Repository 
 public class DonationFileRepository implements DonationRepository {
     private final List<Donation> donations;
     private final ObjectMapper objectMapper;

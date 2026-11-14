@@ -4,7 +4,6 @@ import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
 import java.util.List;
 
-import org.apache.catalina.connector.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,6 +20,8 @@ import com.ufund.api.ufundapi.service.NeedService;
  * 
  * @author Team 1A
  */
+@RestController 
+@RequestMapping("/needs")
 public class NeedHelpersController {
     
     private final NeedService needService;

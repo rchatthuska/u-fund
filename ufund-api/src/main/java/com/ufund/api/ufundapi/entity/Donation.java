@@ -10,6 +10,6 @@ package com.ufund.api.ufundapi.entity;
  * @author Team 1A
  */
 
-public record Donation(int needId, String username, int amount) {
+public record Donation(long needId, String username, double amount) {
     
 }
