@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, inject, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, inject, ViewChild, EventEmitter, Output, } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { MessageService } from '../../services/message.service';
@@ -14,9 +14,16 @@ export class LoginModal {
   private cdr = inject(ChangeDetectorRef);
   private authService = inject(AuthService);
 
+  @Output() forgotPassword = new EventEmitter<void>();
+
   username = '';
   password = '';
   errorMessage = '';
+
+  openForgotPassword(): void {
+    this.close();
+    this.forgotPassword.emit();
+  }
 
   open(): void {
     this.username = '';

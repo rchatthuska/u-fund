@@ -185,7 +185,7 @@ class CupboardControllerTest {
     void testDeleteReturnsOk() {
         when(needService.delete(1L)).thenReturn(true);
 
-        ResponseEntity<?> response = cupboardController.delete(1L);
+        ResponseEntity<?> response = cupboardController.delete("admin", 1L);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
@@ -197,7 +197,8 @@ class CupboardControllerTest {
     void testDeleteReturnsNotFound() {
         when(needService.delete(99L)).thenReturn(false);
 
-        NotFoundException exception = assertThrows(NotFoundException.class, () -> cupboardController.delete(99L));
+        NotFoundException exception = assertThrows(NotFoundException.class,
+                () -> cupboardController.delete("admin", 99L));
 
         verify(needService).delete(99L);
     }
@@ -207,7 +208,7 @@ class CupboardControllerTest {
     void testDeleteReturnsInternalServerError() {
         when(needService.delete(1L)).thenThrow(new RuntimeException());
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> cupboardController.delete(1L));
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> cupboardController.delete("admin", 1L));
 
         verify(needService).delete(1L);
     }
@@ -454,7 +455,7 @@ class CupboardControllerTest {
         when(needService.delete(99L)).thenReturn(false);
 
         NotFoundException e = assertThrows(NotFoundException.class,
-                () -> cupboardController.delete(99L));
+                () -> cupboardController.delete("amdin", 99L));
         assertEquals("Need not found", e.getMessage());
     }
 }

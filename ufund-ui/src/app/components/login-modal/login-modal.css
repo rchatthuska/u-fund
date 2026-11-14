@@ -54,3 +54,7 @@ dialog::backdrop {
 .modal-actions button {
   width: 100%;
 }
+
+.forgot-password-button {
+  width: 100%;
+}

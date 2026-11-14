@@ -1,6 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { Need } from '../needs';
 
 @Service()
@@ -35,5 +35,9 @@ export class NeedService {
 
   searchNeeds(query: string): Observable<Need[]> {
     return this.http.get<Need[]>(`http://localhost:8080/cupboard?name=${query}`, this.httpOptions);
+  }
+
+  helpers(id: number): Observable<Record<string, number>> {
+    return this.http.get<Record<string, number>>(`http://localhost:8080/cupboard/${id}/helpers`, this.httpOptions);
   }
 }
