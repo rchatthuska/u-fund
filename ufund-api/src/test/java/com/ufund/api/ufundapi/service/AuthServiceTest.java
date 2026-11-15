@@ -278,4 +278,69 @@ public class AuthServiceTest {
         // Invoke & Analyze
         assertFalse(authService.logout(null));
     }
+        // By: Ethan Wilson
+    @Test
+    public void changePassword_validUser_updated() {
+        // Setup
+        givenAccount("ethan", "oldpw123");
+        when(userRepository.update(any(User.class))).thenReturn(true);
+
+        // Invoke
+        boolean result = authService.changePassword("ethan", "newpw123");
+
+        // Analyze
+        assertTrue(result);
+        verify(userRepository).update(argThat(user ->
+                user.username().equals("ethan")
+                && !user.passwordHash().equals("newpw123")
+                && passwordHasher.matches("newpw123",
+                        user.salt(), user.passwordHash())));
+    }
+
+    // By: Ethan Wilson
+    @Test
+    public void changePassword_invalidUsername_false() {
+        // Invoke
+        boolean result = authService.changePassword("unknown", "newpw123");
+
+        // Analyze
+        assertFalse(result);
+        verify(userRepository, never()).update(any(User.class));
+    }
+
+    // By: Ethan Wilson
+    @Test
+    public void changePassword_blankPassword_false() {
+        // Invoke
+        boolean result = authService.changePassword("ethan", "");
+
+        // Analyze
+        assertFalse(result);
+        verify(userRepository, never()).update(any(User.class));
+    }
+
+    // By: Ethan Wilson
+    @Test
+    public void changePassword_admin_false() {
+        // Invoke
+        boolean result = authService.changePassword("admin", "newpw123");
+
+        // Analyze
+        assertFalse(result);
+        verify(userRepository, never()).update(any(User.class));
+    }
+
+    // By: Ethan Wilson
+    @Test
+    public void changePassword_updateFails_false() {
+        // Setup
+        givenAccount("ethan", "oldpw123");
+        when(userRepository.update(any(User.class))).thenReturn(false);
+
+        // Invoke
+        boolean result = authService.changePassword("ethan", "newpw123");
+
+        // Analyze
+        assertFalse(result);
+    }
 }

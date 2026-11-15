@@ -152,4 +152,40 @@ public class AuthService {
         logger.info("User Logged out:{}", claims.get().username());
         return true;
     }
+    /**
+     * Changes the password for an existing helper account.
+     *
+     * @param username the account username
+     * @param password the new password
+     * @return true if the password was updated, false if the input
+     *         is invalid or the account does not exist
+     */
+    public boolean changePassword(String username, String password) {
+        if (username == null || username.isBlank()
+                || password == null || password.isBlank()) {
+            return false;
+        }
+
+        String name = username.trim();
+
+        // The forgot-password story applies to helper accounts
+        if (MANAGER_USERNAME.equals(name)) {
+            return false;
+        }
+
+        Optional<User> existing = userRepository.get(name);
+
+        if (existing.isEmpty()) {
+            return false;
+        }
+
+        // Generate a new salt and hash for the new password
+        String salt = passwordHasher.newSalt();
+        String hash = passwordHasher.hash(password, salt);
+
+        User updated = new User(name, hash, salt);
+
+        return userRepository.update(updated);
+    }
+
 }

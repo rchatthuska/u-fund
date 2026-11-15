@@ -15,6 +15,7 @@ import com.ufund.api.ufundapi.entity.LoginResponse;
 import com.ufund.api.ufundapi.service.AuthService;
 import com.ufund.api.ufundapi.service.AuthService.LoginResult;
 
+import com.ufund.api.ufundapi.entity.ForgotPasswordRequest;
 /**
  * Handles the REST API requests for logging in
  *
@@ -47,4 +48,23 @@ public class AuthController {
             case MISSING_FIELDS -> throw new BadRequestException("Username and password are required");
         };
     }
+    /**
+     * Changes the password for an existing helper account.
+     *
+     * @param request the username and new password
+     * @return 200 if updated, 400 if the request is invalid
+     */
+    @PostMapping(value = "/forgot", consumes = APPLICATION_JSON_VALUE)
+    public ResponseEntity<Void> forgotPassword(@RequestBody ForgotPasswordRequest request) {
+
+        boolean updated = authService.changePassword(
+                request.username(), request.password());
+
+        if (!updated) {
+            throw new BadRequestException("Invalid username or password");
+        }
+
+        return ResponseEntity.ok().build();
+    }
+
 }
