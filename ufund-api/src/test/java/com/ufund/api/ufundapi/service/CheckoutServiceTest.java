@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import com.ufund.api.ufundapi.entity.MonetaryNeed;
 import com.ufund.api.ufundapi.entity.PhysicalNeed;
 import com.ufund.api.ufundapi.entity.VolunteerNeed;
+import com.ufund.api.ufundapi.repository.DonationRepository;
 import com.ufund.api.ufundapi.repository.FundingBasketRepository;
 import com.ufund.api.ufundapi.repository.NeedRepository;
 
@@ -33,6 +34,7 @@ class CheckoutServiceTest {
 
     private FundingBasketRepository baskets;
     private NeedRepository needs;
+    private DonationRepository donations; 
     private CheckoutService checkout;
 
     /**
@@ -42,7 +44,8 @@ class CheckoutServiceTest {
     void setUp() {
         baskets = mock(FundingBasketRepository.class);
         needs = mock(NeedRepository.class);
-        checkout = new CheckoutService(baskets, needs);
+        donations = mock(DonationRepository.class);
+        checkout = new CheckoutService(baskets, needs, donations);
     }
 
     /**

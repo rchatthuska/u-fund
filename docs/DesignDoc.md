@@ -386,6 +386,12 @@ covered.
 
 Checkout and Logout Unit Testing: Added tests for CheckoutController, CheckoutService, and LogoutController to check successful requests, invalid requests, and error handling. After merging the latest main branch changes, mvn clean test completed successfully with 116 tests run, 0 failures, 0 errors, and 0 skipped.
 
+Sprint 3 Code Coverage below
+
+![Code Coverage Sprint 3](code_coverage_sprint_3.png)
+
+Coverage is at 88% but is slightly lowered by missed coverage of non-important methods in Entity.
+
 ## Ongoing Rationale
 
 - **2026/09/29: Sprint 1**: Implemented a 3-tier REST API for Need CRUD operations. Chose JSON file-based persistence for simplicity and ease of debugging during early development. Designed a polymorphic Need hierarchy (Monetary, Physical, Volunteer) to support different fulfillment types. Applied Dependency Inversion by having NeedService depend on the NeedRepository interface, enabling future storage swaps without business logic changes.

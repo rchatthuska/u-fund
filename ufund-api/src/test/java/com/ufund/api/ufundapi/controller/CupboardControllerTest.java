@@ -40,6 +40,13 @@ class CupboardControllerTest {
         cupboardController = new CupboardController(needService, authService);
     }
 
+    // private helper to log in as manager for any tests requiring manager role
+    @Test 
+    private void loginAsManager(){
+        when(authService.getUsername("adminToken")).thenReturn(Optional.of("admin"));
+        when(authService.getRole("admin")).thenReturn(AuthService.MANAGER_ROLE);
+    }
+
     @Test
     void testListReturnsAllNeeds() {
         Need need1 = mock(Need.class);
@@ -74,7 +81,7 @@ class CupboardControllerTest {
     void testListReturnsInternalServerError() {
         when(needService.list()).thenThrow(new RuntimeException());
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> cupboardController.list(null));
+        assertThrows(RuntimeException.class, () -> cupboardController.list(null));
 
         verify(needService).list();
     }
@@ -140,7 +147,7 @@ class CupboardControllerTest {
     void testSearchReturnsInternalServerError() {
         when(needService.search(null)).thenThrow(new RuntimeException());
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> cupboardController.search(null, null));
+        assertThrows(RuntimeException.class, () -> cupboardController.search(null, null));
 
         verify(needService).search(null);
     }
@@ -166,6 +173,7 @@ class CupboardControllerTest {
         when(needService.get(99L)).thenReturn(Optional.empty());
 
         NotFoundException exception = assertThrows(NotFoundException.class, () -> cupboardController.get(99L));
+        assertEquals("Need not found", exception.getMessage());
 
         verify(needService).get(99L);
     }
@@ -175,7 +183,7 @@ class CupboardControllerTest {
     void testGetReturnsInternalServerError() {
         when(needService.get(1L)).thenThrow(new RuntimeException());
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> cupboardController.get(1L));
+        assertThrows(RuntimeException.class, () -> cupboardController.get(1L));
 
         verify(needService).get(1L);
     }
@@ -183,9 +191,10 @@ class CupboardControllerTest {
     // By: Maksim Straus
     @Test
     void testDeleteReturnsOk() {
+        loginAsManager();
         when(needService.delete(1L)).thenReturn(true);
 
-        ResponseEntity<?> response = cupboardController.delete("admin", 1L);
+        ResponseEntity<?> response = cupboardController.delete("Bearer adminToken", 1L);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
@@ -195,10 +204,12 @@ class CupboardControllerTest {
     // By: Maksim Straus
     @Test
     void testDeleteReturnsNotFound() {
+        loginAsManager();
         when(needService.delete(99L)).thenReturn(false);
 
         NotFoundException exception = assertThrows(NotFoundException.class,
-                () -> cupboardController.delete("admin", 99L));
+                () -> cupboardController.delete("Bearer adminToken", 99L));
+        assertEquals("Need not found", exception.getMessage());
 
         verify(needService).delete(99L);
     }
@@ -206,9 +217,10 @@ class CupboardControllerTest {
     // By: Maksim Straus
     @Test
     void testDeleteReturnsInternalServerError() {
+        loginAsManager();
         when(needService.delete(1L)).thenThrow(new RuntimeException());
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> cupboardController.delete("admin", 1L));
+        assertThrows(RuntimeException.class, () -> cupboardController.delete("Bearer adminToken", 1L));
 
         verify(needService).delete(1L);
     }
@@ -240,6 +252,7 @@ class CupboardControllerTest {
 
         NotFoundException exception = assertThrows(NotFoundException.class,
                 () -> cupboardController.update(99L, input));
+        assertEquals("Need not found", exception.getMessage());    
 
         verify(needService).update(99L, input);
     }
@@ -252,8 +265,7 @@ class CupboardControllerTest {
         when(input.getName()).thenReturn("Iron Bucket");
         when(needService.update(1L, input)).thenThrow(new IllegalArgumentException());
 
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                () -> cupboardController.update(1L, input));
+        assertThrows(IllegalArgumentException.class, () -> cupboardController.update(1L, input));
 
         verify(needService).update(1L, input);
     }
@@ -267,6 +279,7 @@ class CupboardControllerTest {
 
         BadRequestException exception = assertThrows(BadRequestException.class,
                 () -> cupboardController.update(1L, input));
+        assertEquals("Need name is required", exception.getMessage());        
 
         verify(needService, never()).update(anyLong(), any());
     }
@@ -279,7 +292,7 @@ class CupboardControllerTest {
         when(input.getName()).thenReturn("Iron Bucket");
         when(needService.update(1L, input)).thenThrow(new RuntimeException());
 
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> cupboardController.update(1L, input));
+        assertThrows(RuntimeException.class, () -> cupboardController.update(1L, input));
 
         verify(needService).update(1L, input);
     }
@@ -310,7 +323,7 @@ class CupboardControllerTest {
         when(needService.create(need)).thenReturn(Optional.empty());
 
         // Invoke & Analyze
-        ConflictException exception = assertThrows(ConflictException.class, () -> cupboardController.create(need));
+        assertThrows(ConflictException.class, () -> cupboardController.create(need));
     }
 
     @Test
@@ -320,6 +333,7 @@ class CupboardControllerTest {
 
         // Invoke & Analyze
         BadRequestException exception = assertThrows(BadRequestException.class, () -> cupboardController.create(need));
+        assertEquals("Need name is required", exception.getMessage());
         verify(needService, never()).create(need);
     }
 
@@ -330,6 +344,7 @@ class CupboardControllerTest {
 
         // Invoke & Analyze
         BadRequestException exception = assertThrows(BadRequestException.class, () -> cupboardController.create(need));
+        assertEquals("Need name is required", exception.getMessage());
         verify(needService, never()).create(need);
     }
 
@@ -340,7 +355,7 @@ class CupboardControllerTest {
         when(needService.create(need)).thenThrow(new RuntimeException());
 
         // Invoke & Analyze
-        RuntimeException exception = assertThrows(RuntimeException.class, () -> cupboardController.create(need));
+        assertThrows(RuntimeException.class, () -> cupboardController.create(need));
     }
 
     @Test
@@ -452,10 +467,11 @@ class CupboardControllerTest {
     // By: Rumesh Gus
     @Test
     public void delete_missing_notFoundWithMessage() {
+        loginAsManager();
         when(needService.delete(99L)).thenReturn(false);
 
         NotFoundException e = assertThrows(NotFoundException.class,
-                () -> cupboardController.delete("amdin", 99L));
+                () -> cupboardController.delete("Bearer adminToken", 99L));
         assertEquals("Need not found", e.getMessage());
     }
 }

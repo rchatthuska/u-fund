@@ -1,4 +1,4 @@
-import { Component, inject, Input } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, Input } from '@angular/core';
 import { NeedService} from '../../services/need.service';
 import { MessageService } from '../../services/message.service';
 import { KeyValuePipe } from '@angular/common';
@@ -14,12 +14,13 @@ export class SupporterList {
 
   private needService: NeedService = inject(NeedService);
   private messages = inject(MessageService);
+  private cdr = inject(ChangeDetectorRef);
 
   data: Record<string, number> = {};
 
   ngOnInit(): void {
     this.needService.helpers(this.id).subscribe({
-      next: d => this.data = d,
+      next: d => { this.data = d; this.cdr.markForCheck(); },
       error: (err) => this.messages.error(err, 'Could not load needs'),
     });
   }
