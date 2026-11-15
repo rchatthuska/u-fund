@@ -2,7 +2,7 @@ package com.ufund.api.ufundapi.controller;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 
-import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ufund.api.ufundapi.controller.exceptions.NotFoundException;
-import com.ufund.api.ufundapi.entity.Donation;
 import com.ufund.api.ufundapi.service.DonationService;
 import com.ufund.api.ufundapi.service.NeedService;
 
@@ -21,7 +20,7 @@ import com.ufund.api.ufundapi.service.NeedService;
  * @author Team 1A
  */
 @RestController 
-@RequestMapping("/needs")
+@RequestMapping("/cupboard")
 public class NeedHelpersController {
     
     private final NeedService needService;
@@ -39,13 +38,13 @@ public class NeedHelpersController {
     }
 
     /**
-     * Gets the helpers who donated to need.
+     * Gets total each helper has donated to a need.
      * 
-     * @param needId
-     * @return 200 with donations or empty if no donations, 404 if not exists
+     * @param needId ID of need
+     * @return 200 with map of donations or empty if no donations, 404 if need does not exist
      */
     @GetMapping(value = "/{needId}/helpers", produces = APPLICATION_JSON_VALUE)
-    public ResponseEntity<List<Donation>> getHelpers(@PathVariable long needId){
+    public ResponseEntity<Map<String, Double>> getHelpers(@PathVariable long needId){
         needService.get(needId).orElseThrow(() -> new NotFoundException("Need not found"));
 
         return ResponseEntity.ok(donationService.getHelpers(needId));

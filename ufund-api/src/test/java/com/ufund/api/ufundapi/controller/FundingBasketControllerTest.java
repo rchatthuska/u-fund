@@ -119,6 +119,7 @@ public class FundingBasketControllerTest {
         // Invoke & Analyze
         BadRequestException e = assertThrows(BadRequestException.class,
                 () -> fundingBasketController.remove(AUTH_TOKEN, 0));
+        assertEquals("Invalid need id", e.getMessage());
         verify(fundingBasketService, never()).removeNeed(anyString(), anyLong());
     }
 
@@ -132,6 +133,7 @@ public class FundingBasketControllerTest {
         // Invoke & Analyze
         NotFoundException e = assertThrows(NotFoundException.class,
                 () -> fundingBasketController.remove(AUTH_TOKEN, 999));
+        assertEquals("Need is not in your basket", e.getMessage());
         verify(fundingBasketService).removeNeed("alice", 999);
     }
 
@@ -157,6 +159,7 @@ public class FundingBasketControllerTest {
 
         UnauthorizedException e = assertThrows(UnauthorizedException.class,
                 () -> fundingBasketController.add(null, 1L, null));
+        assertEquals("Helper login required", e.getMessage());
         verify(fundingBasketService, never()).addNeed(anyString(), anyLong(), any());
     }
 
@@ -167,6 +170,7 @@ public class FundingBasketControllerTest {
 
         UnauthorizedException e = assertThrows(UnauthorizedException.class,
                 () -> fundingBasketController.add("Bearer stupid-token", 1L, null));
+        assertEquals("Helper login required", e.getMessage());
         verify(fundingBasketService, never()).addNeed(anyString(), anyLong(), any());
     }
 
@@ -177,6 +181,7 @@ public class FundingBasketControllerTest {
 
         UnauthorizedException e = assertThrows(UnauthorizedException.class,
                 () -> fundingBasketController.add("helper-token", 1L, null));
+        assertEquals("Helper login required", e.getMessage());
         verify(fundingBasketService, never()).addNeed(anyString(), anyLong(), any());
     }
 
@@ -188,6 +193,7 @@ public class FundingBasketControllerTest {
 
         UnauthorizedException e = assertThrows(UnauthorizedException.class,
                 () -> fundingBasketController.add("Bearer admin-token", 1L, null));
+        assertEquals("Helper login required", e.getMessage());
         verify(fundingBasketService, never()).addNeed(anyString(), anyLong(), any());
     }
 
@@ -198,6 +204,7 @@ public class FundingBasketControllerTest {
 
         NotFoundException e = assertThrows(NotFoundException.class,
                 () -> fundingBasketController.add(AUTH_TOKEN, 99L, null));
+        assertEquals("Need not found", e.getMessage());
         verify(fundingBasketService).addNeed("alice", 99L, null);
     }
 
@@ -206,7 +213,7 @@ public class FundingBasketControllerTest {
     public void addAlreadyInBasket_conflict() {
         when(fundingBasketService.addNeed("alice", 1L, null)).thenThrow(new IllegalStateException());
 
-        IllegalStateException e = assertThrows(IllegalStateException.class,
+        assertThrows(IllegalStateException.class,
                 () -> fundingBasketController.add(AUTH_TOKEN, 1L, null));
         verify(fundingBasketService).addNeed("alice", 1L, null);
     }
@@ -216,7 +223,7 @@ public class FundingBasketControllerTest {
     public void addNeedNotAvailable_badRequest() {
         when(fundingBasketService.addNeed("alice", 1l, null)).thenThrow(new IllegalArgumentException());
 
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+        assertThrows(IllegalArgumentException.class,
                 () -> fundingBasketController.add(AUTH_TOKEN, 1L, null));
         verify(fundingBasketService).addNeed("alice", 1L, null);
     }
@@ -226,7 +233,7 @@ public class FundingBasketControllerTest {
     public void addInternalError_internalServerError() {
         when(fundingBasketService.addNeed("alice", 1L, null)).thenThrow(new IllegalArgumentException());
 
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+        assertThrows(IllegalArgumentException.class,
                 () -> fundingBasketController.add(AUTH_TOKEN, 1L, null));
         verify(fundingBasketService).addNeed("alice", 1L, null);
     }

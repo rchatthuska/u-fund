@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -33,26 +34,48 @@ class DonationServiceTest {
     }
 
     @Test 
-    void getHelpers_returnDonationsForNeed() {
-        Donation donation1 = new Donation(1L, "alice", 25.0);
-        Donation donation2 = new Donation(1L, "bob", 10.0);
-    
-        List<Donation> donations = List.of(donation1, donation2);
-
-        when(donationRepository.findByNeedId(1L)).thenReturn(donations);
-
-        List<Donation> result = donationService.getHelpers(1L);
-
-        assertEquals(donations, result);
+    void getHelpers_returnTotalDonationsPerHelper() {
+        when(donationRepository.findByNeedId(1L)).thenReturn(List.of(
+            new Donation(1L, "alice", 25.0),
+            new Donation(1L, "bob", 10.0)));
         
+        Map<String, Double> result = donationService.getHelpers(1L);
+        
+        assertEquals(Map.of("alice", 25.0, "bob", 10.0), result);
         verify(donationRepository).findByNeedId(1L);
     }
 
     @Test 
-    void getHelpers_noDonations_emptyList(){
+    void getHelpers_repeatDonor_amountsSummed() {
+        when(donationRepository.findByNeedId(1L)).thenReturn(List.of(
+            new Donation(1L, "alice", 10.0),
+            new Donation(1L, "bob", 5.5),
+            new Donation(1L, "alice", 15.0))); 
+            
+            Map<String, Double> result = donationService.getHelpers(1L);
+
+            assertEquals(2, result.size());
+            assertEquals(25.0, result.get("alice"));
+            assertEquals(5.5, result.get("bob"));
+    }
+
+    @Test 
+    void getHelpers_keepsFirstDonationOrder() {
+        when(donationRepository.findByNeedId(1L)).thenReturn(List.of(
+            new Donation(1L, "bob", 1.0),
+            new Donation(1L, "alice", 2.0),
+            new Donation(1L, "bob", 3.0))); 
+
+        Map<String, Double> result = donationService.getHelpers(1L);
+
+        assertEquals(List.of("bob", "alice"), List.copyOf(result.keySet()));
+    }
+
+    @Test 
+    void getHelpers_noDonations_emptyMap(){
         when(donationRepository.findByNeedId(1L)).thenReturn(List.of());
 
-        List<Donation> result = donationService.getHelpers(1L);
+        Map<String, Double> result = donationService.getHelpers(1L);
 
         assertNotNull(result);
         assertTrue(result.isEmpty());

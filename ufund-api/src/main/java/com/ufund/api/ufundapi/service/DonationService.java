@@ -1,6 +1,8 @@
 package com.ufund.api.ufundapi.service;
 
-import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.slf4j.Logger;
@@ -32,16 +34,17 @@ public class DonationService {
     }
 
     /**
-     * Get donations contributed to need
+     * Get total donations each helper has contributed to need
      * @param needId ID of need
-     * @return list of donations, empty list if no donations exists
+     * @return Map of username to total donations, empty if no donations exists
      */
-    public List<Donation> getHelpers(long needId){
-        List<Donation> donations = donationRepository.findByNeedId(needId);
+    public Map<String, Double> getHelpers(long needId){
+        Map<String, Double> totals = donationRepository.findByNeedId(needId).stream().collect
+        (Collectors.toMap(Donation::username, Donation::amount, Double::sum, LinkedHashMap::new));
         
-        logger.info("Donations found for need {}: {}", needId, donations);
+        logger.info("Donations totals for need {}: {}", needId, totals);
 
-        return donations;
+        return totals;
     }
     
 }

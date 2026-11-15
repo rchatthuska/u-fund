@@ -9,7 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -19,7 +19,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import com.ufund.api.ufundapi.controller.exceptions.NotFoundException;
-import com.ufund.api.ufundapi.entity.Donation;
 import com.ufund.api.ufundapi.entity.Need;
 import com.ufund.api.ufundapi.service.DonationService;
 import com.ufund.api.ufundapi.service.NeedService;
@@ -46,33 +45,31 @@ class NeedHelpersControllerTest {
     void testGetHelpersReturnsHelpers() {
         Need need = mock(Need.class);
         
-        List<Donation> donations = List.of(
-        new Donation(1L, "alice", 25.0),
-        new Donation(1L, "bob", 10.0));
+        Map<String, Double> totals = Map.of("alice", 25.0, "bob", 10.0);
 
         when(needService.get(1L)).thenReturn(Optional.of(need));
-        when(donationService.getHelpers(1L)).thenReturn(donations);
+        when(donationService.getHelpers(1L)).thenReturn(totals);
 
-        ResponseEntity<?> response = needHelpersController.getHelpers(1L);
+        ResponseEntity<Map<String, Double>> response = needHelpersController.getHelpers(1L);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        assertEquals(donations, response.getBody());
+        assertEquals(totals, response.getBody());
     
         verify(donationService).getHelpers(1L);
     }
 
     @Test 
-    void testGetHelpersReturnsEmptyList() {
+    void testGetHelpersReturnsEmptyMap() {
         Need need = mock(Need.class);
 
         when(needService.get(1L)).thenReturn(Optional.of(need));
-        when(donationService.getHelpers(1L)).thenReturn(List.of());
+        when(donationService.getHelpers(1L)).thenReturn(Map.of());
 
-        ResponseEntity<?> response = needHelpersController.getHelpers(1L);
+        ResponseEntity<Map<String, Double>> response = needHelpersController.getHelpers(1L);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
-        assertTrue(((List<?>) response.getBody()).isEmpty());
+        assertTrue(response.getBody().isEmpty());
 
         verify(donationService).getHelpers(1L);
     }
