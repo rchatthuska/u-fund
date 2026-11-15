@@ -20,6 +20,7 @@ import com.ufund.api.ufundapi.service.AuthService;
 import com.ufund.api.ufundapi.service.AuthService.LoginResult;
 import com.ufund.api.ufundapi.service.AuthService.Outcome;
 
+import com.ufund.api.ufundapi.entity.ForgotPasswordRequest;
 /**
  * Test the Auth Controller class
  *
@@ -122,5 +123,65 @@ public class AuthControllerTest {
         RuntimeException exception = assertThrows(RuntimeException.class,
                 () -> authController.login(new LoginRequest("rumesh", "pw123")));
         assertEquals("boom", exception.getMessage());
+    }
+        // By: Ethan Wilson
+    @Test
+    public void forgotPassword_validUser_ok() {
+        // Setup
+        when(authService.changePassword("ethan", "newpw123"))
+                .thenReturn(true);
+
+        // Invoke
+        ResponseEntity<Void> response = authController.forgotPassword(
+                new ForgotPasswordRequest("ethan", "newpw123"));
+
+        // Analyze
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        verify(authService).changePassword("ethan", "newpw123");
+    }
+
+    // By: Ethan Wilson
+    @Test
+    public void forgotPassword_invalidUsername_badRequest() {
+        // Setup
+        when(authService.changePassword("unknown", "newpw123"))
+                .thenReturn(false);
+
+        // Invoke & Analyze
+        BadRequestException e = assertThrows(BadRequestException.class,
+                () -> authController.forgotPassword(
+                        new ForgotPasswordRequest("unknown", "newpw123")));
+
+        assertEquals("Invalid username or password", e.getMessage());
+    }
+
+    // By: Ethan Wilson
+    @Test
+    public void forgotPassword_blankPassword_badRequest() {
+        // Setup
+        when(authService.changePassword("ethan", ""))
+                .thenReturn(false);
+
+        // Invoke & Analyze
+        BadRequestException e = assertThrows(BadRequestException.class,
+                () -> authController.forgotPassword(
+                        new ForgotPasswordRequest("ethan", "")));
+
+        assertEquals("Invalid username or password", e.getMessage());
+    }
+
+    // By: Ethan Wilson
+    @Test
+    public void forgotPassword_serviceThrows_internalServerError() {
+        // Setup
+        when(authService.changePassword("ethan", "newpw123"))
+                .thenThrow(new RuntimeException("boom"));
+
+        // Invoke & Analyze
+        RuntimeException e = assertThrows(RuntimeException.class,
+                () -> authController.forgotPassword(
+                        new ForgotPasswordRequest("ethan", "newpw123")));
+
+        assertEquals("boom", e.getMessage());
     }
 }
