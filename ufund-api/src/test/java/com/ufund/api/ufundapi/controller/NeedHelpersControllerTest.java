@@ -1,6 +1,8 @@
 package com.ufund.api.ufundapi.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -56,6 +58,22 @@ class NeedHelpersControllerTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertEquals(donations, response.getBody());
     
+        verify(donationService).getHelpers(1L);
+    }
+
+    @Test 
+    void testGetHelpersReturnsEmptyList() {
+        Need need = mock(Need.class);
+
+        when(needService.get(1L)).thenReturn(Optional.of(need));
+        when(donationService.getHelpers(1L)).thenReturn(List.of());
+
+        ResponseEntity<?> response = needHelpersController.getHelpers(1L);
+
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertTrue(((List<?>) response.getBody()).isEmpty());
+
         verify(donationService).getHelpers(1L);
     }
 

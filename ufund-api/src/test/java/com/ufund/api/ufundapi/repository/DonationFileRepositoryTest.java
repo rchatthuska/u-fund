@@ -23,7 +23,7 @@ import tools.jackson.databind.ObjectMapper;
  * 
  * @author Team 1A
  */
-@Tag("Persistance-tier")
+@Tag("Persistence-tier")
 class DonationFileRepositoryTest {
     
     @TempDir
@@ -33,16 +33,16 @@ class DonationFileRepositoryTest {
     private ObjectMapper objectMapper;
 
     @BeforeEach
-    public void setupBasketFile() throws Exception {
+    public void setupDonationFile() throws Exception {
         donationFile = tempDir.resolve("donations.json");
         objectMapper = new ObjectMapper();
 
         // Write initial JSON donation data
         Files.writeString(donationFile, """
                     [
-                        {"needId": 1, "username": "alice", "anmount": 10.0},
-                        {"needId": 1, "username": "bob", "anmount": 5.5},
-                        {"needId": 2, "username": "alice", "anmount": 3.0},
+                        {"needId": 1, "username": "alice", "amount": 10.0},
+                        {"needId": 1, "username": "bob", "amount": 5.5},
+                        {"needId": 2, "username": "alice", "amount": 3.0}
                     ] 
                 """);
     }

@@ -42,7 +42,7 @@ public class NeedHelpersController {
      * Gets the helpers who donated to need.
      * 
      * @param needId
-     * @return
+     * @return 200 with donations or empty if no donations, 404 if not exists
      */
     @GetMapping(value = "/{needId}/helpers", produces = APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Donation>> getHelpers(@PathVariable long needId){
