@@ -68,20 +68,32 @@ export class AuthService {
 
   logout(): Observable<boolean> {
     if (!environment.authEnabled) {
+      this.clearAuthState();
       this.redirectIfOnBasket();
       return of(true);
     }
 
     return this.http.post(`${environment.apiUrl}/logout`, {}, { withCredentials: true }).pipe(
       tap(() => {
+        this.clearAuthState();
         this.redirectIfOnBasket();
       }),
       map(() => true),
       catchError(() => {
+        this.clearAuthState();
         this.redirectIfOnBasket();
         return of(true);
       }),
     );
+  }
+
+  private clearAuthState(): void {
+    localStorage.removeItem(this.TOKEN_KEY);
+    localStorage.removeItem(this.ROLE_KEY);
+    localStorage.removeItem(this.USERNAME_KEY);
+    this._isLoggedIn.set(false);
+    this._role.set(null);
+    this._username.set('');
   }
 
   getToken(): string | null {
