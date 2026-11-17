@@ -30,7 +30,7 @@ public class FundingBasketController {
     private final AuthService authService;
 
     public FundingBasketController(FundingBasketService fundingBasketService,
-                                   AuthService authService) {
+            AuthService authService) {
         this.fundingBasketService = fundingBasketService;
         this.authService = authService;
     }
@@ -53,7 +53,8 @@ public class FundingBasketController {
     }
 
     /**
-     * Adds a need to the helper's basket, or adds more to it if it is already there.
+     * Adds a need to the helper's basket, or adds more to it if it is already
+     * there.
      */
     @PostMapping("/{needId}")
     public ResponseEntity<Need> add(

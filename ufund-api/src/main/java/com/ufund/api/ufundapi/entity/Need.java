@@ -138,21 +138,4 @@ public abstract class Need {
                 && Objects.equals(description, need.description)
                 && Objects.equals(headerImageUrl, need.headerImageUrl);
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public int hashCode() {
-        return Objects.hash(id, name, description, headerImageUrl);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String toString() {
-        return String.format(STRING_FORMAT, id, name);
-    }
-
 }

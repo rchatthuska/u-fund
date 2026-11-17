@@ -152,6 +152,7 @@ public class AuthService {
         logger.info("User Logged out:{}", claims.get().username());
         return true;
     }
+
     /**
      * Changes the password for an existing helper account.
      *

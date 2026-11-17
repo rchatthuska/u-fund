@@ -43,7 +43,8 @@ public class CheckoutService {
     private final DonationRepository donations;
 
     /**
-     * Creates the checkout service with the basket, need, and donation repositories.
+     * Creates the checkout service with the basket, need, and donation
+     * repositories.
      *
      * @param baskets   repository containing helper baskets
      * @param needs     repository containing cupboard needs
@@ -115,7 +116,7 @@ public class CheckoutService {
         needs.updateAllAtomically(updatedNeeds);
 
         // Record donors to need now that we are checking out
-        for (Donation donation : newDonations){
+        for (Donation donation : newDonations) {
             donations.add(donation);
         }
 

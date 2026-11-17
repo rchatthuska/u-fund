@@ -120,21 +120,4 @@ public class PhysicalNeed extends Need {
                 && quantityProvided == that.quantityProvided
                 && Double.compare(unitPrice, that.unitPrice) == 0;
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode(), quantityRequired, quantityProvided, unitPrice);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String toString() {
-        return String.format(STRING_FORMAT, getId(), getName(), quantityProvided, quantityRequired);
-    }
-
 }

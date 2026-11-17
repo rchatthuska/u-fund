@@ -28,10 +28,10 @@ public class CheckoutController {
      * Creates the checkout controller.
      *
      * @param checkoutService service used to check out needs
-     * @param authService service used to check logged-in users
+     * @param authService     service used to check logged-in users
      */
     public CheckoutController(CheckoutService checkoutService,
-                              AuthService authService) {
+            AuthService authService) {
         this.checkoutService = checkoutService;
         this.authService = authService;
     }

@@ -14,9 +14,10 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Implements JSON file-based persistence for Donations
+ * 
  * @author Team 1A
  */
-@Repository 
+@Repository
 public class DonationFileRepository implements DonationRepository {
     private final List<Donation> donations;
     private final ObjectMapper objectMapper;
@@ -25,19 +26,18 @@ public class DonationFileRepository implements DonationRepository {
     /**
      * Creates a Donation File Repository used to access data storage
      * 
-     * @param filename file to read from and write to
+     * @param filename     file to read from and write to
      * @param objectMapper converts Donation objects to and from JSON
      */
-    public DonationFileRepository(@Value("${ufund.donations.file}") 
-    String filename, ObjectMapper objectMapper){
+    public DonationFileRepository(@Value("${ufund.donations.file}") String filename, ObjectMapper objectMapper) {
         this.path = Path.of(filename);
         this.objectMapper = objectMapper;
         this.donations = load();
     }
 
     // Load JSON file into memory
-    private List<Donation> load(){
-        if (!Files.exists(path)){
+    private List<Donation> load() {
+        if (!Files.exists(path)) {
             return new ArrayList<>();
         }
 
@@ -46,10 +46,10 @@ public class DonationFileRepository implements DonationRepository {
     }
 
     // Save memory list into JSON file for Donations
-    private void save(){
-        try{
+    private void save() {
+        try {
             objectMapper.writer().writeValue(path, donations);
-        } catch (Exception e){
+        } catch (Exception e) {
             throw new RuntimeException("Failed to save donation file", e);
         }
     }
@@ -57,13 +57,13 @@ public class DonationFileRepository implements DonationRepository {
     /**
      * {@inheritDoc}
      */
-    @Override 
-    public synchronized void add(Donation donation){
+    @Override
+    public synchronized void add(Donation donation) {
         donations.add(donation);
 
-        try{
+        try {
             save();
-        } catch (RuntimeException e){
+        } catch (RuntimeException e) {
             donations.remove(donations.size() - 1);
             throw e;
         }
@@ -72,8 +72,8 @@ public class DonationFileRepository implements DonationRepository {
     /**
      * {@inheritDoc}
      */
-    @Override 
-    public synchronized List<Donation> findByNeedId(long needId){
+    @Override
+    public synchronized List<Donation> findByNeedId(long needId) {
         return donations.stream().filter(d -> d.needId() == needId).toList();
     }
 

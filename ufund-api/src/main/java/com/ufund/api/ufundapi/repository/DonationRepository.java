@@ -4,7 +4,7 @@ import java.util.List;
 import com.ufund.api.ufundapi.entity.Donation;
 
 public interface DonationRepository {
-    
+
     /**
      * Gets all donation objects of specific need based on need id.
      *

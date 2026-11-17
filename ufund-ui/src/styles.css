@@ -33,8 +33,7 @@ button {
   all: unset;
   cursor: pointer;
   transition: 300ms;
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
+  padding: 0.5rem;
   background-color: rgb(54, 101, 107, 0.1);
   border: 0.2px solid var(--theme-teal);
   border-radius: 0.2rem;

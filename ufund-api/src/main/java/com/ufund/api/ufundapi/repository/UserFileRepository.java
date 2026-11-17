@@ -27,7 +27,7 @@ public class UserFileRepository implements UserRepository {
         this.users = load();
     }
 
-    //Load JSON file into memory
+    // Load JSON file into memory
     private Map<String, User> load() {
         if (!Files.exists(path)) {
             return new HashMap<>();
@@ -39,7 +39,7 @@ public class UserFileRepository implements UserRepository {
         return new HashMap<>(loaded);
     }
 
-    //save memory map back to JSON file
+    // save memory map back to JSON file
     private void save() {
         try {
             objectMapper.writerFor(Map.class).writeValue(path, users);

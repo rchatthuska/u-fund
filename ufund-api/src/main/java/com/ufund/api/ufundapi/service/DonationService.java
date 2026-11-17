@@ -19,7 +19,7 @@ import com.ufund.api.ufundapi.repository.DonationRepository;
 
 @Service
 public class DonationService {
-    
+
     private final static Logger logger = LoggerFactory.getLogger(DonationService.class);
 
     private final DonationRepository donationRepository;
@@ -35,16 +35,17 @@ public class DonationService {
 
     /**
      * Get total donations each helper has contributed to need
+     * 
      * @param needId ID of need
      * @return Map of username to total donations, empty if no donations exists
      */
-    public Map<String, Double> getHelpers(long needId){
-        Map<String, Double> totals = donationRepository.findByNeedId(needId).stream().collect
-        (Collectors.toMap(Donation::username, Donation::amount, Double::sum, LinkedHashMap::new));
-        
+    public Map<String, Double> getHelpers(long needId) {
+        Map<String, Double> totals = donationRepository.findByNeedId(needId).stream()
+                .collect(Collectors.toMap(Donation::username, Donation::amount, Double::sum, LinkedHashMap::new));
+
         logger.info("Donations totals for need {}: {}", needId, totals);
 
         return totals;
     }
-    
+
 }

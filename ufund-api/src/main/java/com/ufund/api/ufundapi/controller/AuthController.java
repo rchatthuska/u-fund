@@ -16,6 +16,7 @@ import com.ufund.api.ufundapi.service.AuthService;
 import com.ufund.api.ufundapi.service.AuthService.LoginResult;
 
 import com.ufund.api.ufundapi.entity.ForgotPasswordRequest;
+
 /**
  * Handles the REST API requests for logging in
  *
@@ -48,6 +49,7 @@ public class AuthController {
             case MISSING_FIELDS -> throw new BadRequestException("Username and password are required");
         };
     }
+
     /**
      * Changes the password for an existing helper account.
      *

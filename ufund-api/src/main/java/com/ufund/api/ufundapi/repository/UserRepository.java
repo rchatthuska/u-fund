@@ -16,7 +16,7 @@ public interface UserRepository {
      * @param username name of the user
      * @return the user, or empty if no account has that name
      */
-    Optional<User>get (String username);
+    Optional<User> get(String username);
 
     /**
      * Saves a new account.
@@ -33,5 +33,5 @@ public interface UserRepository {
      * @return true if it was updated, false if no account has that username
      */
     boolean update(User user);
-    
+
 }

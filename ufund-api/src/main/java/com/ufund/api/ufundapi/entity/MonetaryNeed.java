@@ -94,21 +94,4 @@ public class MonetaryNeed extends Need {
         return Double.compare(targetAmount, that.targetAmount) == 0
                 && Double.compare(amountFunded, that.amountFunded) == 0;
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode(), targetAmount, amountFunded);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String toString() {
-        return String.format(STRING_FORMAT, getId(), getName(), amountFunded, targetAmount);
-    }
-
 }

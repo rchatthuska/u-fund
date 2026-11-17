@@ -23,15 +23,10 @@
           placeholder="Password"
         />
       </div>
-        @if (errorMessage()) {
+      @if (errorMessage()) {
         <p class="error-message">{{ errorMessage() }}</p>
       }
-
-      <button
-        type="button"
-        class="forgot-password-button"
-        (click)="openForgotPassword()"
-      >
+      <button type="button" class="forgot-password-button" (click)="openForgotPassword()">
         Forgot Password?
       </button>
       <div class="modal-actions">

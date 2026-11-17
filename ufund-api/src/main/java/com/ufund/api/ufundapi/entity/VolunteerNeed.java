@@ -93,21 +93,4 @@ public class VolunteerNeed extends Need {
         VolunteerNeed that = (VolunteerNeed) o;
         return hoursRequired == that.hoursRequired && hoursPledged == that.hoursPledged;
     }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public int hashCode() {
-        return Objects.hash(super.hashCode(), hoursRequired, hoursPledged);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public String toString() {
-        return String.format(STRING_FORMAT, getId(), getName(), hoursPledged, hoursRequired);
-    }
-
 }

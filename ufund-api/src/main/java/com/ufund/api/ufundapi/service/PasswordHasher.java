@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
  * @author Team 1A
  */
 
-@Component 
+@Component
 public class PasswordHasher {
     private static final String ALGORITHM = "PBKDF2WithHmacSHA256";
     private static final int ITERATIONS = 65536;
@@ -31,12 +31,13 @@ public class PasswordHasher {
      *
      * @return the salt as Base64 text
      */
-    public String newSalt(){
+    public String newSalt() {
         byte[] salt = new byte[SALT_BYTES];
         random.nextBytes(salt);
         return Base64.getEncoder().encodeToString(salt);
 
     }
+
     /**
      * Hashes a password with a salt
      *
@@ -44,15 +45,15 @@ public class PasswordHasher {
      * @param salt     the account's salt from {@link #newSalt()}
      * @return the hash as Base64 text
      */
-    public String hash(String password, String salt){
-        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(),Base64.getDecoder().decode(salt),
-        ITERATIONS, KEY_LENGTH);
-        try{
+    public String hash(String password, String salt) {
+        PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), Base64.getDecoder().decode(salt),
+                ITERATIONS, KEY_LENGTH);
+        try {
             byte[] hash = (SecretKeyFactory.getInstance(ALGORITHM).generateSecret(spec).getEncoded());
             return Base64.getEncoder().encodeToString(hash);
-        }catch(NoSuchAlgorithmException | InvalidKeySpecException e){
-            throw new IllegalStateException("could not hash the password",e);
-        }finally{
+        } catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
+            throw new IllegalStateException("could not hash the password", e);
+        } finally {
             spec.clearPassword();
         }
     }
@@ -65,7 +66,7 @@ public class PasswordHasher {
      * @param expectedHash the account's saved hash
      * @return true if the password is correct
      */
-    public boolean matches(String password, String salt, String expectedHash){
+    public boolean matches(String password, String salt, String expectedHash) {
         byte[] actual = Base64.getDecoder().decode(hash(password, salt));
         byte[] expected = Base64.getDecoder().decode(expectedHash);
         return MessageDigest.isEqual(actual, expected);
