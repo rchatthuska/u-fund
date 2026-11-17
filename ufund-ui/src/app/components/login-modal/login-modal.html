@@ -26,12 +26,15 @@
       @if (errorMessage()) {
         <p class="error-message">{{ errorMessage() }}</p>
       }
-      <button type="button" class="forgot-password-button" (click)="openForgotPassword()">
-        Forgot Password?
-      </button>
+
       <div class="modal-actions">
-        <button type="button" (click)="close()">Cancel</button>
-        <button type="submit">Log In</button>
+        <button type="button" class="forgot-password-button" (click)="openForgotPassword()">
+          Forgot Password?
+        </button>
+        <div>
+          <button type="button" (click)="close()">Cancel</button>
+          <button type="submit">Log In</button>
+        </div>
       </div>
     </form>
   </div>

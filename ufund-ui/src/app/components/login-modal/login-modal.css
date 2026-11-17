@@ -46,15 +46,18 @@ dialog::backdrop {
 
 .modal-actions {
   display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+  flex-direction: column;
   margin-top: 1.5rem;
-}
-
-.modal-actions button {
+  gap: 0.5rem;
   width: 100%;
 }
 
-.forgot-password-button {
+.modal-actions div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.modal-actions div button {
   width: 100%;
 }
