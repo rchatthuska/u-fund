@@ -31,7 +31,6 @@ export class AuthService {
     private router: Router,
   ) {
     if (environment.authEnabled) {
-      this.restoreSession();
     } else {
       this._isLoggedIn.set(true);
       this._role.set('helper');
@@ -69,19 +68,16 @@ export class AuthService {
 
   logout(): Observable<boolean> {
     if (!environment.authEnabled) {
-      this.clearSession();
       this.redirectIfOnBasket();
       return of(true);
     }
 
     return this.http.post(`${environment.apiUrl}/logout`, {}, { withCredentials: true }).pipe(
       tap(() => {
-        this.clearSession();
         this.redirectIfOnBasket();
       }),
       map(() => true),
       catchError(() => {
-        this.clearSession();
         this.redirectIfOnBasket();
         return of(true);
       }),
@@ -96,26 +92,6 @@ export class AuthService {
     return localStorage.getItem(this.TOKEN_KEY);
   }
 
-  private restoreSession(): void {
-    const token = localStorage.getItem(this.TOKEN_KEY);
-    const role = localStorage.getItem(this.ROLE_KEY) as UserRole;
-    const username = localStorage.getItem(this.USERNAME_KEY);
-    if (token && role) {
-      this._isLoggedIn.set(true);
-      this._role.set(role);
-      this._username.set(username ?? '');
-    }
-  }
-
-  private clearSession(): void {
-    localStorage.removeItem(this.TOKEN_KEY);
-    localStorage.removeItem(this.ROLE_KEY);
-    localStorage.removeItem(this.USERNAME_KEY);
-    this._isLoggedIn.set(false);
-    this._role.set(null);
-    this._username.set('');
-  }
-
   private redirectIfOnBasket(): void {
     if (this.router.url === '/basket') {
       this.router.navigate(['/']);
@@ -123,12 +99,9 @@ export class AuthService {
   }
 
   changePassword(username: string, password: string) {
-    return this.http.post(
-      `${environment.apiUrl}/forgot`,
-      {
-        username,
-        password,
-      }
-    );
+    return this.http.post(`${environment.apiUrl}/forgot`, {
+      username,
+      password,
+    });
   }
 }
