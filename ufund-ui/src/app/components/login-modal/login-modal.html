@@ -23,9 +23,10 @@
           placeholder="Password"
         />
       </div>
-      @if (errorMessage) {
-        <p class="error-message">{{ errorMessage }}</p>
+        @if (errorMessage()) {
+        <p class="error-message">{{ errorMessage() }}</p>
       }
+
       <button
         type="button"
         class="forgot-password-button"

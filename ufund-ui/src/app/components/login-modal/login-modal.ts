@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, inject, ViewChild, EventEmitter, Output, } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, inject, signal, ViewChild, EventEmitter, Output, } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth.service';
 import { MessageService } from '../../services/message.service';
@@ -18,7 +18,8 @@ export class LoginModal {
 
   username = '';
   password = '';
-  errorMessage = '';
+  // A signal, so the page redraws as soon as the server's error arrives
+  errorMessage = signal('');
 
   openForgotPassword(): void {
     this.close();
@@ -28,7 +29,7 @@ export class LoginModal {
   open(): void {
     this.username = '';
     this.password = '';
-    this.errorMessage = '';
+    this.errorMessage.set('');
     this.cdr.detectChanges();
     this.modalRef.nativeElement.showModal();
     document.body.style.overflow = 'hidden';
@@ -45,12 +46,12 @@ export class LoginModal {
         if (success) {
           this.close();
         } else {
-          this.errorMessage = 'Invalid username or password';
+          this.errorMessage.set('Invalid username or password');
         }
       },
       error: (err) => {
-        // e.g. "Username is required" (400)
-        this.errorMessage = MessageService.errorText(err, 'Login failed. Please try again.');
+        // e.g. "Username and password are required" (400)
+        this.errorMessage.set(MessageService.errorText(err, 'Login failed. Please try again.'));
       },
     });
   }
