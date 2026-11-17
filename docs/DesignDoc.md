@@ -388,7 +388,7 @@ Checkout and Logout Unit Testing: Added tests for CheckoutController, CheckoutSe
 
 Sprint 3 Code Coverage below
 
-![Code Coverage Sprint 3](code_coverage_sprint_3.png)
+![Code Coverage Sprint 3](sprint-3-thing.png)
 
 Coverage is at 88% but is slightly lowered by missed coverage of non-important methods in Entity.
 
