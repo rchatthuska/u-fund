@@ -73,7 +73,7 @@ export class AuthService {
       return of(true);
     }
 
-    return this.http.post(`${environment.apiUrl}/logout`, {}, { withCredentials: true }).pipe(
+    return this.http.post(`${environment.apiUrl}/logout`, {}, { responseType: 'text' }).pipe(
       tap(() => {
         this.clearAuthState();
         this.redirectIfOnBasket();
