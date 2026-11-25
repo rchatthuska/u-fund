@@ -87,7 +87,17 @@ The Minimum Viable Product (MVP) for Cleaning the Lake of America provides the c
 
 ### Enhancements
 
-> _**[Sprint 4]** Describe what enhancements you have implemented for the project._
+#### Need Card Images
+
+Need cards can now have images. When an admin creates a need, they have the option to upload an image to represent the need. This image will then be visible to all users on the need list page and visible to helpers on the need in their basket.
+
+#### Sharing Needs
+
+Needs now have share button which copy a link to the need to the users clipboard. The link can be shared with others. The link leads to a page dedicated to that need which gives all the information relating to the need, shows the needs image if it has one, and shows which users supported the need and how much they contributed to fulfilling the need.
+
+#### Authentication
+
+Accounts now require a username and password to login. A login request is sent to the backend with a username and password, the password is hashed and an account created if the user is new, if now the password is checked against the existing hash of the user. If the passwords match a JWT is returned to the frontend allowing users to make authorized requests and access data linked to their account like their basket or admin privileges.
 
 ## Application Domain
 
