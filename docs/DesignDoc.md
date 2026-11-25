@@ -44,13 +44,47 @@ This section describes the features of the application.
 
 ### Definition of MVP
 
-> _**[Sprint 2 & 4]** Provide a simple description of the Minimum Viable Product._
-
-The Minimum Viable Product (MVP) for Cleaning the Lake of America provides the core functionality needed for community members to discover and support charitable needs while allowing administrators to manage the needs catalog. Helpers can browse and search available needs, add needs to a funding basket, and fulfill those needs. Administrators can create, edit, and delete needs through a dedicated management interface. The system also provides a login workflow for selecting a user role, although authentication and authorization are not yet implemented.
+The Minimum Viable Product (MVP) for Cleaning the Lake of America provides the core functionality needed for community members to discover and support charitable needs while allowing managers to administer the needs catalog. Users can browse, search, and view details for available needs, add needs to a funding basket, and fund selected needs. Managers can create, edit, and remove needs through a dedicated management interface. The system also supports user authentication, allowing helpers and managers to log in and access functionality relevant to their roles. Data persistence is provided to maintain needs, user information, and funding basket contents across sessions.
 
 ### MVP Features
 
-> _**[Sprint 4]** Provide a list of top-level Epics and/or Stories of the MVP._
+#### Epic 1: View Cupboard
+- View all available needs in a list or grid.
+- Search for specific needs.
+- View detailed information about a need.
+- Access fundraiser and need-specific pages.
+
+#### Epic 2: Manage Cupboard
+- Create new needs.
+- Edit existing needs.
+- Delete fulfilled or outdated needs.
+- Manage needs through administrator interfaces and modals.
+
+#### Epic 3: Manage Funding Basket
+- Add needs to the funding basket.
+- View funding basket contents.
+- Search within the funding basket.
+- Remove needs from the funding basket.
+- Fund needs through the checkout process.
+- Persist funding basket contents between sessions.
+
+#### Epic 4: User Authentication
+- Log in as a Helper or Manager.
+- Create user accounts.
+- Change passwords.
+- Maintain login state across sessions.
+- Log out of the application.
+
+#### Epic 5: User Interface
+- Provide consistent layouts across pages.
+- Display needs in an intuitive grid-based interface.
+- Use confirmation dialogs for important actions.
+- Support navigation between application features.
+
+#### Epic 6: Data Persistence
+- Persist cupboard data between application restarts.
+- Maintain funded and available need information.
+- Preserve user and application data across sessions.
 
 ### Enhancements
 
@@ -122,11 +156,16 @@ Admins have a list of all the needs, except now there's an edit button under the
 > responsibilities. This should be a narrative description, i.e. it has
 > a flow or "story line" that the reader can follow._
 
+The Presentation Tier consists of React components responsible for displaying needs, collecting user input, and communicating with backend services. Major UI components include pages such as Home and reusable components such as NeedCard, which present need information and allow users to interact with the system. Service components, including BasketService and MessageService, handle communication with backend APIs and provide feedback to users. Managers can create, edit, and delete needs through management interfaces, while Helpers can browse needs, manage their funding basket, and fund selected needs. Together, these components provide a consistent and responsive user experience while delegating business logic and data management responsibilities to the backend.
+
 > _**[Sprint 4]** You must provide at least **2 sequence diagrams** as is relevant to a particular aspects
 > of the design that you are describing. (**For example**, in a shopping experience application you might create a
 > sequence diagram of a customer searching for an item and adding to their cart.)
 > As these can span multiple tiers, be sure to include the round-trip, starting at an HTTP request from the client-side (frontend), covering steps through the server-side (backend) and reaching data storage
 > to help illustrate the end-to-end flow._
+
+![Create Need Sequence Diagram](CreateNeedSequenceDiagram.png)
+![Add Need to Funding Basket Sequence Diagram](AddNeedToBasketSequenceDiagram.png)
 
 > _**[Sprint 4]** To effectively illustrate the system, you should include static **class diagrams** where they are relevant to your design. Some additional guidance is provided below:_
 >
