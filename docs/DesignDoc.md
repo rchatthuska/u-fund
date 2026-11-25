@@ -21,10 +21,7 @@ Cleaning the Lake of America is a web-based donation and volunteer coordination 
 
 ### Purpose
 
-> _**[Sprint 2 & 4]** Provide a very brief statement about the project and the most
-> important user group and user goals._
-
-Cleaning the Lake of America provides a centralized platform that enables community members to discover and support charitable needs submitted by local organizations. The primary users are helpers seeking opportunities to contribute and administrators who manage the needs catalog. The system's primary goals are to make needs easy to find, allow helpers to organize potential contributions through a funding basket, and provide administrators with efficient tools for maintaining accurate need information.
+Cleaning the "Lake of America" is a platform that allows people to support the cleaning of "Lake of America" by fulfilling needs needed to clean the lake. Users can create helper accounts and fulfill needs created by admins. Users can also share needs with each other to encourage others to fulfill needs.
 
 ### Glossary and Acronyms
 
@@ -38,10 +35,6 @@ Cleaning the Lake of America provides a centralized platform that enables commun
 
 This section describes the features of the application.
 
-> _In this section you do not need to be exhaustive and list every
-> story. Focus on top-level features from the Vision document and
-> maybe Epics and critical Stories._
-
 ### Definition of MVP
 
 The Minimum Viable Product (MVP) for Cleaning the Lake of America provides the core functionality needed for community members to discover and support charitable needs while allowing managers to administer the needs catalog. Users can browse, search, and view details for available needs, add needs to a funding basket, and fund selected needs. Managers can create, edit, and remove needs through a dedicated management interface. The system also supports user authentication, allowing helpers and managers to log in and access functionality relevant to their roles. Data persistence is provided to maintain needs, user information, and funding basket contents across sessions.
@@ -49,18 +42,21 @@ The Minimum Viable Product (MVP) for Cleaning the Lake of America provides the c
 ### MVP Features
 
 #### Epic 1: View Cupboard
+
 - View all available needs in a list or grid.
 - Search for specific needs.
 - View detailed information about a need.
 - Access fundraiser and need-specific pages.
 
 #### Epic 2: Manage Cupboard
+
 - Create new needs.
 - Edit existing needs.
 - Delete fulfilled or outdated needs.
 - Manage needs through administrator interfaces and modals.
 
 #### Epic 3: Manage Funding Basket
+
 - Add needs to the funding basket.
 - View funding basket contents.
 - Search within the funding basket.
@@ -69,6 +65,7 @@ The Minimum Viable Product (MVP) for Cleaning the Lake of America provides the c
 - Persist funding basket contents between sessions.
 
 #### Epic 4: User Authentication
+
 - Log in as a Helper or Manager.
 - Create user accounts.
 - Change passwords.
@@ -76,12 +73,14 @@ The Minimum Viable Product (MVP) for Cleaning the Lake of America provides the c
 - Log out of the application.
 
 #### Epic 5: User Interface
+
 - Provide consistent layouts across pages.
 - Display needs in an intuitive grid-based interface.
 - Use confirmation dialogs for important actions.
 - Support navigation between application features.
 
 #### Epic 6: Data Persistence
+
 - Persist cupboard data between application restarts.
 - Maintain funded and available need information.
 - Preserve user and application data across sessions.
