@@ -189,6 +189,17 @@ The Presentation Tier consists of React components responsible for displaying ne
 > section will follow the same instructions that are given for the Presentation
 > Tier above._
 
+The Application Tier has three main layers, the API layer, Business Layer, and the Persistence Layer. The API layer contains 
+7 different controllers in which help access the cupboard, obtaining amount of helpers that have donated to a need, access to the 
+funding basket for helpers, access for helpers to checkout their fulfilled needs, an authentication controller to help with logins,
+and a ErrorHandler to throw specific errors for the established controllers. For each controller, the Business layer contains
+a service and a model corresponding to each controller (excluding the ErrorHandler), in which the controller respectively utilizes 
+the many different services and entities. The services then access the Persistence Layer to access data from the JSONs to bring the 
+data back up to the controller. 
+
+![View Need Supporters Sequence Diagram](ViewNeedSupporters.png)
+![Checkout And Record Donations Sequence Diagram](CheckoutAndRecordDonations.png)
+
 #### API Layer
 
 The API layer is responsible for handling incoming HTTP requests and returning responses.
@@ -204,6 +215,11 @@ The API layer is responsible for handling incoming HTTP requests and returning r
 - `DELETE /cupboard/{id}`: Deletes a Need (404 if not found)
 
 The controller delegates all operations to `NeedService` and handles HTTP status code responses. It performs input validation (blank name checks) before delegating to the business layer.
+
+**NeedHelpersController**: A Spring '@RestController' mapped to '/needs' that exposes one endpoint for seeing which helpers have donated to a need.
+
+- 'GET /needs/{needId}/helpers': Returns 200 with the list of 'Donation' objects made to the Need. The list is empty if no one has donated to the Need yet. 
+   Returns 404 if no Need does not exist.
 
 **FundingBasketController**: A Spring '@RestController' mapped to '/basket' that exposes 5 endpoints for helper basket management.
 Callers must be logged in as a helper in order for these endpoints to function properly (otherwise 401):
@@ -276,6 +292,9 @@ The Business layer contains the application's core logic, sitting between the AP
   UnfundableException is thrown (thrown if Need is not found, already fulfilled, no amount chosen, is in basket twice, chosen amount
   is more than Need still requires.)
 
+- 'checkout' records which helper has fulfilled an amount to a specific Need. A Donation entity is saved for every funded need
+through the DonationRepository and then the funding basket is cleared. 
+
 **AuthService**: A Spring @Service that handles logging users in and out and remembers who owns each session token.
 
 - `login(String username)`: Creates session token for user and returns it with their role (returns empty Optional if username is blank)
@@ -299,6 +318,10 @@ and CheckoutService to properly fund each Need (physical, monetary, volunteer):
 - `logout(String token)`: Removes the token so it can no longer be used, and returns whether it was logged in.
 
 Sessions are kept in a `ConcurrentHashMap`, because Spring handles several requests at the same time on different threads. They are held in memory only, so restarting the server logs everyone out; funding baskets are stored separately and are kept.
+
+**DonationService**: A Spring '@Service' that has contains the logic for looking up who funded a specific Need. It provides:
+
+- 'getHelpers(long needId)': Returns 'Donation' objects made to the specific Need, in creation order of the Donation objects. Empty list if no donations.
 
 ![Business Layer class diagram](business-layer.png)
 
