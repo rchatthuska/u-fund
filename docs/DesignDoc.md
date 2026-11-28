@@ -156,7 +156,7 @@ The funding basket page looks similar to the cupboard, but now also has a "fund 
 
 Admins have a list of all the needs, except now there's an edit button under the needs instead of add to basket which opens a view to edit all the fields of the type, or to delete it.
 
-> (Add low-fidelity mockups prior to initiating your **[Sprint 2]** work so you have a good idea of the user interactions.) Eventually replace with representative screenshots of your high-fidelity results as these become available and finally include future recommendations improvement recommendations for your **[Sprint 4]** )\_
+> (Add low-fidelity mockups prior to initiating your **[Sprint 2]** work so you have a good idea of the user interactions.) Eventually replace with representative screenshots of your high-fidelity results as these become available and finally include future recommendations improvement recommendations for your **[Sprint 4]**
 
 ### Presentation Tier
 
@@ -176,12 +176,16 @@ The Presentation Tier consists of React components responsible for displaying ne
 ![Create Need Sequence Diagram](CreateNeedSequenceDiagram.png)
 ![Add Need to Funding Basket Sequence Diagram](AddNeedToBasketSequenceDiagram.png)
 
-> _**[Sprint 4]** To effectively illustrate the system, you should include static **class diagrams** where they are relevant to your design. Some additional guidance is provided below:_
->
-> - _Class diagrams apply to the **Application** tier and more specifically within its relevant **Layers**._
-> - _A single class diagram of the entire system will not be effective. You may start with one, but will need to break it down into smaller sections to account for requirements of each of the Layer's static models below._
-> - _Correct labeling of relationships with proper notation for the relationship type, multiplicities, and navigation information will be important._
-> - _Include other details such as attributes and method signatures that you think are needed to support the level of detail in your discussion._
+The following images are the class diagrams of each section of the application layer.
+
+![API Layer Class Diagram](api-layer-class-diagram.png)
+
+
+![Business Layer Class Diagram](business-layer-class-diagram.png)
+
+
+![Persistence Layer Class Diagram](persistence-layer-class-diagram.png)
+
 
 ### Application Tier
 
