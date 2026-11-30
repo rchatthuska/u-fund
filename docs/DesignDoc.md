@@ -156,7 +156,7 @@ The funding basket page looks similar to the cupboard, but now also has a "fund 
 
 Admins have a list of all the needs, except now there's an edit button under the needs instead of add to basket which opens a view to edit all the fields of the type, or to delete it.
 
-> (Add low-fidelity mockups prior to initiating your **[Sprint 2]** work so you have a good idea of the user interactions.) Eventually replace with representative screenshots of your high-fidelity results as these become available and finally include future recommendations improvement recommendations for your **[Sprint 4]** )\_
+> (Add low-fidelity mockups prior to initiating your **[Sprint 2]** work so you have a good idea of the user interactions.) Eventually replace with representative screenshots of your high-fidelity results as these become available and finally include future recommendations improvement recommendations for your **[Sprint 4]**
 
 ### Presentation Tier
 
@@ -176,18 +176,33 @@ The Presentation Tier consists of React components responsible for displaying ne
 ![Create Need Sequence Diagram](CreateNeedSequenceDiagram.png)
 ![Add Need to Funding Basket Sequence Diagram](AddNeedToBasketSequenceDiagram.png)
 
-> _**[Sprint 4]** To effectively illustrate the system, you should include static **class diagrams** where they are relevant to your design. Some additional guidance is provided below:_
->
-> - _Class diagrams apply to the **Application** tier and more specifically within its relevant **Layers**._
-> - _A single class diagram of the entire system will not be effective. You may start with one, but will need to break it down into smaller sections to account for requirements of each of the Layer's static models below._
-> - _Correct labeling of relationships with proper notation for the relationship type, multiplicities, and navigation information will be important._
-> - _Include other details such as attributes and method signatures that you think are needed to support the level of detail in your discussion._
+The following images are the class diagrams of each section of the application layer.
+
+![API Layer Class Diagram](api-layer-class-diagram.png)
+
+
+![Business Layer Class Diagram](business-layer-class-diagram.png)
+
+
+![Persistence Layer Class Diagram](persistence-layer-class-diagram.png)
+
 
 ### Application Tier
 
 > _**[Sprint 4]** Provide a summary of this tier of your architecture. This
 > section will follow the same instructions that are given for the Presentation
 > Tier above._
+
+The Application Tier has three main layers, the API layer, Business Layer, and the Persistence Layer. The API layer contains 
+7 different controllers in which help access the cupboard, obtaining amount of helpers that have donated to a need, access to the 
+funding basket for helpers, access for helpers to checkout their fulfilled needs, an authentication controller to help with logins,
+and a ErrorHandler to throw specific errors for the established controllers. For each controller, the Business layer contains
+a service and a model corresponding to each controller (excluding the ErrorHandler), in which the controller respectively utilizes 
+the many different services and entities. The services then access the Persistence Layer to access data from the JSONs to bring the 
+data back up to the controller. 
+
+![View Need Supporters Sequence Diagram](ViewNeedSupporters.png)
+![Checkout And Record Donations Sequence Diagram](CheckoutAndRecordDonations.png)
 
 #### API Layer
 
@@ -204,6 +219,11 @@ The API layer is responsible for handling incoming HTTP requests and returning r
 - `DELETE /cupboard/{id}`: Deletes a Need (404 if not found)
 
 The controller delegates all operations to `NeedService` and handles HTTP status code responses. It performs input validation (blank name checks) before delegating to the business layer.
+
+**NeedHelpersController**: A Spring '@RestController' mapped to '/needs' that exposes one endpoint for seeing which helpers have donated to a need.
+
+- 'GET /needs/{needId}/helpers': Returns 200 with the list of 'Donation' objects made to the Need. The list is empty if no one has donated to the Need yet. 
+   Returns 404 if no Need does not exist.
 
 **FundingBasketController**: A Spring '@RestController' mapped to '/basket' that exposes 5 endpoints for helper basket management.
 Callers must be logged in as a helper in order for these endpoints to function properly (otherwise 401):
@@ -276,6 +296,9 @@ The Business layer contains the application's core logic, sitting between the AP
   UnfundableException is thrown (thrown if Need is not found, already fulfilled, no amount chosen, is in basket twice, chosen amount
   is more than Need still requires.)
 
+- 'checkout' records which helper has fulfilled an amount to a specific Need. A Donation entity is saved for every funded need
+through the DonationRepository and then the funding basket is cleared. 
+
 **AuthService**: A Spring @Service that handles logging users in and out and remembers who owns each session token.
 
 - `login(String username)`: Creates session token for user and returns it with their role (returns empty Optional if username is blank)
@@ -299,6 +322,10 @@ and CheckoutService to properly fund each Need (physical, monetary, volunteer):
 - `logout(String token)`: Removes the token so it can no longer be used, and returns whether it was logged in.
 
 Sessions are kept in a `ConcurrentHashMap`, because Spring handles several requests at the same time on different threads. They are held in memory only, so restarting the server logs everyone out; funding baskets are stored separately and are kept.
+
+**DonationService**: A Spring '@Service' that has contains the logic for looking up who funded a specific Need. It provides:
+
+- 'getHelpers(long needId)': Returns 'Donation' objects made to the specific Need, in creation order of the Donation objects. Empty list if no donations.
 
 ![Business Layer class diagram](business-layer.png)
 
