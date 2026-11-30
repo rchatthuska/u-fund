@@ -1,5 +1,5 @@
 import { NeedManagementModal } from '../../components/need-management-modal/need-management-modal';
-import { Component, inject, signal, ViewChild, WritableSignal } from '@angular/core';
+import { Component, effect, inject, signal, ViewChild, WritableSignal } from '@angular/core';
 import { NeedCard } from '../../components/need-card/need-card';
 import { MessageService } from '../../services/message.service';
 import { BasketService } from '../../services/basket.service';
@@ -23,6 +23,12 @@ export class Home {
     public authService: AuthService,
   ) {
     this.app.setHeader('Cleaning the "Lake of America"');
+
+    effect(() => {
+      if (this.authService.isLoggedIn()) {
+        this.getAmounts();
+      }
+    });
   }
 
   private needService: NeedService = inject(NeedService);
@@ -53,7 +59,6 @@ export class Home {
 
   ngOnInit(): void {
     this.getNeeds();
-    this.getAmounts();
     this.searchText.pipe(distinctUntilChanged()).subscribe((value) => {
       if (value.trim().length > 0) {
         this.search(value);

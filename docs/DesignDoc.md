@@ -21,10 +21,7 @@ Cleaning the Lake of America is a web-based donation and volunteer coordination 
 
 ### Purpose
 
-> _**[Sprint 2 & 4]** Provide a very brief statement about the project and the most
-> important user group and user goals._
-
-Cleaning the Lake of America provides a centralized platform that enables community members to discover and support charitable needs submitted by local organizations. The primary users are helpers seeking opportunities to contribute and administrators who manage the needs catalog. The system's primary goals are to make needs easy to find, allow helpers to organize potential contributions through a funding basket, and provide administrators with efficient tools for maintaining accurate need information.
+Cleaning the "Lake of America" is a platform that allows people to support the cleaning of "Lake of America" by fulfilling needs needed to clean the lake. Users can create helper accounts and fulfill needs created by admins. Users can also share needs with each other to encourage others to fulfill needs.
 
 ### Glossary and Acronyms
 
@@ -38,23 +35,69 @@ Cleaning the Lake of America provides a centralized platform that enables commun
 
 This section describes the features of the application.
 
-> _In this section you do not need to be exhaustive and list every
-> story. Focus on top-level features from the Vision document and
-> maybe Epics and critical Stories._
-
 ### Definition of MVP
 
-> _**[Sprint 2 & 4]** Provide a simple description of the Minimum Viable Product._
-
-The Minimum Viable Product (MVP) for Cleaning the Lake of America provides the core functionality needed for community members to discover and support charitable needs while allowing administrators to manage the needs catalog. Helpers can browse and search available needs, add needs to a funding basket, and fulfill those needs. Administrators can create, edit, and delete needs through a dedicated management interface. The system also provides a login workflow for selecting a user role, although authentication and authorization are not yet implemented.
+The Minimum Viable Product (MVP) for Cleaning the Lake of America provides the core functionality needed for community members to discover and support charitable needs while allowing managers to administer the needs catalog. Users can browse, search, and view details for available needs, add needs to a funding basket, and fund selected needs. Managers can create, edit, and remove needs through a dedicated management interface. The system also supports user authentication, allowing helpers and managers to log in and access functionality relevant to their roles. Data persistence is provided to maintain needs, user information, and funding basket contents across sessions.
 
 ### MVP Features
 
-> _**[Sprint 4]** Provide a list of top-level Epics and/or Stories of the MVP._
+#### Epic 1: View Cupboard
+
+- View all available needs in a list or grid.
+- Search for specific needs.
+- View detailed information about a need.
+- Access fundraiser and need-specific pages.
+
+#### Epic 2: Manage Cupboard
+
+- Create new needs.
+- Edit existing needs.
+- Delete fulfilled or outdated needs.
+- Manage needs through administrator interfaces and modals.
+
+#### Epic 3: Manage Funding Basket
+
+- Add needs to the funding basket.
+- View funding basket contents.
+- Search within the funding basket.
+- Remove needs from the funding basket.
+- Fund needs through the checkout process.
+- Persist funding basket contents between sessions.
+
+#### Epic 4: User Authentication
+
+- Log in as a Helper or Manager.
+- Create user accounts.
+- Change passwords.
+- Maintain login state across sessions.
+- Log out of the application.
+
+#### Epic 5: User Interface
+
+- Provide consistent layouts across pages.
+- Display needs in an intuitive grid-based interface.
+- Use confirmation dialogs for important actions.
+- Support navigation between application features.
+
+#### Epic 6: Data Persistence
+
+- Persist cupboard data between application restarts.
+- Maintain funded and available need information.
+- Preserve user and application data across sessions.
 
 ### Enhancements
 
-> _**[Sprint 4]** Describe what enhancements you have implemented for the project._
+#### Need Card Images
+
+Need cards can now have images. When an admin creates a need, they have the option to upload an image to represent the need. This image will then be visible to all users on the need list page and visible to helpers on the need in their basket.
+
+#### Sharing Needs
+
+Needs now have share button which copy a link to the need to the users clipboard. The link can be shared with others. The link leads to a page dedicated to that need which gives all the information relating to the need, shows the needs image if it has one, and shows which users supported the need and how much they contributed to fulfilling the need.
+
+#### Authentication
+
+Accounts now require a username and password to login. A login request is sent to the backend with a username and password, the password is hashed and an account created if the user is new, if now the password is checked against the existing hash of the user. If the passwords match a JWT is returned to the frontend allowing users to make authorized requests and access data linked to their account like their basket or admin privileges.
 
 ## Application Domain
 
@@ -113,7 +156,7 @@ The funding basket page looks similar to the cupboard, but now also has a "fund 
 
 Admins have a list of all the needs, except now there's an edit button under the needs instead of add to basket which opens a view to edit all the fields of the type, or to delete it.
 
-> (Add low-fidelity mockups prior to initiating your **[Sprint 2]** work so you have a good idea of the user interactions.) Eventually replace with representative screenshots of your high-fidelity results as these become available and finally include future recommendations improvement recommendations for your **[Sprint 4]** )\_
+> (Add low-fidelity mockups prior to initiating your **[Sprint 2]** work so you have a good idea of the user interactions.) Eventually replace with representative screenshots of your high-fidelity results as these become available and finally include future recommendations improvement recommendations for your **[Sprint 4]**
 
 ### Presentation Tier
 
@@ -122,24 +165,44 @@ Admins have a list of all the needs, except now there's an edit button under the
 > responsibilities. This should be a narrative description, i.e. it has
 > a flow or "story line" that the reader can follow._
 
+The Presentation Tier consists of React components responsible for displaying needs, collecting user input, and communicating with backend services. Major UI components include pages such as Home and reusable components such as NeedCard, which present need information and allow users to interact with the system. Service components, including BasketService and MessageService, handle communication with backend APIs and provide feedback to users. Managers can create, edit, and delete needs through management interfaces, while Helpers can browse needs, manage their funding basket, and fund selected needs. Together, these components provide a consistent and responsive user experience while delegating business logic and data management responsibilities to the backend.
+
 > _**[Sprint 4]** You must provide at least **2 sequence diagrams** as is relevant to a particular aspects
 > of the design that you are describing. (**For example**, in a shopping experience application you might create a
 > sequence diagram of a customer searching for an item and adding to their cart.)
 > As these can span multiple tiers, be sure to include the round-trip, starting at an HTTP request from the client-side (frontend), covering steps through the server-side (backend) and reaching data storage
 > to help illustrate the end-to-end flow._
 
-> _**[Sprint 4]** To effectively illustrate the system, you should include static **class diagrams** where they are relevant to your design. Some additional guidance is provided below:_
->
-> - _Class diagrams apply to the **Application** tier and more specifically within its relevant **Layers**._
-> - _A single class diagram of the entire system will not be effective. You may start with one, but will need to break it down into smaller sections to account for requirements of each of the Layer's static models below._
-> - _Correct labeling of relationships with proper notation for the relationship type, multiplicities, and navigation information will be important._
-> - _Include other details such as attributes and method signatures that you think are needed to support the level of detail in your discussion._
+![Create Need Sequence Diagram](CreateNeedSequenceDiagram.png)
+![Add Need to Funding Basket Sequence Diagram](AddNeedToBasketSequenceDiagram.png)
+
+The following images are the class diagrams of each section of the application layer.
+
+![API Layer Class Diagram](api-layer-class-diagram.png)
+
+
+![Business Layer Class Diagram](business-layer-class-diagram.png)
+
+
+![Persistence Layer Class Diagram](persistence-layer-class-diagram.png)
+
 
 ### Application Tier
 
 > _**[Sprint 4]** Provide a summary of this tier of your architecture. This
 > section will follow the same instructions that are given for the Presentation
 > Tier above._
+
+The Application Tier has three main layers, the API layer, Business Layer, and the Persistence Layer. The API layer contains 
+7 different controllers in which help access the cupboard, obtaining amount of helpers that have donated to a need, access to the 
+funding basket for helpers, access for helpers to checkout their fulfilled needs, an authentication controller to help with logins,
+and a ErrorHandler to throw specific errors for the established controllers. For each controller, the Business layer contains
+a service and a model corresponding to each controller (excluding the ErrorHandler), in which the controller respectively utilizes 
+the many different services and entities. The services then access the Persistence Layer to access data from the JSONs to bring the 
+data back up to the controller. 
+
+![View Need Supporters Sequence Diagram](ViewNeedSupporters.png)
+![Checkout And Record Donations Sequence Diagram](CheckoutAndRecordDonations.png)
 
 #### API Layer
 
@@ -156,6 +219,11 @@ The API layer is responsible for handling incoming HTTP requests and returning r
 - `DELETE /cupboard/{id}`: Deletes a Need (404 if not found)
 
 The controller delegates all operations to `NeedService` and handles HTTP status code responses. It performs input validation (blank name checks) before delegating to the business layer.
+
+**NeedHelpersController**: A Spring '@RestController' mapped to '/needs' that exposes one endpoint for seeing which helpers have donated to a need.
+
+- 'GET /needs/{needId}/helpers': Returns 200 with the list of 'Donation' objects made to the Need. The list is empty if no one has donated to the Need yet. 
+   Returns 404 if no Need does not exist.
 
 **FundingBasketController**: A Spring '@RestController' mapped to '/basket' that exposes 5 endpoints for helper basket management.
 Callers must be logged in as a helper in order for these endpoints to function properly (otherwise 401):
@@ -228,6 +296,9 @@ The Business layer contains the application's core logic, sitting between the AP
   UnfundableException is thrown (thrown if Need is not found, already fulfilled, no amount chosen, is in basket twice, chosen amount
   is more than Need still requires.)
 
+- 'checkout' records which helper has fulfilled an amount to a specific Need. A Donation entity is saved for every funded need
+through the DonationRepository and then the funding basket is cleared. 
+
 **AuthService**: A Spring @Service that handles logging users in and out and remembers who owns each session token.
 
 - `login(String username)`: Creates session token for user and returns it with their role (returns empty Optional if username is blank)
@@ -251,6 +322,10 @@ and CheckoutService to properly fund each Need (physical, monetary, volunteer):
 - `logout(String token)`: Removes the token so it can no longer be used, and returns whether it was logged in.
 
 Sessions are kept in a `ConcurrentHashMap`, because Spring handles several requests at the same time on different threads. They are held in memory only, so restarting the server logs everyone out; funding baskets are stored separately and are kept.
+
+**DonationService**: A Spring '@Service' that has contains the logic for looking up who funded a specific Need. It provides:
+
+- 'getHelpers(long needId)': Returns 'Donation' objects made to the specific Need, in creation order of the Donation objects. Empty list if no donations.
 
 ![Business Layer class diagram](business-layer.png)
 
@@ -388,7 +463,7 @@ Checkout and Logout Unit Testing: Added tests for CheckoutController, CheckoutSe
 
 Sprint 3 Code Coverage below
 
-![Code Coverage Sprint 3](code_coverage_sprint_3.png)
+![Code Coverage Sprint 3](sprint-3-thing.png)
 
 Coverage is at 88% but is slightly lowered by missed coverage of non-important methods in Entity.
 
