@@ -60,7 +60,7 @@ The Minimum Viable Product (MVP) for Cleaning the Lake of America provides the c
 
 This section describes the application domain.
 
-Funding Basket: Represents a helper’s temporary collection of Needs they intend to fund. Each helper has a basket modeled as a list of Need IDs. The Funding Basket interacts with the Need domain entity but does not modify Need objects directly.
+Every User logs in with a username and password, and the password is stored as a salted hash. The "admin" account is the Manager, who creates, updates, and deletes Needs in the Cupboard. Every other account is a Helper, who browses Needs, adds them to a Funding Basket, and checks out. Each checkout creates one Donation per Need, recording which helper gave how much to which Need.
 
 The main domain entities are Needs and Funding Baskets. A Need represents something that helpers can contribute toward. There are three types of Needs: MonetaryNeed, PhysicalNeed, and VolunteerNeed. Each type tracks its own requirements and how much has already been provided.
 
