@@ -136,7 +136,7 @@ The **Application tier** is a Spring Boot REST API written in Java, organized in
 - The **Business layer** contains the services, which hold the application's rules: for example, a need cannot be added to a basket beyond what is still needed, and checkout funds only what each helper chose. It also contains the model classes: the abstract `Need` and its subclasses `PhysicalNeed`, `MonetaryNeed` and `VolunteerNeed`.
 - The **Persistence layer** contains the repositories. Each repository is defined by an interface, and its file-based implementation is the only code that knows how the data is stored.
 
-The **Data tier** stores the application's data in two JSON files: `needs.json` for the cupboard and `fundingbasket.json` for every helper's funding basket. The repositories load each file into memory when the server starts and write it back after every change (see [Data Tier](#data-tier)).
+The **Data tier** stores the application's data in two JSON files: `needs.json` for the cupboard and `fundingbasket.json` for every helper's funding basket. The repositories load each file into memory when the server starts and write it back after every change (see [Data Tier](#data-tier)).`
 
 ### Overview of User Interface
 
@@ -150,7 +150,7 @@ You will have a login page and login flow. Once you're logged in, you're sent to
 
 On the cupboard, you have a search bar and are able to browse/search through all the needs. You can click on them to focus them, or you can click on the funding button directly as a helper, or it's hidden for admins.
 
-Admins don't see the funding button, and don't have a funding basket link in the header. Instead, they have a manage needs header button, which lets them edit needs.
+Admins don't see the funding button, and don't have a funding bas`ket link in the header. Instead, they have a manage needs header button, which lets them edit needs.
 
 The funding basket page looks similar to the cupboard, but now also has a "fund all needs" button at the top to fund all needs and the "add to funding basket" is now replaced with a "remove from basket" at the bottom.
 
@@ -392,11 +392,11 @@ The repository loads the file into memory when the server starts and writes it b
 
 **Sprint 1**
 
-**Dependency Inversion**: The business layer (`NeedService`) depends on the `NeedRepository` interface rather than the concrete `NeedFileRepository` implementation. This inverts the typical dependency direction: instead of high-level business logic depending on low-level storage details, both depend on an abstraction. This separates the service from the storage mechanism, enabling the persistence layer to be swapped without modifying any business logic.
+**Dependency Inversion**: The business layer (`NeedService`) depends on the `NeedRepository` interface rather than the concrete `NeedFileRepository` implementation. This inverts the typical dependency direction: instead of high-level business logic depending on low-level storage details, both depend on an abstraction. This separates the service from the storage mechanism, enabling the persistence layer to be swapped without modifying any business logic. This also makes unit testing easier because we can mock the repository instead of having to access the actual JSON files. If we decide to switch to a database in the future, we can do so while keeping the existing business logic.
 
 ![Dependency Inversion Principle](oo-principle-dependency-inversion.png)
 
-**Open/Closed**: The Need entity hierarchy demonstrates this: adding a new type of need requires only creating a new subclass of the abstract `Need` class and registering it in the `@JsonSubTypes` annotation. Each subclass independently implements `isFulfilled()` with its own fulfillment logic, while the controller, service, and repository layers continue to work with the abstract `Need` type without modification. Additionally, dependency injection allows the persistence mechanism to be extended or replaced by implementing the `NeedRepository` interface, without changing the business logic in `NeedService`.
+**Open/Closed**: The Need entity hierarchy demonstrates this: adding a new type of need requires only creating a new subclass of the abstract `Need` class and registering it in the `@JsonSubTypes` annotation. Each subclass independently implements `isFulfilled()` with its own fulfillment logic, while the controller, service, and repository layers continue to work with the abstract `Need` type without modification. Additionally, dependency injection allows the persistence mechanism to be extended or replaced by implementing the `NeedRepository` interface, without changing the business logic in `NeedService`. This makes it easier for us to expand the application in the future while minimizing changes to existing code. It also reduces the risk of introducing errors into functionality that has already been implemented and tested.
 
 ![Open/Closed](open-close-picture.png)
 
@@ -404,7 +404,7 @@ The repository loads the file into memory when the server starts and writes it b
 
 **Single Responisbility**: CupboardController, FundingBasketController, CheckoutController, AuthController, and
 LogoutController each handle their respective requests in their own classes. This is also seen within the service package,
-where we have authentication in AuthService and checkout functionality in CheckoutService.
+where we have authentication in AuthService and checkout functionality in CheckoutService. Another example of this is the newly added Forgot/Change Password functionality, where AuthController handles the incoming request while AuthService handles the logic behind changing the password. By keeping these responsibilities separate, we can make changes to individual features without affecting unrelated functionality.
 
 ![Single Responsibility](single-responsibility-picture.png)
 ![Single Responsibility](single-responsibility-code.png)
@@ -412,20 +412,56 @@ where we have authentication in AuthService and checkout functionality in Checko
 **Low Coupling**: Inside of the Service package, they are disconnected from the Controller package and
 only take in values like username's, needId's and never ResponseEntity (used in the controller package).
 Another example would be how Service's throw exceptions and leaving the ErrorHandler and Controller
-to figure out what the HTTP response is.
-
+to figure out what the HTTP response is. This allows us to make changes to one layer of the application without having to make unnecessary changes to the other layers. It also makes debugging and testing easier because we can focus on individual parts of the application independently.
+`
 ![Low Coupeling](low-coupeling-picture.png)
 ![Low Coupeling](low-coupeling-code1.png)
 ![Low Coupeling](low-coupeling-code2.png)
 
 ## Static Code Analysis/Future Design Improvements
 
-> _**[Sprint 4]** With the results from the Static Code Analysis exercise,
-> **Identify 3-4** areas within your code that have been flagged by the Static Code
-> Analysis Tool (SonarQube) and provide your analysis and recommendations.  
-> Include any relevant screenshot(s) with each area._
+### Static Code Analysis
 
-> _**[Sprint 4]** Discuss **future** refactoring and other design improvements your team would explore if the team had additional time._
+During Sprint 4, we ran SonarQube on both the frontend and backend of our application to identify areas of our code that could be improved. The backend had a code coverage of 87.2% with 0.0% code duplication, while the frontend had a reported code coverage of 0.0% with 3.3% code duplication. Neither the frontend nor the backend had any reported security issues. However, SonarQube identified several areas where we could improve the maintainability and reliability of our code.
+
+![SonarQube Overview](sonar-overview.png)
+
+**Issue 1: Missing Assertion in CupboardControllerTest**
+
+SonarQube flagged the loginAsManager() method in CupboardControllerTest.java because it was marked with the @Test annotation but did not contain any assertions. Looking at the code, this method is actually a helper method used to set up the manager role for other tests rather than being a test itself. To resolve this issue, we would remove the @Test annotation from this method while keeping its functionality the same. This would better distinguish our helper methods from our actual unit tests.
+
+![Missing Assertion](sonar-missing-assertion.png)
+
+**Issue 2: Missing Angular Lifecycle Interface**
+
+SonarQube identified multiple components in our frontend that use the ngOnInit() method without implementing the OnInit interface. One example of this is in need-card.ts, where ngOnInit() is used to initialize the selected amount based on the basket amount. Although the method can still function without implementing the interface, adding the OnInit interface would allow TypeScript to check that the lifecycle method is implemented correctly. This would also improve consistency throughout our frontend.
+
+![Missing Lifecycle Interface](sonar-lifecycle-interface.png)
+
+**Issue 3: Cognitive Complexity in Need Management Modal**
+
+The validate() method in need-management-modal.ts was flagged for having a cognitive complexity of 34, which exceeds the allowed value of 15. This method contains multiple nested conditional statements that validate the different fields for monetary, physical, and volunteer needs. To improve this, we could separate the validation for each type of need into its own helper method. This would make the code easier to read, test, and modify when adding or changing validation requirements in the future.
+
+![Frontend Cognitive Complexity](sonar-cognitive-complexity.png)
+
+**Issue 4: Cognitive Complexity in NeedFileRepository**
+
+The updateAllAtomically() method in NeedFileRepository.java was flagged for having a cognitive complexity of 16, which is slightly above the allowed value of 15. This method handles multiple tasks, including validating updated needs, checking for duplicate needs, updating the file, and restoring the original needs if saving fails. To improve this method, we could separate the validation and file handling logic into their own private helper methods while maintaining the existing synchronization and error handling. This would make the method easier to understand and maintain without changing its intended functionality.
+
+![Backend Cognitive Complexity](sonar-repository-complexity.png)
+
+### Future Design Improvements
+
+If our team had additional time to continue working on this application, there are several areas of our design that we would like to improve.
+
+**Database Implementation**: Currently, our application uses JSON files to store its data. In the future, we could replace this method of storage with a database to better handle larger amounts of data and concurrent requests. Since our application already uses repository interfaces, we could implement a new method of storing data while minimizing changes to the business layer.
+
+**Improved Password Recovery**: We could improve our current Forgot/Change Password functionality by adding another form of user verification, such as sending a password reset link or verification code to the user's email. This would help prevent other users from changing the password of an account that does not belong to them.
+
+**Code Refactoring**: Based on our results from SonarQube, we could spend more time separating complex methods into smaller helper methods and removing unnecessary code. This would improve the readability and maintainability of our application and make it easier for future developers to work with our code.
+
+**Improved Frontend Testing**: While our backend has a code coverage of 87.2%, SonarQube reported a frontend code coverage of 0.0%. Given additional time, we could expand our automated frontend tests and configure SonarQube to include the frontend coverage results. This would help us verify that the user interface continues to function correctly as new features are implemented.
+
 
 ## Testing
 
